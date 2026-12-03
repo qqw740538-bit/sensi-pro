@@ -20,10 +20,12 @@ jobs:
           flutter create --platforms=android --org com.bddelsmitek --project-name sensi_pro app
           cp main.dart app/lib/main.dart
           rm -rf app/test
+          for d in app/android/app/src/main/res/mipmap-*; do cp icon.png "$d/ic_launcher.png"; done
           cd app
-          flutter pub add google_mobile_ads
+          flutter pub add google_mobile_ads google_fonts
           printf '\nandroid {\n    lint {\n        checkReleaseBuilds = false\n    }\n    buildTypes {\n        getByName("release") {\n            isMinifyEnabled = false\n            isShrinkResources = false\n        }\n    }\n}\n' >> android/app/build.gradle.kts
           # AdMob test App ID
+          sed -i 's#android:label="sensi_pro"#android:label="Sensi Pro"#' android/app/src/main/AndroidManifest.xml
           sed -i 's#</application>#<meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="ca-app-pub-3940256099942544~3347511713"/></application>#' android/app/src/main/AndroidManifest.xml
       - name: Build
         run: cd app && flutter build apk --release
