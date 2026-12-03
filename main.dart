@@ -88,7 +88,6 @@ class App extends StatelessWidget {
           brightness: Brightness.dark,
           scaffoldBackgroundColor: bg,
           colorScheme: ColorScheme.fromSeed(seedColor: orange, brightness: Brightness.dark),
-          textTheme: GoogleFonts.cairoTextTheme(ThemeData.dark().textTheme),
           fontFamily: GoogleFonts.cairo().fontFamily,
         ),
         builder: (c, child) => Directionality(textDirection: TextDirection.rtl, child: child!),
