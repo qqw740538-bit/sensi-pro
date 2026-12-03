@@ -1,6 +1,7 @@
 import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 
 // IDs تجريبية من Google. بدلهم بديالك غير قبل النشر.
@@ -27,28 +28,55 @@ class Sensi {
       this.sniper, this.look, this.dpi, this.button);
 }
 
-// قيم مقترحة كنقطة بداية، ماشي رسمية.
-const phones = <Sensi>[
-  Sensi('Samsung', 'Galaxy A12 / A13', '4GB', 196, 188, 182, 175, 110, 165, '540', 48),
-  Sensi('Samsung', 'Galaxy A24 / A25', '6GB', 192, 185, 178, 170, 115, 160, '580', 45),
-  Sensi('Samsung', 'Galaxy A34 / A54', '8GB', 189, 180, 174, 166, 120, 155, '600', 44),
-  Sensi('Samsung', 'Galaxy S21 / S22 / S23', '8GB+', 182, 175, 168, 160, 125, 150, '620', 42),
-  Sensi('Xiaomi', 'Redmi 9A / 9C / 10C', '3GB', 200, 194, 188, 180, 105, 170, '520', 50),
-  Sensi('Xiaomi', 'Redmi Note 11 / 12', '6GB', 195, 186, 180, 172, 115, 160, '590', 46),
-  Sensi('Xiaomi', 'Redmi Note 13 Pro', '8GB', 190, 182, 175, 168, 120, 155, '610', 44),
-  Sensi('Xiaomi', 'Poco X3 Pro / X6 Pro', '8GB', 186, 178, 170, 164, 125, 150, '640', 43),
-  Sensi('iPhone', 'iPhone 8 Plus / X / XR', '3GB', 190, 184, 176, 168, 115, 160, '—', 47),
-  Sensi('iPhone', 'iPhone 11 / 12 / 13', '4GB', 185, 178, 172, 165, 120, 155, '—', 45),
-  Sensi('iPhone', 'iPhone 14 / 15 Pro Max', '6GB+', 180, 172, 166, 158, 120, 150, '—', 42),
-  Sensi('Oppo', 'Oppo A54 / A57 / A78', '6GB', 196, 188, 182, 174, 112, 162, '560', 47),
-  Sensi('Oppo', 'Reno 8 / 10 / 11', '8GB', 191, 183, 176, 168, 118, 158, '600', 45),
-  Sensi('Realme', 'Realme C53 / C55 / C67', '6GB', 197, 189, 183, 175, 110, 165, '575', 48),
-  Sensi('Realme', 'Realme 11 Pro / GT Neo', '8GB', 188, 180, 173, 165, 122, 152, '625', 43),
-  Sensi('Infinix', 'Hot 30 / Hot 40 Pro', '8GB', 195, 187, 180, 172, 114, 160, '585', 46),
-  Sensi('Infinix', 'GT 10 Pro / GT 20 Pro', '8GB', 187, 179, 172, 164, 120, 154, '630', 43),
-  Sensi('Huawei', 'Nova 9 / Nova 11i', '8GB', 192, 184, 177, 169, 116, 158, '590', 45),
-  Sensi('Huawei', 'Y9a / Y70', '6GB', 198, 190, 184, 176, 110, 165, '550', 48),
-];
+// لكل ماركة: [اقتصادي، متوسط، قوي]
+const models = <String, List<String>>{
+  'Samsung': ['A03,A03s,A04,A04s,A04e,A05,A05s,A06,A10,A10s,A11,A12,A13,A14,A15,A16,A20,A20s,A21s,A22,M12,M13,M14', 'A23,A24,A25,A30,A31,A32,A33,A34,A35,A50,A51,A52,A53,A54,A55,A70,A71,A72,A73,M31,M32,M33', 'S20,S20 FE,S21,S21 FE,S22,S22 Ultra,S23,S23 Ultra,S24,S24 Ultra,Note 10,Note 20'],
+  'Xiaomi': ['Redmi 9,Redmi 9A,Redmi 9C,Redmi 10,Redmi 10A,Redmi 10C,Redmi 12,Redmi 12C,Redmi 13C,Redmi 14C,Redmi A1,Redmi A2,Redmi A3,Poco C65', 'Redmi Note 8,Redmi Note 9,Redmi Note 10,Redmi Note 10 Pro,Redmi Note 11,Redmi Note 11 Pro,Redmi Note 12,Redmi Note 12 Pro,Redmi Note 13,Redmi Note 13 Pro,Poco M4 Pro,Poco M6 Pro,Poco X3', 'Poco X3 Pro,Poco X5 Pro,Poco X6,Poco X6 Pro,Poco F3,Poco F4,Poco F5,Poco F6,Xiaomi 12,Xiaomi 13'],
+  'Oppo': ['A15,A16,A17,A18,A38,A5s', 'A54,A57,A58,A74,A77,A78,A94,Reno 5,Reno 6,Reno 7,Reno 8', 'Reno 10,Reno 11,Reno 12,Find X5'],
+  'Realme': ['C11,C21Y,C25,C30,C33,C35,C51,C53,C61', 'C55,C67,8,8 Pro,9,9 Pro,10,11,11 Pro', 'GT Neo 3,GT 2,GT 6,12 Pro+'],
+  'Infinix': ['Smart 6,Smart 7,Smart 8,Hot 10,Hot 11,Hot 12,Hot 20,Hot 30i,Hot 40i', 'Hot 30,Hot 40,Hot 40 Pro,Note 12,Note 30,Note 40', 'GT 10 Pro,GT 20 Pro,Zero 30'],
+  'Tecno': ['Spark 8,Spark 10,Spark 20,Spark Go,Pop 7', 'Camon 19,Camon 20,Camon 30,Pova 4,Pova 5,Pova 6', 'Phantom X2'],
+  'Vivo': ['Y02,Y12s,Y15s,Y17s,Y20', 'Y21,Y27,Y36,V23,V25,V27', 'V29,V30,iQOO Neo 7'],
+  'Huawei': ['Y5p,Y6p,Y7a', 'Y9a,Y9 Prime,Y70,Nova 9,Nova 11i', 'P30 Pro,P40,Mate 20 Pro'],
+  'Honor': ['X5,X6,X7', 'X8,X9,X9b', '90,200'],
+  'iPhone': ['', '7 Plus,8,8 Plus,X,XR,XS,XS Max,SE 2020,11', '11 Pro,11 Pro Max,12,12 Pro Max,13,13 Pro Max,14,14 Pro Max,15,15 Pro Max,16,16 Pro Max'],
+};
+
+// قيم مقترحة كنقطة بداية حسب الفئة، ماشي رسمية.
+List<Sensi> buildPhones() {
+  final out = <Sensi>[];
+  models.forEach((brand, tiers) {
+    for (var t = 0; t < 3; t++) {
+      for (final model in tiers[t].split(',').where((m) => m.isNotEmpty)) {
+        final name = brand == 'iPhone' ? 'iPhone $model' : '$brand $model';
+        final k = name.codeUnits.fold<int>(0, (a, c) => a + c) % 5 - 2;
+        out.add(Sensi(
+            brand,
+            name,
+            ['اقتصادي', 'متوسط', 'قوي'][t],
+            [196, 190, 183][t] + k,
+            [188, 182, 175][t] + k,
+            [182, 175, 169][t] + k,
+            [174, 167, 161][t] + k,
+            [110, 118, 124][t] + k,
+            [165, 157, 151][t] + k,
+            brand == 'iPhone' ? '—' : '${[540, 590, 630][t] + k * 5}',
+            [48, 45, 42][t] + k));
+      }
+    }
+  });
+  return out;
+}
+
+final phones = buildPhones();
+
+// بحث ساهل: الحروف الكبيرة والصغيرة والفراغات ما كيأثروش
+String clean(String v) => v.toLowerCase().replaceAll(RegExp(r'[\s\-]'), '');
+
+bool matches(Sensi p, String query) {
+  final all = clean('${p.brand}${p.name}');
+  return query.trim().split(RegExp(r'\s+')).every((w) => all.contains(clean(w)));
+}
 
 class App extends StatelessWidget {
   const App({super.key});
@@ -60,6 +88,8 @@ class App extends StatelessWidget {
           brightness: Brightness.dark,
           scaffoldBackgroundColor: bg,
           colorScheme: ColorScheme.fromSeed(seedColor: orange, brightness: Brightness.dark),
+          textTheme: GoogleFonts.cairoTextTheme(ThemeData.dark().textTheme),
+          fontFamily: GoogleFonts.cairo().fontFamily,
         ),
         builder: (c, child) => Directionality(textDirection: TextDirection.rtl, child: child!),
         home: const Home(),
@@ -179,6 +209,7 @@ class _HomeState extends State<Home> with SingleTickerProviderStateMixin {
       AnimationController(vsync: this, duration: const Duration(seconds: 5))..repeat();
   int tab = 0, ram = 1, hz = 0, style = 0;
   String query = '', brand = 'الكل';
+  final search = TextEditingController();
   RewardedAd? rewarded;
   BannerAd? banner;
   bool bannerReady = false, busy = false;
@@ -203,6 +234,7 @@ class _HomeState extends State<Home> with SingleTickerProviderStateMixin {
   @override
   void dispose() {
     loop.dispose();
+    search.dispose();
     banner?.dispose();
     rewarded?.dispose();
     super.dispose();
@@ -305,8 +337,21 @@ class _HomeState extends State<Home> with SingleTickerProviderStateMixin {
               const SizedBox(height: 18),
               ...(tab == 0 ? phoneList() : [custom()]),
               const SizedBox(height: 24),
-              const Text('تطبيق غير رسمي، ما تابعش ل Garena',
-                  textAlign: TextAlign.center, style: TextStyle(fontSize: 11, color: Colors.white38)),
+              Center(
+                child: TextButton.icon(
+                  icon: const Icon(Icons.info_outline, size: 18),
+                  label: const Text('حول التطبيق'),
+                  onPressed: () => showDialog(
+                    context: context,
+                    builder: (c) => AlertDialog(
+                      title: const Text('Sensi Pro'),
+                      content: const Text(
+                          'تطبيق غير رسمي، ما تابعش ل Garena. القيم مقترحة للبداية وتقدر تعدلها.'),
+                      actions: [TextButton(onPressed: () => Navigator.pop(c), child: const Text('واخا'))],
+                    ),
+                  ),
+                ),
+              ),
             ],
           ),
         ),
@@ -360,17 +405,24 @@ class _HomeState extends State<Home> with SingleTickerProviderStateMixin {
   List<Widget> phoneList() {
     final brands = ['الكل', ...{for (final p in phones) p.brand}];
     final list = phones
-        .where((p) =>
-            (brand == 'الكل' || p.brand == brand) &&
-            '${p.brand} ${p.name}'.toLowerCase().contains(query.toLowerCase().trim()))
+        .where((p) => (query.trim().isNotEmpty || brand == 'الكل' || p.brand == brand) && matches(p, query))
         .toList();
     return [
-      TextFormField(
-        initialValue: query,
+      TextField(
+        controller: search,
         onChanged: (v) => setState(() => query = v),
         decoration: InputDecoration(
-          hintText: 'قلب على التيليفون ديالك',
+          hintText: 'كتب مثلا: a12 ولا note 11',
           prefixIcon: const Icon(Icons.search, color: orange),
+          suffixIcon: query.isEmpty
+              ? null
+              : IconButton(
+                  icon: const Icon(Icons.close),
+                  onPressed: () {
+                    search.clear();
+                    setState(() => query = '');
+                  },
+                ),
           filled: true,
           fillColor: card,
           border: OutlineInputBorder(borderRadius: BorderRadius.circular(18), borderSide: BorderSide.none),
@@ -388,6 +440,8 @@ class _HomeState extends State<Home> with SingleTickerProviderStateMixin {
         ]),
       ),
       const SizedBox(height: 18),
+      Text('${list.length} تيليفون', style: const TextStyle(color: orange, fontWeight: FontWeight.bold)),
+      const SizedBox(height: 10),
       if (list.isEmpty)
         const Padding(
           padding: EdgeInsets.all(30),
@@ -416,7 +470,7 @@ class _HomeState extends State<Home> with SingleTickerProviderStateMixin {
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                       Text(list[i].name, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
                       const SizedBox(height: 6),
-                      Text('${list[i].brand}  •  RAM ${list[i].ram}',
+                      Text('${list[i].brand}  •  ${list[i].ram}',
                           style: const TextStyle(color: Colors.white54, fontSize: 12)),
                     ]),
                   ),
