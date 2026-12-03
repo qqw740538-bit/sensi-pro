@@ -47,6 +47,11 @@ const texts = <String, List<String>>{
   'version': ['الإصدار', 'Version', 'Version'],
   'phones_total': ['عدد الهواتف', 'Phones', 'Téléphones'],
   'langs': ['اللغات', 'Languages', 'Langues'],
+  'system': ['نوع الهاتف', 'Phone type', 'Type de téléphone'],
+  'size': ['حجم الشاشة', 'Screen size', 'Taille de l\'écran'],
+  'small': ['صغيرة', 'Small', 'Petit'],
+  'medium': ['متوسطة', 'Medium', 'Moyen'],
+  'large': ['كبيرة', 'Large', 'Grand'],
   'subtitle': ['إعدادات الحساسية و DPI لهاتفك', 'Sensitivity and DPI for your phone', 'Sensibilité et DPI pour votre téléphone'],
   'phones': ['قائمة الهواتف', 'Phones', 'Téléphones'],
   'custom': ['إعداد مخصص', 'Custom', 'Personnalisé'],
@@ -94,6 +99,7 @@ Future<void> main() async {
   final saved = prefs.getString('lang') ??
       WidgetsBinding.instance.platformDispatcher.locale.languageCode;
   lang.value = languages.containsKey(saved) ? saved : 'en';
+  phones = buildPhones(prefs.getString('extra') ?? '');
   MobileAds.instance.initialize();
   runApp(const App());
 }
@@ -107,89 +113,100 @@ class Sensi {
       {this.real = false});
 }
 
-// لكل ماركة: [اقتصادي، متوسط، قوي]
-const models = <String, List<String>>{
-  'Samsung': ['A03,A03s,A04,A04s,A04e,A05,A05s,A06,A10,A10s,A11,A12,A13,A14,A15,A16,A20,A20s,A21s,A22,M12,M13,M14', 'A23,A24,A25,A30,A31,A32,A33,A34,A35,A50,A51,A52,A53,A54,A55,A70,A71,A72,A73,M31,M32,M33', 'S20,S20 FE,S21,S21 FE,S22,S22 Ultra,S23,S23 Ultra,S24,S24 Ultra,Note 10,Note 20'],
-  'Xiaomi': ['Redmi 9,Redmi 9A,Redmi 9C,Redmi 10,Redmi 10A,Redmi 10C,Redmi 12,Redmi 12C,Redmi 13C,Redmi 14C,Redmi A1,Redmi A2,Redmi A3,Poco C65', 'Redmi Note 8,Redmi Note 9,Redmi Note 10,Redmi Note 10 Pro,Redmi Note 11,Redmi Note 11 Pro,Redmi Note 12,Redmi Note 12 Pro,Redmi Note 13,Redmi Note 13 Pro,Poco M4 Pro,Poco M6 Pro,Poco X3', 'Poco X3 Pro,Poco X5 Pro,Poco X6,Poco X6 Pro,Poco F3,Poco F4,Poco F5,Poco F6,Xiaomi 12,Xiaomi 13'],
-  'Oppo': ['A15,A16,A17,A18,A38,A5s', 'A54,A57,A58,A74,A77,A78,A94,Reno 5,Reno 6,Reno 7,Reno 8', 'Reno 10,Reno 11,Reno 12,Find X5'],
-  'Realme': ['C11,C21Y,C25,C30,C33,C35,C51,C53,C61', 'C55,C67,8,8 Pro,9,9 Pro,10,11,11 Pro', 'GT Neo 3,GT 2,GT 6,12 Pro+'],
-  'Infinix': ['Smart 6,Smart 7,Smart 8,Hot 10,Hot 11,Hot 12,Hot 20,Hot 30i,Hot 40i', 'Hot 30,Hot 40,Hot 40 Pro,Note 12,Note 30,Note 40', 'GT 10 Pro,GT 20 Pro,Zero 30'],
-  'Tecno': ['Spark 8,Spark 10,Spark 20,Spark Go,Pop 7', 'Camon 19,Camon 20,Camon 30,Pova 4,Pova 5,Pova 6', 'Phantom X2'],
-  'Vivo': ['Y02,Y12s,Y15s,Y17s,Y20', 'Y21,Y27,Y36,V23,V25,V27', 'V29,V30,iQOO Neo 7'],
-  'Huawei': ['Y5p,Y6p,Y7a', 'Y9a,Y9 Prime,Y70,Nova 9,Nova 11i', 'P30 Pro,P40,Mate 20 Pro'],
-  'Honor': ['X5,X6,X7', 'X8,X9,X9b', '90,200'],
-  'iPhone': ['', '7 Plus,8,8 Plus,X,XR,XS,XS Max,SE 2020,11', '11 Pro,11 Pro Max,12,12 Pro Max,13,13 Pro Max,14,14 Pro,14 Pro Max,15,15 Pro Max,16,16 Pro Max'],
+// كل تيليفون: الموديل:القوة(1-5) والشاشة (a=60Hz, b=90Hz, c=120Hz أو كتر)
+const catalog = <String, String>{
+  'Samsung': 'A05:1a,A05s:2b,A06:1a,A07:2b,A14:2b,A15:2b,A16:2b,A17:3b,A24:2b,A25:3c,A26:3c,A34:3c,A35:3c,A36:3c,A37:3c,A54:4c,A55:4c,A56:4c,A57:4c,M15:2b,M16:3b,M35:3c,S23:5c,S23 Ultra:5c,S24:5c,S24 FE:4c,S24 Ultra:5c,S25:5c,S25 Plus:5c,S25 FE:5c,S25 Ultra:5c,S26:5c,S26 Plus:5c,S26 Ultra:5c,F15:2b,F16:3b,F55:3c,M06:1b,M34:3c,M36:3c,M55:4c,M56:4c,S23 FE:4c,S23 Plus:5c,S24 Plus:5c,S25 Edge:5c,Z Flip5:5c,Z Flip6:5c,Z Flip7:5c,Z Fold5:5c,Z Fold6:5c,Z Fold7:5c',
+  'iPhone': '11:3a,12:4a,12 Pro:4a,12 Pro Max:4a,13:4a,13 Pro:5c,13 Pro Max:5c,14:4a,14 Plus:4a,14 Pro:5c,14 Pro Max:5c,15:4a,15 Plus:4a,15 Pro:5c,15 Pro Max:5c,16e:5a,16:5a,16 Plus:5a,16 Pro:5c,16 Pro Max:5c,17e:5a,17:5c,Air:5c,17 Pro:5c,17 Pro Max:5c',
+  'Xiaomi': 'Redmi A3:1b,Redmi A4:1c,Redmi A5:1c,Redmi 13C:2b,Redmi 13:2b,Redmi 14C:2c,Redmi 15C:2c,Redmi 15:3c,Redmi Note 13:3c,Redmi Note 13 Pro:3c,Redmi Note 13 Pro Plus:4c,Redmi Note 14:3c,Redmi Note 14 Pro:3c,Redmi Note 14 Pro Plus:4c,Redmi Note 15:3c,Redmi Note 15 Pro:4c,Redmi Note 15 Pro Plus:4c,Poco C65:2b,Poco C75:2c,Poco C85:2c,Poco M6:2b,Poco M6 Pro:3c,Poco M7 Pro:3c,Poco X6:4c,Poco X6 Pro:4c,Poco X7:4c,Poco X7 Pro:5c,Poco F6:5c,Poco F6 Pro:5c,Poco F7:5c,Poco F7 Pro:5c,14T:4c,14T Pro:5c,15:5c,15T:4c,15T Pro:5c,Redmi 12:2b,Redmi 12C:1a,Redmi 14R:2c,Redmi Note 12:3c,Redmi Note 12 Pro:3c,Poco C71:1c,Poco M6 Plus:2c,Poco M7:2c,Poco X6 Neo:3c,13T:4c,13T Pro:5c,14:5c,14 Ultra:5c,15 Ultra:5c',
+  'Infinix': 'Smart 8:1b,Smart 9:1c,Smart 10:1c,Hot 40i:2b,Hot 40:2b,Hot 40 Pro:3c,Hot 50i:2c,Hot 50:3c,Hot 50 Pro:3c,Hot 50 Pro Plus:3c,Hot 60i:2c,Hot 60 Pro:3c,Hot 60 Pro Plus:3c,Note 40:3c,Note 40 Pro:3c,Note 50:3c,Note 50 Pro:3c,GT 20 Pro:4c,GT 30 Pro:4c,Zero 40:4c,Smart 8 Plus:1b,Smart 8 Pro:1b,Hot 50 5G:2c,Hot 60:2c,Hot 60 5G:3c,Note 40 Pro Plus:3c,Note 50x:3c,Note 50 Pro Plus:4c,GT 10 Pro:4c,Zero 30:3c,Zero Flip:4c',
+  'Tecno': 'Spark Go 1:1c,Spark Go 2:1c,Spark 20:2b,Spark 20C:1b,Spark 20 Pro:3c,Spark 30:2b,Spark 30C:2c,Spark 30 Pro:3c,Spark 40:2c,Spark 40 Pro:3c,Camon 30:3c,Camon 30 Pro:4c,Camon 40:3c,Camon 40 Pro:3c,Pova 6:3c,Pova 6 Pro:3c,Pova 7:3c,Pova 7 Pro:4c,Pop 8:1b,Pop 9:1c,Spark 20 Pro Plus:3c,Spark 30 5G:2c,Camon 30 Premier:4c,Camon 40 Premier:4c,Pova 6 Neo:2c,Pova 7 Ultra:4c,Phantom V Flip2:4c',
+  'itel': 'A50:1a,A70:1a,A80:1c,A90:1c,P55:1b,P65:2c,S24:2b,S25:3c,S25 Ultra:3c,City 100:2c,Power 70:2c,RS4:3c,A60s:1a,A100:1c,P40:1a,P55 Plus:2b,P55 5G:2b,S23:2b,S23 Plus:2a,City 200:2c',
+  'Oppo': 'A3x:2c,A3:2c,A5:2c,A5 Pro:3c,A60:2b,A80:3c,A6 Pro:3c,Reno 11:3c,Reno 12:3c,Reno 12 Pro:3c,Reno 13:4c,Reno 13 Pro:4c,Reno 14:4c,Reno 14 Pro:4c,Find X8:5c,Find X9:5c,A38:2b,A40:2b,A58:2b,A78:2b,A79:2b,Reno 11 F:3c,Reno 12 F:3c,Reno 13 F:3c,Reno 14 F:3c,Find X8 Pro:5c,Find N5:5c',
+  'Realme': 'Note 50:1b,Note 60:1b,C61:1b,C63:2b,C65:2b,C71:1c,C75:2b,C85:2c,12:3c,12 Pro Plus:4c,13:3c,13 Pro:4c,14:4c,14 Pro:3c,15:4c,15 Pro:4c,GT 6:5c,GT 7:5c,GT 7 Pro:5c,C53:2b,C55:2b,C67:2b,11:3b,11 Pro:3c,11 Pro Plus:4c,12 Plus:3c,13 Plus:4c,14x:2c,P3:3c,P3 Pro:4c,GT 6T:5c,Note 70:1b',
+  'Honor': 'X5b:1b,X6b:2b,X6c:2c,X7b:2b,X7c:2c,X8b:3b,X8c:3c,X9b:3c,X9c:3c,200:4c,200 Pro:5c,400:4c,400 Pro:5c,Magic7 Pro:5c,X5c:1c,X6a:1b,90 Lite:3b,200 Lite:3b,400 Lite:3c,Magic6 Pro:5c,Magic V3:5c',
+  'Vivo': 'Y19s:2b,Y28:2b,Y29:2c,Y39:3c,V40:4c,V50:4c,V60:4c,iQOO Z9:4c,iQOO Neo 10:5c,Y04:1b,Y18:1b,Y19:1b,V30:4c,V40 Lite:3c,V50 Lite:3c,X100:5c,X200:5c,X200 Pro:5c',
+  'OnePlus': 'Nord CE4:4c,Nord 4:4c,12:5c,13:5c,13R:5c,11:5c,Nord CE3:3c,Nord CE5:4c,Nord 5:5c,Open:5c,13s:5c',
+  'Google': 'Pixel 7a:4b,Pixel 8:4c,Pixel 8a:4c,Pixel 9:5c,Pixel 9a:4c,Pixel 10:5c,Pixel 7:4b,Pixel 7 Pro:4c,Pixel 8 Pro:5c,Pixel 9 Pro:5c,Pixel 9 Pro XL:5c,Pixel 10 Pro:5c,Pixel 10 Pro XL:5c',
+  'Huawei': 'Nova 12i:2b,Nova 13:3c,Pura 70:4c',
+  'Motorola': 'Moto G05:1b,Moto G15:2b,Moto G35:2c,Moto G55:3c,Moto G85:3c,Edge 50:4c,Edge 50 Pro:4c,Edge 60:4c,Edge 60 Pro:5c,Razr 50:4c',
+  'Nothing': 'Phone 2a:4c,Phone 3a:4c,Phone 3a Pro:4c,CMF Phone 1:3c',
 };
 
-// من freefiremania.com.br (ديسمبر 2026): [General, Free Look, DPI]
-// المصدر كينقص 15 من General ف كل منظار.
-const sourced = <String, List<int>>{
-  'Samsung A03s': [180, 19, 320],
-  'Samsung A05': [185, 19, 320],
-  'Samsung A05s': [188, 19, 320],
-  'Samsung A12': [180, 19, 320],
-  'Samsung A13': [185, 19, 320],
-  'Samsung A14': [190, 20, 320],
-  'Samsung A15': [185, 19, 320],
-  'Samsung A25': [188, 19, 320],
-  'Samsung A32': [200, 20, 320],
-  'Samsung A54': [175, 18, 411],
-  'Samsung A55': [173, 18, 401],
-  'Xiaomi Redmi 12': [175, 18, 395],
-  'Xiaomi Redmi 12C': [185, 19, 320],
-  'Xiaomi Redmi 13C': [182, 19, 320],
-  'Xiaomi Redmi Note 11': [172, 18, 395],
-  'Xiaomi Redmi Note 11 Pro': [172, 18, 395],
-  'Xiaomi Redmi Note 13': [175, 18, 395],
-  'Xiaomi Redmi Note 13 Pro': [178, 18, 395],
-  'Oppo A54': [173, 18, 320],
-  'Realme C53': [175, 18, 320],
-  'Realme C55': [175, 18, 320],
-  'Infinix Hot 30': [188, 19, 320],
-  'Infinix Hot 40': [175, 18, 396],
-  'Infinix Note 30': [172, 18, 396],
-  'Tecno Spark 10': [185, 19, 320],
-  'iPhone 8 Plus': [170, 18, 0],
-  'iPhone XR': [195, 20, 0],
-  'iPhone 11': [200, 20, 0],
-  'iPhone 11 Pro': [148, 15, 0],
-  'iPhone 11 Pro Max': [150, 16, 0],
-  'iPhone 12': [152, 16, 0],
-  'iPhone 12 Pro Max': [155, 16, 0],
-  'iPhone 13': [160, 17, 0],
-  'iPhone 14': [166, 17, 0],
-  'iPhone 14 Pro': [168, 17, 0],
-  'iPhone 14 Pro Max': [170, 18, 0],
-  'iPhone 15': [170, 18, 0],
-};
-
-// الباقي تقديري حسب الفئة.
-List<Sensi> buildPhones() {
-  final out = <Sensi>[];
-  models.forEach((brand, tiers) {
-    for (var t = 0; t < 3; t++) {
-      for (final model in tiers[t].split(',').where((m) => m.isNotEmpty)) {
-        final name = brand == 'iPhone' ? 'iPhone $model' : '$brand $model';
-        final k = name.codeUnits.fold<int>(0, (a, c) => a + c) % 5 - 2;
-        final button = [48, 45, 42][t] + k;
-        final d = sourced[name];
-        if (d != null) {
-          final g = d[0];
-          out.add(Sensi(brand, name, ['eco', 'mid', 'high'][t], g, g - 15, g - 30, g - 45, g - 60, d[1],
-              d[2] == 0 ? 'noDpi' : '${d[2]}', button,
-              real: true));
-        } else {
-          final g = (brand == 'iPhone' ? 162 : [190, 184, 178][t]) + k;
-          out.add(Sensi(brand, name, ['eco', 'mid', 'high'][t], g, g - 15, g - 30, g - 45, g - 60,
-              (g / 10).round(), brand == 'iPhone' ? 'noDpi' : 'keepDpi', button));
-        }
-      }
-    }
-  });
-  return out;
+// التيليفون الضعيف كياخد General طالع، والقوي ناقص. iPhone أقل.
+Sensi makeSensi(String brand, String name, int level, String hz, {int? general, String? dpi, int? button}) {
+  final l = level.clamp(1, 5).toInt();
+  final ios = brand == 'iPhone';
+  final screen = {'a': 0, 'b': 2, 'c': 4}[hz] ?? 0;
+  final base = ios ? [162, 156, 150, 142, 134][l - 1] : [196, 188, 178, 168, 160][l - 1];
+  final g = (general ?? base - screen).clamp(0, 200).toInt();
+  int less(int v) => max(0, g - v);
+  return Sensi(
+      brand,
+      name,
+      l <= 2 ? 'eco' : (l == 3 ? 'mid' : 'high'),
+      g,
+      less(8),
+      less(16),
+      less(24),
+      less(70),
+      less(25),
+      dpi ?? (ios ? 'noDpi' : ['411', '430', '450', '470', '490'][l - 1]),
+      button ?? [52, 49, 46, 43, 41][l - 1]);
 }
 
-final phones = buildPhones();
+String fullName(String brand, String model) => '$brand $model';
+
+// extra: سطور من phones.txt ف GitHub
+//   Brand|Model|القوة|الشاشة|General|DPI|الزر   (التلاتة اللخرين اختياريين)
+//   -Brand|Model   باش تحيد تيليفون
+List<Sensi> buildPhones([String extra = '']) {
+  final all = <String, Sensi>{};
+  catalog.forEach((brand, list) {
+    for (final item in list.split(',')) {
+      final parts = item.split(':');
+      final name = fullName(brand, parts[0]);
+      all[name] = makeSensi(brand, name, int.parse(parts[1][0]), parts[1][1]);
+    }
+  });
+  for (var line in extra.split('\n')) {
+    line = line.trim();
+    if (line.isEmpty || line.startsWith('#')) continue;
+    final remove = line.startsWith('-');
+    final f = (remove ? line.substring(1) : line).split('|').map((v) => v.trim()).toList();
+    if (f.length < 2 || f[0].isEmpty || f[1].isEmpty) continue;
+    final name = fullName(f[0], f[1]);
+    if (remove) {
+      all.remove(name);
+      continue;
+    }
+    String? at(int i) => f.length > i && f[i].isNotEmpty ? f[i] : null;
+    all[name] = makeSensi(f[0], name, int.tryParse(at(2) ?? '') ?? 3, at(3) ?? 'b',
+        general: int.tryParse(at(4) ?? ''), dpi: at(5), button: int.tryParse(at(6) ?? ''));
+  }
+  return all.values.toList();
+}
+
+List<Sensi> phones = buildPhones();
+
+const phonesUrl = 'https://raw.githubusercontent.com/qqw740538-bit/sensi-pro/main/phones.txt';
+
+// كيجيب التيليفونات الجداد من GitHub ويحفظهم ف التيليفون
+Future<bool> refreshPhones() async {
+  try {
+    final client = HttpClient()..connectionTimeout = const Duration(seconds: 8);
+    final request = await client.getUrl(Uri.parse(phonesUrl));
+    final response = await request.close();
+    if (response.statusCode != 200) return false;
+    final body = await response.transform(utf8.decoder).join();
+    client.close();
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString('extra', body);
+    phones = buildPhones(body);
+    return true;
+  } catch (_) {
+    return false;
+  }
+}
 
 // بحث ساهل: الحروف الكبيرة والصغيرة والفراغات ما كيأثروش
 String clean(String v) => v.toLowerCase().replaceAll(RegExp(r'[\s\-]'), '');
@@ -332,7 +349,7 @@ class Home extends StatefulWidget {
 class _HomeState extends State<Home> with SingleTickerProviderStateMixin {
   late final AnimationController loop =
       AnimationController(vsync: this, duration: const Duration(seconds: 5))..repeat();
-  int tab = 0, ram = 1, hz = 0, style = 0;
+  int tab = 0, ram = 1, hz = 0, style = 0, system = 0, screen = 1;
   String query = '', brand = 'all';
   final search = TextEditingController();
   final favorites = <String>{};
@@ -348,6 +365,9 @@ class _HomeState extends State<Home> with SingleTickerProviderStateMixin {
       if (mounted) setState(() => favorites.addAll(p.getStringList('fav') ?? []));
     });
     WidgetsBinding.instance.addPostFrameCallback((_) => checkUpdate(context));
+    refreshPhones().then((changed) {
+      if (changed && mounted) setState(() {});
+    });
     banner = BannerAd(
       adUnitId: bannerId,
       size: AdSize.banner,
@@ -735,6 +755,7 @@ class _HomeState extends State<Home> with SingleTickerProviderStateMixin {
             ]),
           ]),
         );
+    final sizes = [tr('small'), tr('medium'), tr('large')];
     return Entrance(
       index: 0,
       child: Container(
@@ -745,16 +766,22 @@ class _HomeState extends State<Home> with SingleTickerProviderStateMixin {
             padding: const EdgeInsets.only(bottom: 18),
             child: Text(tr('custom'), style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900, color: gold)),
           ),
+          group(tr('system'), const ['Android', 'iPhone'], system, (i) => system = i),
           group('RAM', rams, ram, (i) => ram = i),
           group(tr('refresh'), hzs, hz, (i) => hz = i),
           group(tr('style'), styles, style, (i) => style = i),
+          group(tr('size'), sizes, screen, (i) => screen = i),
           FireButton(
             label: tr('generate'),
             onTap: () {
-              final g = min(200, 192 + [6, 0, -3, -6][ram] + [0, -2, -5][hz] + [4, -4, 0][style]);
-              final size = 46 + [3, 0, -1, -3][ram] + [0, 0, -1][hz] + [-2, 2, 0][style];
-              gate(Sensi('custom', '${rams[ram]} • ${hzs[hz]}', rams[ram], g, g - 7, g - 14, g - 22,
-                  g - 60, (g / 10).round(), 'keepDpi', size));
+              final ios = system == 1;
+              final level = ios ? [3, 3, 4, 5][ram] : ram + 1;
+              final brandName = ios ? 'iPhone' : 'Android';
+              final name = '$brandName • ${rams[ram]} • ${hzs[hz]}';
+              final auto = makeSensi(brandName, name, level, 'abc'[hz]);
+              gate(makeSensi(brandName, name, level, 'abc'[hz],
+                  general: auto.general + [4, -4, 0][style],
+                  button: auto.button + [-2, 2, 0][style] + [-2, 0, 2][screen]));
             },
           ),
         ]),
@@ -819,6 +846,29 @@ class Result extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(title: Text(s.name), backgroundColor: bg),
       body: ListView(padding: const EdgeInsets.all(16), children: [
+        Entrance(
+          index: 0,
+          child: Container(
+            margin: const EdgeInsets.only(bottom: 16),
+            padding: const EdgeInsets.all(20),
+            decoration: BoxDecoration(
+              gradient: const LinearGradient(colors: [Color(0xFF4A100C), Color(0xFF2A1608)]),
+              borderRadius: BorderRadius.circular(24),
+              border: Border.all(color: orange.withValues(alpha: 0.6)),
+            ),
+            child: Row(children: [
+              const Icon(Icons.gps_fixed, size: 44, color: orange),
+              const SizedBox(width: 16),
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text(s.name, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900)),
+                  const SizedBox(height: 4),
+                  Text(tr(s.ram), style: const TextStyle(color: gold)),
+                ]),
+              ),
+            ]),
+          ),
+        ),
         for (var i = 0; i < bars.length; i++)
           Entrance(
             index: i,
@@ -930,8 +980,8 @@ class Result extends StatelessWidget {
 }
 
 // ===== الأدوات =====
-const appVersion = 1;
-const versionName = '1.0.0';
+const appVersion = 2;
+const versionName = '2.0.0';
 // حط الإيميل ديالك هنا باش يبان زر "اطلب إضافة هاتفك" (غادي يكون ظاهر للناس)
 const contactEmail = '';
 const updateUrl = 'https://raw.githubusercontent.com/qqw740538-bit/sensi-pro/main/version.json';
@@ -1024,19 +1074,40 @@ class _NameMakerState extends State<NameMaker> {
   @override
   Widget build(BuildContext context) {
     final bold = shift(name, 0x1D5D4, 0x1D5EE);
+    final script = shift(name, 0x1D4D0, 0x1D4EA);
+    final gothic = shift(name, 0x1D56C, 0x1D586);
+    final wide = shift(name, 0xFF21, 0xFF41);
     final styles = [
       shift(name, 0x1D400, 0x1D41A),
-      shift(name, 0x1D4D0, 0x1D4EA),
-      shift(name, 0x1D56C, 0x1D586),
+      script,
+      gothic,
       bold,
       shift(name, 0x1D670, 0x1D68A),
-      shift(name, 0xFF21, 0xFF41),
+      wide,
       shift(name, 0x24B6, 0x24D0),
+      shift(name, 0x1D468, 0x1D482),
+      shift(name, 0x1D63C, 0x1D656),
+      shift(name, 0x1D5A0, 0x1D5BA),
+      shift(name.toUpperCase(), 0x1F130, 0x1F130),
+      shift(name.toUpperCase(), 0x1F150, 0x1F150),
       '꧁$bold꧂',
+      '꧁༒$gothic༒꧂',
       '★彡$name彡★',
       '『$name』',
+      '【$wide】',
       '亗 $bold 亗',
       '× $bold ツ',
+      '$script ✿',
+      '⚡$bold⚡',
+      '☠ $gothic ☠',
+      '♛ $script ♛',
+      '︻╦╤─ $name',
+      '乂 $bold 乂',
+      '◥꧁$name꧂◤',
+      '۝ $gothic ۝',
+      '么 $wide 么',
+      '✦$script✦',
+      '彡$bold彡',
     ];
     return Scaffold(
       appBar: AppBar(title: Text(tr('names')), backgroundColor: bg),
@@ -1066,7 +1137,13 @@ class _NameMakerState extends State<NameMaker> {
                 decoration: panel(),
                 child: Row(children: [
                   Expanded(child: Text(s, textDirection: TextDirection.ltr, style: const TextStyle(fontSize: 20))),
-                  const Icon(Icons.copy, color: orange),
+                  IconButton.filledTonal(
+                    icon: const Icon(Icons.copy, color: orange),
+                    onPressed: () {
+                      Clipboard.setData(ClipboardData(text: s));
+                      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr('copied'))));
+                    },
+                  ),
                 ]),
               ),
             ),
