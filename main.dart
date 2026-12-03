@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 // IDs تجريبية من Google. بدلهم بديالك غير قبل النشر.
 const rewardedId = 'ca-app-pub-3940256099942544/5224354917';
@@ -15,8 +16,59 @@ const bg = Color(0xFF09090B);
 const card = Color(0xFF15151C);
 const fire = LinearGradient(colors: [red, orange, gold]);
 
-void main() {
+const languages = <String, String>{'ar': 'العربية', 'en': 'English', 'fr': 'Français'};
+final lang = ValueNotifier<String>('ar');
+
+// الترتيب: العربية، الإنجليزية، الفرنسية
+const texts = <String, List<String>>{
+  'subtitle': ['إعدادات الحساسية و DPI لهاتفك', 'Sensitivity and DPI for your phone', 'Sensibilité et DPI pour votre téléphone'],
+  'phones': ['قائمة الهواتف', 'Phones', 'Téléphones'],
+  'custom': ['إعداد مخصص', 'Custom', 'Personnalisé'],
+  'ad_text': ['شاهد إعلانًا قصيرًا لعرض الحساسية', 'Watch a short ad to see the settings', 'Regardez une courte publicité pour voir les réglages'],
+  'watch': ['مشاهدة الإعلان', 'Watch ad', 'Voir la publicité'],
+  'later': ['لاحقًا', 'Not now', 'Plus tard'],
+  'about': ['حول التطبيق', 'About', 'À propos'],
+  'about_text': ['تطبيق غير رسمي ولا يتبع لشركة Garena. القيم مقترحة كبداية ويمكنك تعديلها.', 'Unofficial app, not affiliated with Garena. The values are suggested starting points that you can adjust.', 'Application non officielle, non affiliée à Garena. Les valeurs sont des suggestions de départ à ajuster.'],
+  'ok': ['حسنًا', 'OK', 'OK'],
+  'hint': ['مثال: a12 أو note 11', 'Example: a12 or note 11', 'Exemple : a12 ou note 11'],
+  'all': ['الكل', 'All', 'Tous'],
+  'count': ['عدد الهواتف', 'Phones found', 'Téléphones trouvés'],
+  'empty': ['لم نجد هذا الهاتف. جرّب الإعداد المخصص.', 'Phone not found. Try the custom tab.', 'Téléphone introuvable. Essayez le mode personnalisé.'],
+  'eco': ['اقتصادي', 'Entry level', 'Entrée de gamme'],
+  'mid': ['متوسط', 'Mid range', 'Milieu de gamme'],
+  'high': ['قوي', 'High end', 'Haut de gamme'],
+  'refresh': ['معدل تحديث الشاشة', 'Screen refresh rate', 'Fréquence de l\'écran'],
+  'style': ['أسلوب اللعب', 'Play style', 'Style de jeu'],
+  'onetap': ['طلقة واحدة', 'One tap', 'One tap'],
+  'spray': ['رشاشات SMG', 'SMG spray', 'Rafales SMG'],
+  'balanced': ['متوازن', 'Balanced', 'Équilibré'],
+  'generate': ['توليد الحساسية', 'Generate', 'Générer'],
+  'general': ['عام', 'General', 'Général'],
+  'reddot': ['النقطة الحمراء', 'Red Dot', 'Point rouge'],
+  'x2': ['منظار 2X', '2X Scope', 'Lunette 2X'],
+  'x4': ['منظار 4X', '4X Scope', 'Lunette 4X'],
+  'sniper': ['القناصة', 'Sniper', 'Sniper'],
+  'look': ['النظر الحر', 'Free Look', 'Vue libre'],
+  'button': ['حجم زر الإطلاق', 'Fire button size', 'Taille du bouton de tir'],
+  'copy': ['نسخ الإعدادات', 'Copy settings', 'Copier les réglages'],
+  'copied': ['تم النسخ ✅', 'Copied ✅', 'Copié ✅'],
+  'note': ['قيم مقترحة كبداية، عدّلها حسب أسلوب لعبك.', 'Suggested starting values. Adjust them to your play style.', 'Valeurs de départ suggérées. Ajustez-les à votre jeu.'],
+};
+
+String tr(String key) => texts[key]?[languages.keys.toList().indexOf(lang.value)] ?? key;
+
+Future<void> setLanguage(String code) async {
+  lang.value = code;
+  final prefs = await SharedPreferences.getInstance();
+  await prefs.setString('lang', code);
+}
+
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  final prefs = await SharedPreferences.getInstance();
+  final saved = prefs.getString('lang') ??
+      WidgetsBinding.instance.platformDispatcher.locale.languageCode;
+  lang.value = languages.containsKey(saved) ? saved : 'en';
   MobileAds.instance.initialize();
   runApp(const App());
 }
@@ -53,7 +105,7 @@ List<Sensi> buildPhones() {
         out.add(Sensi(
             brand,
             name,
-            ['اقتصادي', 'متوسط', 'قوي'][t],
+            ['eco', 'mid', 'high'][t],
             [196, 190, 183][t] + k,
             [188, 182, 175][t] + k,
             [182, 175, 169][t] + k,
@@ -90,7 +142,11 @@ class App extends StatelessWidget {
           colorScheme: ColorScheme.fromSeed(seedColor: orange, brightness: Brightness.dark),
           fontFamily: GoogleFonts.cairo().fontFamily,
         ),
-        builder: (c, child) => Directionality(textDirection: TextDirection.rtl, child: child!),
+        builder: (c, child) => ValueListenableBuilder<String>(
+          valueListenable: lang,
+          builder: (_, code, __) => Directionality(
+              textDirection: code == 'ar' ? TextDirection.rtl : TextDirection.ltr, child: child!),
+        ),
         home: const Home(),
       );
 }
@@ -147,7 +203,8 @@ class Entrance extends StatelessWidget {
 // الصورة ديال الفوق: مرسومة بالكود (هدف كيدور وشرارات)
 class HeroPainter extends CustomPainter {
   final Animation<double> t;
-  HeroPainter(this.t) : super(repaint: t);
+  final bool rtl;
+  HeroPainter(this.t, this.rtl) : super(repaint: t);
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -169,7 +226,7 @@ class HeroPainter extends CustomPainter {
           Paint()..color = (i.isEven ? orange : gold).withValues(alpha: 0.6));
     }
 
-    final c = Offset(size.width * 0.22, size.height / 2);
+    final c = Offset(size.width * (rtl ? 0.2 : 0.8), size.height / 2);
     final r = size.height * 0.30;
     final pulse = 1 + 0.06 * sin(t.value * 2 * pi);
     canvas.drawCircle(
@@ -194,7 +251,7 @@ class HeroPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(HeroPainter old) => false;
+  bool shouldRepaint(HeroPainter old) => old.rtl != rtl;
 }
 
 class Home extends StatefulWidget {
@@ -207,7 +264,7 @@ class _HomeState extends State<Home> with SingleTickerProviderStateMixin {
   late final AnimationController loop =
       AnimationController(vsync: this, duration: const Duration(seconds: 5))..repeat();
   int tab = 0, ram = 1, hz = 0, style = 0;
-  String query = '', brand = 'الكل';
+  String query = '', brand = 'all';
   final search = TextEditingController();
   RewardedAd? rewarded;
   BannerAd? banner;
@@ -282,10 +339,10 @@ class _HomeState extends State<Home> with SingleTickerProviderStateMixin {
             const SizedBox(height: 12),
             Text(s.name, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
             const SizedBox(height: 8),
-            const Text('تفرج ف إعلان قصير باش تطلع الحساسية'),
+            Text(tr('ad_text'), textAlign: TextAlign.center),
             const SizedBox(height: 20),
-            FireButton(label: 'شوف الإعلان', onTap: () => Navigator.pop(c, true)),
-            TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('لا، من بعد')),
+            FireButton(label: tr('watch'), onTap: () => Navigator.pop(c, true)),
+            TextButton(onPressed: () => Navigator.pop(c, false), child: Text(tr('later'))),
           ]),
         ),
       ),
@@ -322,15 +379,17 @@ class _HomeState extends State<Home> with SingleTickerProviderStateMixin {
           child: ListView(
             padding: const EdgeInsets.all(16),
             children: [
+              topBar(),
+              const SizedBox(height: 14),
               header(),
               const SizedBox(height: 18),
               Container(
                 padding: const EdgeInsets.all(6),
                 decoration: panel(),
                 child: Row(children: [
-                  Expanded(child: chip('قائمة الهواتف', tab == 0, () => setState(() => tab = 0))),
+                  Expanded(child: chip(tr('phones'), tab == 0, () => setState(() => tab = 0))),
                   const SizedBox(width: 6),
-                  Expanded(child: chip('مولد مخصص', tab == 1, () => setState(() => tab = 1))),
+                  Expanded(child: chip(tr('custom'), tab == 1, () => setState(() => tab = 1))),
                 ]),
               ),
               const SizedBox(height: 18),
@@ -339,14 +398,13 @@ class _HomeState extends State<Home> with SingleTickerProviderStateMixin {
               Center(
                 child: TextButton.icon(
                   icon: const Icon(Icons.info_outline, size: 18),
-                  label: const Text('حول التطبيق'),
+                  label: Text(tr('about')),
                   onPressed: () => showDialog(
                     context: context,
                     builder: (c) => AlertDialog(
                       title: const Text('Sensi Pro'),
-                      content: const Text(
-                          'تطبيق غير رسمي، ما تابعش ل Garena. القيم مقترحة للبداية وتقدر تعدلها.'),
-                      actions: [TextButton(onPressed: () => Navigator.pop(c), child: const Text('واخا'))],
+                      content: Text(tr('about_text')),
+                      actions: [TextButton(onPressed: () => Navigator.pop(c), child: Text(tr('ok')))],
                     ),
                   ),
                 ),
@@ -362,23 +420,55 @@ class _HomeState extends State<Home> with SingleTickerProviderStateMixin {
             : null,
       );
 
+  Widget topBar() => Row(
+        textDirection: TextDirection.ltr,
+        children: [
+          const Text('Sensi Pro', style: TextStyle(fontSize: 24, fontWeight: FontWeight.w900, color: orange)),
+          const Spacer(),
+          PopupMenuButton<String>(
+            initialValue: lang.value,
+            color: card,
+            onSelected: (code) {
+              setLanguage(code);
+              setState(() {});
+            },
+            itemBuilder: (_) => [
+              for (final l in languages.entries) PopupMenuItem(value: l.key, child: Text(l.value)),
+            ],
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
+              decoration: panel(orange.withValues(alpha: 0.5)),
+              child: Row(mainAxisSize: MainAxisSize.min, children: [
+                const Icon(Icons.language, size: 18, color: orange),
+                const SizedBox(width: 8),
+                Text(languages[lang.value]!),
+                const Icon(Icons.arrow_drop_down),
+              ]),
+            ),
+          ),
+        ],
+      );
+
   Widget header() => ClipRRect(
         borderRadius: BorderRadius.circular(28),
         child: SizedBox(
           height: 160,
           child: CustomPaint(
-            painter: HeroPainter(loop),
-            child: const Align(
-              alignment: Alignment.centerRight,
-              child: Padding(
-                padding: EdgeInsets.only(right: 22),
-                child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text('SENSI PRO',
-                      textDirection: TextDirection.ltr,
-                      style: TextStyle(fontSize: 28, fontWeight: FontWeight.w900, letterSpacing: 1)),
-                  SizedBox(height: 4),
-                  Text('الحساسية و DPI ديال تيليفونك', style: TextStyle(color: gold, fontSize: 13)),
-                ]),
+            painter: HeroPainter(loop, lang.value == 'ar'),
+            child: Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: FractionallySizedBox(
+                widthFactor: 0.64,
+                child: Padding(
+                  padding: const EdgeInsetsDirectional.only(start: 20),
+                  child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    const Text('SENSI PRO',
+                        textDirection: TextDirection.ltr,
+                        style: TextStyle(fontSize: 26, fontWeight: FontWeight.w900, letterSpacing: 1)),
+                    const SizedBox(height: 4),
+                    Text(tr('subtitle'), style: const TextStyle(color: gold, fontSize: 13)),
+                  ]),
+                ),
               ),
             ),
           ),
@@ -402,16 +492,16 @@ class _HomeState extends State<Home> with SingleTickerProviderStateMixin {
       );
 
   List<Widget> phoneList() {
-    final brands = ['الكل', ...{for (final p in phones) p.brand}];
+    final brands = ['all', ...{for (final p in phones) p.brand}];
     final list = phones
-        .where((p) => (query.trim().isNotEmpty || brand == 'الكل' || p.brand == brand) && matches(p, query))
+        .where((p) => (query.trim().isNotEmpty || brand == 'all' || p.brand == brand) && matches(p, query))
         .toList();
     return [
       TextField(
         controller: search,
         onChanged: (v) => setState(() => query = v),
         decoration: InputDecoration(
-          hintText: 'كتب مثلا: a12 ولا note 11',
+          hintText: tr('hint'),
           prefixIcon: const Icon(Icons.search, color: orange),
           suffixIcon: query.isEmpty
               ? null
@@ -433,18 +523,18 @@ class _HomeState extends State<Home> with SingleTickerProviderStateMixin {
         child: Row(children: [
           for (final b in brands)
             Padding(
-              padding: const EdgeInsets.only(left: 8),
-              child: chip(b, brand == b, () => setState(() => brand = b)),
+              padding: const EdgeInsetsDirectional.only(end: 8),
+              child: chip(b == 'all' ? tr('all') : b, brand == b, () => setState(() => brand = b)),
             ),
         ]),
       ),
       const SizedBox(height: 18),
-      Text('${list.length} تيليفون', style: const TextStyle(color: orange, fontWeight: FontWeight.bold)),
+      Text('${tr('count')}: ${list.length}', style: const TextStyle(color: orange, fontWeight: FontWeight.bold)),
       const SizedBox(height: 10),
       if (list.isEmpty)
-        const Padding(
-          padding: EdgeInsets.all(30),
-          child: Text('ما لقيناش هاد التيليفون. جرب "مولد مخصص".', textAlign: TextAlign.center),
+        Padding(
+          padding: const EdgeInsets.all(30),
+          child: Text(tr('empty'), textAlign: TextAlign.center),
         ),
       for (var i = 0; i < list.length; i++)
         Entrance(
@@ -469,7 +559,7 @@ class _HomeState extends State<Home> with SingleTickerProviderStateMixin {
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                       Text(list[i].name, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
                       const SizedBox(height: 6),
-                      Text('${list[i].brand}  •  ${list[i].ram}',
+                      Text('${list[i].brand}  •  ${tr(list[i].ram)}',
                           style: const TextStyle(color: Colors.white54, fontSize: 12)),
                     ]),
                   ),
@@ -485,7 +575,7 @@ class _HomeState extends State<Home> with SingleTickerProviderStateMixin {
   Widget custom() {
     const rams = ['2-3 GB', '4 GB', '6 GB', '8+ GB'];
     const hzs = ['60 Hz', '90 Hz', '120+ Hz'];
-    const styles = ['ون تاب', 'رش SMG', 'متوازن'];
+    final styles = [tr('onetap'), tr('spray'), tr('balanced')];
     Widget group(String title, List<String> items, int selected, ValueChanged<int> pick) => Padding(
           padding: const EdgeInsets.only(bottom: 22),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -504,15 +594,15 @@ class _HomeState extends State<Home> with SingleTickerProviderStateMixin {
         decoration: panel(orange.withValues(alpha: 0.3)),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           group('RAM', rams, ram, (i) => ram = i),
-          group('سرعة الشاشة', hzs, hz, (i) => hz = i),
-          group('أسلوب اللعب', styles, style, (i) => style = i),
+          group(tr('refresh'), hzs, hz, (i) => hz = i),
+          group(tr('style'), styles, style, (i) => style = i),
           FireButton(
-            label: 'ولد الحساسية',
+            label: tr('generate'),
             onTap: () {
               final g = min(200, 192 + [6, 0, -3, -6][ram] + [0, -2, -5][hz] + [4, -4, 0][style]);
               final dpi = 580 + [-40, 0, 20, 45][ram] + [0, 15, 30][hz];
               final size = 46 + [3, 0, -1, -3][ram] + [0, 0, -1][hz] + [-2, 2, 0][style];
-              gate(Sensi('مخصص', '${rams[ram]} • ${hzs[hz]}', rams[ram], g, g - 7, g - 14, g - 22,
+              gate(Sensi('custom', '${rams[ram]} • ${hzs[hz]}', rams[ram], g, g - 7, g - 14, g - 22,
                   118, 160, '$dpi', size));
             },
           ),
@@ -568,12 +658,12 @@ class Result extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final bars = <(String, int, Color)>[
-      ('عام (General)', s.general, red),
-      ('نقطة حمراء (Red Dot)', s.redDot, orange),
-      ('2X Scope', s.x2, gold),
-      ('4X Scope', s.x4, const Color(0xFFFF5C7A)),
-      ('القناصة (Sniper)', s.sniper, const Color(0xFFB45CFF)),
-      ('نظرة حرة (Free Look)', s.look, const Color(0xFF2EC5FF)),
+      (tr('general'), s.general, red),
+      (tr('reddot'), s.redDot, orange),
+      (tr('x2'), s.x2, gold),
+      (tr('x4'), s.x4, const Color(0xFFFF5C7A)),
+      (tr('sniper'), s.sniper, const Color(0xFFB45CFF)),
+      (tr('look'), s.look, const Color(0xFF2EC5FF)),
     ];
     return Scaffold(
       appBar: AppBar(title: Text(s.name), backgroundColor: bg),
@@ -618,7 +708,7 @@ class Result extends StatelessWidget {
           const SizedBox(width: 12),
           Expanded(
             child: box(
-              'حجم زر الضرب',
+              tr('button'),
               TweenAnimationBuilder<double>(
                 tween: Tween(begin: 0, end: 1),
                 duration: const Duration(milliseconds: 1100),
@@ -642,17 +732,17 @@ class Result extends StatelessWidget {
         ]),
         const SizedBox(height: 20),
         FireButton(
-          label: 'نسخ الإعدادات',
+          label: tr('copy'),
           onTap: () {
             final text = '${s.name}\n${bars.map((b) => '${b.$1}: ${b.$2}').join('\n')}\n'
                 'DPI: ${s.dpi}\nFire button: ${s.button}%';
             Clipboard.setData(ClipboardData(text: text));
-            ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('تنسخات ✅')));
+            ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr('copied'))));
           },
         ),
         const SizedBox(height: 14),
-        const Text('قيم مقترحة للبداية، عدلها على حساب اللعب ديالك.',
-            textAlign: TextAlign.center, style: TextStyle(color: Colors.white54, fontSize: 12)),
+        Text(tr('note'),
+            textAlign: TextAlign.center, style: const TextStyle(color: Colors.white54, fontSize: 12)),
       ]),
     );
   }
