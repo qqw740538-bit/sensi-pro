@@ -1,9 +1,12 @@
+import 'dart:convert';
+import 'dart:io';
 import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 // IDs تجريبية من Google. بدلهم بديالك غير قبل النشر.
 const rewardedId = 'ca-app-pub-3940256099942544/5224354917';
@@ -21,6 +24,29 @@ final lang = ValueNotifier<String>('ar');
 
 // الترتيب: العربية، الإنجليزية، الفرنسية
 const texts = <String, List<String>>{
+  'favorites': ['المفضلة', 'Favorites', 'Favoris'],
+  'tools': ['الأدوات', 'Tools', 'Outils'],
+  'fav_empty': ['لا توجد هواتف محفوظة. اضغط على النجمة بجانب هاتفك.', 'No saved phones. Tap the star next to your phone.', 'Aucun téléphone. Touchez l\'étoile à côté du vôtre.'],
+  'detect': ['اكتشاف هاتفي تلقائيًا', 'Detect my phone', 'Détecter mon téléphone'],
+  'not_found': ['لم نتعرف على هاتفك، ابحث عنه في القائمة', 'Phone not recognised, search the list', 'Téléphone non reconnu, cherchez dans la liste'],
+  'names': ['زخرفة الأسماء', 'Name styler', 'Pseudos stylés'],
+  'name_hint': ['اكتب اسمك بالحروف اللاتينية', 'Type your name', 'Écrivez votre pseudo'],
+  'name_note': ['اضغط للنسخ. قد لا تقبل اللعبة بعض الرموز.', 'Tap to copy. The game may reject some symbols.', 'Touchez pour copier. Le jeu peut refuser certains symboles.'],
+  'guide': ['الشرح بالصور', 'Illustrated guide', 'Guide illustré'],
+  'g1': ['افتح اللعبة ثم اضغط على الإعدادات', 'Open the game, then tap Settings', 'Ouvrez le jeu puis Paramètres'],
+  'g2': ['اختر الحساسية وأدخل القيم', 'Open Sensitivity and enter the values', 'Ouvrez Sensibilité et saisissez les valeurs'],
+  'g3': ['لتغيير DPI: في إعدادات الهاتف اضغط على رقم الإصدار 7 مرات', 'For DPI: in phone settings tap Build number 7 times', 'Pour le DPI : touchez 7 fois le numéro de build'],
+  'g4': ['في خيارات المطور ابحث عن أصغر عرض', 'In Developer options find Smallest width', 'Dans Options développeur, trouvez Largeur minimale'],
+  'g_warn': ['سجّل القيمة الأصلية قبل أي تغيير لتعود إليها، وغيّر بخطوات صغيرة.', 'Write down the original value first and change it in small steps.', 'Notez la valeur d\'origine et modifiez par petites étapes.'],
+  'request': ['اطلب إضافة هاتفك', 'Request your phone', 'Demander votre téléphone'],
+  'update': ['تحديث', 'Update', 'Mise à jour'],
+  'share': ['مشاركة عبر واتساب', 'Share on WhatsApp', 'Partager sur WhatsApp'],
+  'noDpi': ['لا يحتاج DPI', 'No DPI needed', 'Pas de DPI'],
+  'keepDpi': ['اتركه كما هو', 'Leave as is', 'Ne pas changer'],
+  'dpi_note': ['قيمة DPI تقريبية. سجّل قيمتك الأصلية قبل تغييرها.', 'DPI is approximate. Note your original value before changing it.', 'Le DPI est approximatif. Notez votre valeur avant de changer.'],
+  'version': ['الإصدار', 'Version', 'Version'],
+  'phones_total': ['عدد الهواتف', 'Phones', 'Téléphones'],
+  'langs': ['اللغات', 'Languages', 'Langues'],
   'subtitle': ['إعدادات الحساسية و DPI لهاتفك', 'Sensitivity and DPI for your phone', 'Sensibilité et DPI pour votre téléphone'],
   'phones': ['قائمة الهواتف', 'Phones', 'Téléphones'],
   'custom': ['إعداد مخصص', 'Custom', 'Personnalisé'],
@@ -28,7 +54,6 @@ const texts = <String, List<String>>{
   'watch': ['مشاهدة الإعلان', 'Watch ad', 'Voir la publicité'],
   'later': ['لاحقًا', 'Not now', 'Plus tard'],
   'about': ['حول التطبيق', 'About', 'À propos'],
-  'about_text': ['تطبيق غير رسمي ولا يتبع لشركة Garena. القيم مقترحة كبداية ويمكنك تعديلها.', 'Unofficial app, not affiliated with Garena. The values are suggested starting points that you can adjust.', 'Application non officielle, non affiliée à Garena. Les valeurs sont des suggestions de départ à ajuster.'],
   'ok': ['حسنًا', 'OK', 'OK'],
   'hint': ['مثال: a12 أو note 11', 'Example: a12 or note 11', 'Exemple : a12 ou note 11'],
   'all': ['الكل', 'All', 'Tous'],
@@ -76,8 +101,10 @@ Future<void> main() async {
 class Sensi {
   final String brand, name, ram, dpi;
   final int general, redDot, x2, x4, sniper, look, button;
+  final bool real;
   const Sensi(this.brand, this.name, this.ram, this.general, this.redDot, this.x2, this.x4,
-      this.sniper, this.look, this.dpi, this.button);
+      this.sniper, this.look, this.dpi, this.button,
+      {this.real = false});
 }
 
 // لكل ماركة: [اقتصادي، متوسط، قوي]
@@ -91,10 +118,52 @@ const models = <String, List<String>>{
   'Vivo': ['Y02,Y12s,Y15s,Y17s,Y20', 'Y21,Y27,Y36,V23,V25,V27', 'V29,V30,iQOO Neo 7'],
   'Huawei': ['Y5p,Y6p,Y7a', 'Y9a,Y9 Prime,Y70,Nova 9,Nova 11i', 'P30 Pro,P40,Mate 20 Pro'],
   'Honor': ['X5,X6,X7', 'X8,X9,X9b', '90,200'],
-  'iPhone': ['', '7 Plus,8,8 Plus,X,XR,XS,XS Max,SE 2020,11', '11 Pro,11 Pro Max,12,12 Pro Max,13,13 Pro Max,14,14 Pro Max,15,15 Pro Max,16,16 Pro Max'],
+  'iPhone': ['', '7 Plus,8,8 Plus,X,XR,XS,XS Max,SE 2020,11', '11 Pro,11 Pro Max,12,12 Pro Max,13,13 Pro Max,14,14 Pro,14 Pro Max,15,15 Pro Max,16,16 Pro Max'],
 };
 
-// قيم مقترحة كنقطة بداية حسب الفئة، ماشي رسمية.
+// من freefiremania.com.br (ديسمبر 2026): [General, Free Look, DPI]
+// المصدر كينقص 15 من General ف كل منظار.
+const sourced = <String, List<int>>{
+  'Samsung A03s': [180, 19, 320],
+  'Samsung A05': [185, 19, 320],
+  'Samsung A05s': [188, 19, 320],
+  'Samsung A12': [180, 19, 320],
+  'Samsung A13': [185, 19, 320],
+  'Samsung A14': [190, 20, 320],
+  'Samsung A15': [185, 19, 320],
+  'Samsung A25': [188, 19, 320],
+  'Samsung A32': [200, 20, 320],
+  'Samsung A54': [175, 18, 411],
+  'Samsung A55': [173, 18, 401],
+  'Xiaomi Redmi 12': [175, 18, 395],
+  'Xiaomi Redmi 12C': [185, 19, 320],
+  'Xiaomi Redmi 13C': [182, 19, 320],
+  'Xiaomi Redmi Note 11': [172, 18, 395],
+  'Xiaomi Redmi Note 11 Pro': [172, 18, 395],
+  'Xiaomi Redmi Note 13': [175, 18, 395],
+  'Xiaomi Redmi Note 13 Pro': [178, 18, 395],
+  'Oppo A54': [173, 18, 320],
+  'Realme C53': [175, 18, 320],
+  'Realme C55': [175, 18, 320],
+  'Infinix Hot 30': [188, 19, 320],
+  'Infinix Hot 40': [175, 18, 396],
+  'Infinix Note 30': [172, 18, 396],
+  'Tecno Spark 10': [185, 19, 320],
+  'iPhone 8 Plus': [170, 18, 0],
+  'iPhone XR': [195, 20, 0],
+  'iPhone 11': [200, 20, 0],
+  'iPhone 11 Pro': [148, 15, 0],
+  'iPhone 11 Pro Max': [150, 16, 0],
+  'iPhone 12': [152, 16, 0],
+  'iPhone 12 Pro Max': [155, 16, 0],
+  'iPhone 13': [160, 17, 0],
+  'iPhone 14': [166, 17, 0],
+  'iPhone 14 Pro': [168, 17, 0],
+  'iPhone 14 Pro Max': [170, 18, 0],
+  'iPhone 15': [170, 18, 0],
+};
+
+// الباقي تقديري حسب الفئة.
 List<Sensi> buildPhones() {
   final out = <Sensi>[];
   models.forEach((brand, tiers) {
@@ -102,18 +171,18 @@ List<Sensi> buildPhones() {
       for (final model in tiers[t].split(',').where((m) => m.isNotEmpty)) {
         final name = brand == 'iPhone' ? 'iPhone $model' : '$brand $model';
         final k = name.codeUnits.fold<int>(0, (a, c) => a + c) % 5 - 2;
-        out.add(Sensi(
-            brand,
-            name,
-            ['eco', 'mid', 'high'][t],
-            [196, 190, 183][t] + k,
-            [188, 182, 175][t] + k,
-            [182, 175, 169][t] + k,
-            [174, 167, 161][t] + k,
-            [110, 118, 124][t] + k,
-            [165, 157, 151][t] + k,
-            brand == 'iPhone' ? '—' : '${[540, 590, 630][t] + k * 5}',
-            [48, 45, 42][t] + k));
+        final button = [48, 45, 42][t] + k;
+        final d = sourced[name];
+        if (d != null) {
+          final g = d[0];
+          out.add(Sensi(brand, name, ['eco', 'mid', 'high'][t], g, g - 15, g - 30, g - 45, g - 60, d[1],
+              d[2] == 0 ? 'noDpi' : '${d[2]}', button,
+              real: true));
+        } else {
+          final g = (brand == 'iPhone' ? 162 : [190, 184, 178][t]) + k;
+          out.add(Sensi(brand, name, ['eco', 'mid', 'high'][t], g, g - 15, g - 30, g - 45, g - 60,
+              (g / 10).round(), brand == 'iPhone' ? 'noDpi' : 'keepDpi', button));
+        }
       }
     }
   });
@@ -266,6 +335,7 @@ class _HomeState extends State<Home> with SingleTickerProviderStateMixin {
   int tab = 0, ram = 1, hz = 0, style = 0;
   String query = '', brand = 'all';
   final search = TextEditingController();
+  final favorites = <String>{};
   RewardedAd? rewarded;
   BannerAd? banner;
   bool bannerReady = false, busy = false;
@@ -274,6 +344,10 @@ class _HomeState extends State<Home> with SingleTickerProviderStateMixin {
   void initState() {
     super.initState();
     loadRewarded();
+    SharedPreferences.getInstance().then((p) {
+      if (mounted) setState(() => favorites.addAll(p.getStringList('fav') ?? []));
+    });
+    WidgetsBinding.instance.addPostFrameCallback((_) => checkUpdate(context));
     banner = BannerAd(
       adUnitId: bannerId,
       size: AdSize.banner,
@@ -306,6 +380,24 @@ class _HomeState extends State<Home> with SingleTickerProviderStateMixin {
       ),
     );
   }
+
+  Future<void> toggleFavorite(String name) async {
+    setState(() => favorites.contains(name) ? favorites.remove(name) : favorites.add(name));
+    final p = await SharedPreferences.getInstance();
+    await p.setStringList('fav', favorites.toList());
+  }
+
+  Future<void> detect() async {
+    final (phone, model) = await detectPhone();
+    if (!mounted) return;
+    if (phone != null) {
+      gate(phone);
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('${tr('not_found')}\n$model')));
+    }
+  }
+
+  void open(Widget page) => Navigator.push(context, MaterialPageRoute(builder: (_) => page));
 
   void reveal(Sensi s) {
     if (!mounted) return;
@@ -387,13 +479,17 @@ class _HomeState extends State<Home> with SingleTickerProviderStateMixin {
                 padding: const EdgeInsets.all(6),
                 decoration: panel(),
                 child: Row(children: [
-                  Expanded(child: chip(tr('phones'), tab == 0, () => setState(() => tab = 0))),
-                  const SizedBox(width: 6),
-                  Expanded(child: chip(tr('custom'), tab == 1, () => setState(() => tab = 1))),
+                  for (final (i, key) in ['phones', 'favorites', 'tools'].indexed)
+                    Expanded(
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 3),
+                        child: chip(tr(key), tab == i, () => setState(() => tab = i)),
+                      ),
+                    ),
                 ]),
               ),
               const SizedBox(height: 18),
-              ...(tab == 0 ? phoneList() : [custom()]),
+              ...switch (tab) { 0 => phoneList(), 1 => favoriteList(), _ => toolList() },
               const SizedBox(height: 24),
               Center(
                 child: TextButton.icon(
@@ -402,8 +498,14 @@ class _HomeState extends State<Home> with SingleTickerProviderStateMixin {
                   onPressed: () => showDialog(
                     context: context,
                     builder: (c) => AlertDialog(
-                      title: const Text('Sensi Pro'),
-                      content: Text(tr('about_text')),
+                      title: const Text('Sensi Pro', textAlign: TextAlign.center),
+                      content: Column(mainAxisSize: MainAxisSize.min, children: [
+                        const Icon(Icons.gps_fixed, size: 56, color: orange),
+                        const SizedBox(height: 16),
+                        Text('${tr('version')}: $versionName'),
+                        Text('${tr('phones_total')}: ${phones.length}'),
+                        Text('${tr('langs')}: ${languages.values.join(' • ')}', textAlign: TextAlign.center),
+                      ]),
                       actions: [TextButton(onPressed: () => Navigator.pop(c), child: Text(tr('ok')))],
                     ),
                   ),
@@ -479,7 +581,7 @@ class _HomeState extends State<Home> with SingleTickerProviderStateMixin {
         onTap: onTap,
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 250),
-          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 13),
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 13),
           alignment: Alignment.center,
           decoration: BoxDecoration(
             gradient: active ? const LinearGradient(colors: [red, orange]) : null,
@@ -487,7 +589,8 @@ class _HomeState extends State<Home> with SingleTickerProviderStateMixin {
             borderRadius: BorderRadius.circular(15),
             boxShadow: active ? [BoxShadow(color: red.withValues(alpha: 0.4), blurRadius: 14)] : null,
           ),
-          child: Text(label, style: const TextStyle(fontWeight: FontWeight.bold)),
+          child: FittedBox(
+              fit: BoxFit.scaleDown, child: Text(label, style: const TextStyle(fontWeight: FontWeight.bold))),
         ),
       );
 
@@ -536,39 +639,84 @@ class _HomeState extends State<Home> with SingleTickerProviderStateMixin {
           padding: const EdgeInsets.all(30),
           child: Text(tr('empty'), textAlign: TextAlign.center),
         ),
-      for (var i = 0; i < list.length; i++)
-        Entrance(
-          key: ValueKey(list[i].name),
+      for (var i = 0; i < list.length; i++) phoneCard(list[i], i),
+    ];
+  }
+
+  Widget phoneCard(Sensi p, int i) => Entrance(
+        key: ValueKey(p.name),
+        index: i,
+        child: Padding(
+          padding: const EdgeInsets.only(bottom: 14),
+          child: Press(
+            onTap: () => gate(p),
+            child: Container(
+              padding: const EdgeInsets.all(16),
+              decoration: panel(),
+              child: Row(children: [
+                Container(
+                  width: 52,
+                  height: 52,
+                  decoration: BoxDecoration(gradient: fire, borderRadius: BorderRadius.circular(16)),
+                  child: const Icon(Icons.phone_android, color: Colors.white),
+                ),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text(p.name, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+                    const SizedBox(height: 4),
+                    Text(tr(p.ram), style: const TextStyle(color: Colors.white54, fontSize: 12)),
+                  ]),
+                ),
+                IconButton(
+                  icon: Icon(favorites.contains(p.name) ? Icons.star : Icons.star_border, color: gold),
+                  onPressed: () => toggleFavorite(p.name),
+                ),
+                const Icon(Icons.lock_outline, color: orange),
+              ]),
+            ),
+          ),
+        ),
+      );
+
+  List<Widget> favoriteList() {
+    final list = phones.where((p) => favorites.contains(p.name)).toList();
+    return [
+      if (list.isEmpty)
+        Padding(padding: const EdgeInsets.all(30), child: Text(tr('fav_empty'), textAlign: TextAlign.center)),
+      for (var i = 0; i < list.length; i++) phoneCard(list[i], i),
+    ];
+  }
+
+  List<Widget> toolList() {
+    Widget tool(int i, IconData icon, String key, VoidCallback onTap) => Entrance(
           index: i,
           child: Padding(
             padding: const EdgeInsets.only(bottom: 14),
             child: Press(
-              onTap: () => gate(list[i]),
+              onTap: onTap,
               child: Container(
-                padding: const EdgeInsets.all(18),
-                decoration: panel(),
+                padding: const EdgeInsets.all(20),
+                decoration: panel(orange.withValues(alpha: 0.3)),
                 child: Row(children: [
-                  Container(
-                    width: 52,
-                    height: 52,
-                    decoration: BoxDecoration(gradient: fire, borderRadius: BorderRadius.circular(16)),
-                    child: const Icon(Icons.phone_android, color: Colors.white),
-                  ),
+                  Icon(icon, color: orange, size: 30),
                   const SizedBox(width: 16),
-                  Expanded(
-                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Text(list[i].name, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
-                      const SizedBox(height: 6),
-                      Text('${list[i].brand}  •  ${tr(list[i].ram)}',
-                          style: const TextStyle(color: Colors.white54, fontSize: 12)),
-                    ]),
-                  ),
-                  const Icon(Icons.lock_outline, color: orange),
+                  Expanded(child: Text(tr(key), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold))),
+                  const Icon(Icons.chevron_right),
                 ]),
               ),
             ),
           ),
-        ),
+        );
+    return [
+      tool(0, Icons.phonelink_setup, 'detect', detect),
+      tool(1, Icons.menu_book, 'guide', () => open(const Guide())),
+      tool(2, Icons.text_fields, 'names', () => open(const NameMaker())),
+      if (contactEmail.isNotEmpty)
+        tool(3, Icons.add_circle_outline, 'request',
+            () => openLink(Uri.parse('mailto:$contactEmail?subject=Sensi%20Pro%20-%20new%20phone'))),
+      const SizedBox(height: 8),
+      custom(),
     ];
   }
 
@@ -583,7 +731,7 @@ class _HomeState extends State<Home> with SingleTickerProviderStateMixin {
             const SizedBox(height: 10),
             Wrap(spacing: 8, runSpacing: 8, children: [
               for (var i = 0; i < items.length; i++)
-                IntrinsicWidth(child: chip(items[i], selected == i, () => setState(() => pick(i)))),
+                SizedBox(width: 130, child: chip(items[i], selected == i, () => setState(() => pick(i)))),
             ]),
           ]),
         );
@@ -593,6 +741,10 @@ class _HomeState extends State<Home> with SingleTickerProviderStateMixin {
         padding: const EdgeInsets.all(20),
         decoration: panel(orange.withValues(alpha: 0.3)),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Padding(
+            padding: const EdgeInsets.only(bottom: 18),
+            child: Text(tr('custom'), style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900, color: gold)),
+          ),
           group('RAM', rams, ram, (i) => ram = i),
           group(tr('refresh'), hzs, hz, (i) => hz = i),
           group(tr('style'), styles, style, (i) => style = i),
@@ -600,10 +752,9 @@ class _HomeState extends State<Home> with SingleTickerProviderStateMixin {
             label: tr('generate'),
             onTap: () {
               final g = min(200, 192 + [6, 0, -3, -6][ram] + [0, -2, -5][hz] + [4, -4, 0][style]);
-              final dpi = 580 + [-40, 0, 20, 45][ram] + [0, 15, 30][hz];
               final size = 46 + [3, 0, -1, -3][ram] + [0, 0, -1][hz] + [-2, 2, 0][style];
               gate(Sensi('custom', '${rams[ram]} • ${hzs[hz]}', rams[ram], g, g - 7, g - 14, g - 22,
-                  118, 160, '$dpi', size));
+                  g - 60, (g / 10).round(), 'keepDpi', size));
             },
           ),
         ]),
@@ -702,7 +853,10 @@ class Result extends StatelessWidget {
           Expanded(
             child: box(
               'DPI',
-              Text(s.dpi, style: const TextStyle(fontSize: 32, fontWeight: FontWeight.w900, color: gold)),
+              Text(tr(s.dpi),
+                  textAlign: TextAlign.center,
+                  style: TextStyle(fontSize: int.tryParse(s.dpi) != null ? 32 : 15,
+                      fontWeight: FontWeight.w900, color: gold)),
             ),
           ),
           const SizedBox(width: 12),
@@ -731,11 +885,28 @@ class Result extends StatelessWidget {
           ),
         ]),
         const SizedBox(height: 20),
+        if (int.tryParse(s.dpi) != null)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 16),
+            child: Text(tr('dpi_note'),
+                textAlign: TextAlign.center, style: const TextStyle(color: Colors.white54, fontSize: 12)),
+          ),
+        OutlinedButton.icon(
+          icon: const Icon(Icons.share),
+          label: Text(tr('share')),
+          style: OutlinedButton.styleFrom(padding: const EdgeInsets.all(16), foregroundColor: Colors.greenAccent),
+          onPressed: () {
+            final text = '${s.name}\n${bars.map((b) => '${b.$1}: ${b.$2}').join('\n')}\n'
+                'DPI: ${tr(s.dpi)}\nSensi Pro';
+            openLink(Uri.parse('https://wa.me/?text=${Uri.encodeComponent(text)}'));
+          },
+        ),
+        const SizedBox(height: 12),
         FireButton(
           label: tr('copy'),
           onTap: () {
             final text = '${s.name}\n${bars.map((b) => '${b.$1}: ${b.$2}').join('\n')}\n'
-                'DPI: ${s.dpi}\nFire button: ${s.button}%';
+                'DPI: ${tr(s.dpi)}\nFire button: ${s.button}%';
             Clipboard.setData(ClipboardData(text: text));
             ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr('copied'))));
           },
@@ -754,6 +925,224 @@ class Result extends StatelessWidget {
           Text(title, style: const TextStyle(color: Colors.white54)),
           const SizedBox(height: 10),
           SizedBox(height: 70, child: Center(child: child)),
+        ]),
+      );
+}
+
+// ===== الأدوات =====
+const appVersion = 1;
+const versionName = '1.0.0';
+// حط الإيميل ديالك هنا باش يبان زر "اطلب إضافة هاتفك" (غادي يكون ظاهر للناس)
+const contactEmail = '';
+const updateUrl = 'https://raw.githubusercontent.com/qqw740538-bit/sensi-pro/main/version.json';
+
+Future<void> openLink(Uri uri) async {
+  try {
+    await launchUrl(uri, mode: LaunchMode.externalApplication);
+  } catch (_) {}
+}
+
+Future<void> checkUpdate(BuildContext context) async {
+  try {
+    final client = HttpClient()..connectionTimeout = const Duration(seconds: 8);
+    final request = await client.getUrl(Uri.parse(updateUrl));
+    final response = await request.close();
+    final body = await response.transform(utf8.decoder).join();
+    client.close();
+    final data = jsonDecode(body) as Map<String, dynamic>;
+    if ((data['version'] as int) <= appVersion || !context.mounted) return;
+    final link = (data['url'] ?? '') as String;
+    showDialog(
+      context: context,
+      builder: (c) => AlertDialog(
+        title: Text(tr('update')),
+        content: Text((data[lang.value] ?? tr('update')) as String),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(c), child: Text(tr('later'))),
+          if (link.isNotEmpty) FilledButton(onPressed: () => openLink(Uri.parse(link)), child: Text(tr('update'))),
+        ],
+      ),
+    );
+  } catch (_) {}
+}
+
+Future<String> prop(String name) async {
+  try {
+    final r = await Process.run('getprop', [name]);
+    return r.stdout.toString().trim();
+  } catch (_) {
+    return '';
+  }
+}
+
+String squash(String v) => clean(v).replaceAll('5g', '').replaceAll('4g', '');
+
+// كيحاول يعرف التيليفون. ما كيعرفش كاع الموديلات.
+Future<(Sensi?, String)> detectPhone() async {
+  final brand = await prop('ro.product.brand');
+  final model = await prop('ro.product.model');
+  final names = [
+    await prop('ro.product.marketname'),
+    await prop('ro.config.marketing_name'),
+    await prop('ro.vendor.oppo.market.name'),
+    model,
+  ].where((n) => n.isNotEmpty).toList();
+
+  // موديلات Samsung A بحال SM-A145F
+  final m = RegExp(r'^SM-A(\d\d)(\d)').firstMatch(model);
+  if (m != null) {
+    final s = ['037', '047', '057', '217'].contains('${m[1]}${m[2]}') ? 's' : '';
+    names.insert(0, 'A${m[1]}$s');
+  }
+
+  for (final n in names) {
+    for (final p in phones) {
+      final full = squash(p.name);
+      final short = squash(p.name.substring(p.brand.length));
+      final x = squash(n);
+      if (x == full || x == short || squash('$brand $n') == full) return (p, n);
+    }
+  }
+  return (null, '$brand $model'.trim());
+}
+
+class NameMaker extends StatefulWidget {
+  const NameMaker({super.key});
+  @override
+  State<NameMaker> createState() => _NameMakerState();
+}
+
+class _NameMakerState extends State<NameMaker> {
+  String name = 'Player';
+
+  String shift(String v, int upper, int lower) => String.fromCharCodes(v.runes.map((c) {
+        if (c >= 65 && c <= 90) return upper + c - 65;
+        if (c >= 97 && c <= 122) return lower + c - 97;
+        return c;
+      }));
+
+  @override
+  Widget build(BuildContext context) {
+    final bold = shift(name, 0x1D5D4, 0x1D5EE);
+    final styles = [
+      shift(name, 0x1D400, 0x1D41A),
+      shift(name, 0x1D4D0, 0x1D4EA),
+      shift(name, 0x1D56C, 0x1D586),
+      bold,
+      shift(name, 0x1D670, 0x1D68A),
+      shift(name, 0xFF21, 0xFF41),
+      shift(name, 0x24B6, 0x24D0),
+      '꧁$bold꧂',
+      '★彡$name彡★',
+      '『$name』',
+      '亗 $bold 亗',
+      '× $bold ツ',
+    ];
+    return Scaffold(
+      appBar: AppBar(title: Text(tr('names')), backgroundColor: bg),
+      body: ListView(padding: const EdgeInsets.all(16), children: [
+        TextField(
+          maxLength: 12,
+          onChanged: (v) => setState(() => name = v.isEmpty ? 'Player' : v),
+          decoration: InputDecoration(
+            hintText: tr('name_hint'),
+            filled: true,
+            fillColor: card,
+            border: OutlineInputBorder(borderRadius: BorderRadius.circular(18), borderSide: BorderSide.none),
+          ),
+        ),
+        Text(tr('name_note'), style: const TextStyle(color: Colors.white54, fontSize: 12)),
+        const SizedBox(height: 14),
+        for (final s in styles)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 10),
+            child: Press(
+              onTap: () {
+                Clipboard.setData(ClipboardData(text: s));
+                ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr('copied'))));
+              },
+              child: Container(
+                padding: const EdgeInsets.all(18),
+                decoration: panel(),
+                child: Row(children: [
+                  Expanded(child: Text(s, textDirection: TextDirection.ltr, style: const TextStyle(fontSize: 20))),
+                  const Icon(Icons.copy, color: orange),
+                ]),
+              ),
+            ),
+          ),
+      ]),
+    );
+  }
+}
+
+class Guide extends StatelessWidget {
+  const Guide({super.key});
+
+  // رسم توضيحي لشاشة الإعدادات
+  Widget screen(List<(IconData, String, bool)> rows) => Container(
+        margin: const EdgeInsets.only(top: 12),
+        padding: const EdgeInsets.all(10),
+        decoration: BoxDecoration(
+            color: bg, borderRadius: BorderRadius.circular(16), border: Border.all(color: Colors.white24, width: 3)),
+        child: Column(children: [
+          for (final r in rows)
+            Container(
+              margin: const EdgeInsets.symmetric(vertical: 4),
+              padding: const EdgeInsets.all(10),
+              decoration: panel(r.$3 ? orange : null),
+              child: Row(children: [
+                Icon(r.$1, size: 20, color: r.$3 ? orange : Colors.white54),
+                const SizedBox(width: 10),
+                Expanded(child: Text(r.$2, textDirection: TextDirection.ltr, style: const TextStyle(fontSize: 13))),
+                if (r.$3) const Icon(Icons.touch_app, color: gold),
+              ]),
+            ),
+        ]),
+      );
+
+  Widget step(int n, String text, Widget picture) => Entrance(
+        index: n,
+        child: Container(
+          margin: const EdgeInsets.only(bottom: 16),
+          padding: const EdgeInsets.all(16),
+          decoration: panel(),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            Row(children: [
+              CircleAvatar(radius: 15, backgroundColor: orange, child: Text('$n')),
+              const SizedBox(width: 12),
+              Expanded(child: Text(text)),
+            ]),
+            picture,
+          ]),
+        ),
+      );
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+        appBar: AppBar(title: Text(tr('guide')), backgroundColor: bg),
+        body: ListView(padding: const EdgeInsets.all(16), children: [
+          step(1, tr('g1'), screen([(Icons.person, 'Free Fire', false), (Icons.settings, 'Settings', true)])),
+          step(
+              2,
+              tr('g2'),
+              screen([
+                (Icons.gamepad, 'Controls', false),
+                (Icons.tune, 'Sensitivity', true),
+                (Icons.linear_scale, 'General  ━━━●━', false),
+              ])),
+          step(3, tr('g3'), screen([(Icons.info, 'About phone', false), (Icons.build, 'Build number  × 7', true)])),
+          step(4, tr('g4'),
+              screen([(Icons.code, 'Developer options', false), (Icons.straighten, 'Smallest width', true)])),
+          Container(
+            padding: const EdgeInsets.all(16),
+            decoration: panel(red),
+            child: Row(children: [
+              const Icon(Icons.warning_amber, color: gold),
+              const SizedBox(width: 12),
+              Expanded(child: Text(tr('g_warn'))),
+            ]),
+          ),
         ]),
       );
 }
