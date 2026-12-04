@@ -1,8 +1,8 @@
 {
-  "version": 1,
+  "version": 4,
   "form": "https://forms.gle/8BT5cMj7Sd6zSMhx6",
-  "url": "",
-  "ar": "يتوفر تحديث جديد للتطبيق",
-  "en": "A new update is available",
-  "fr": "Une nouvelle mise à jour est disponible"
+  "url": "https://github.com/qqw740538-bit/sensi-pro/releases/latest/download/app-release.apk",
+  "ar": "يتوفر تحديث جديد. حمّل النسخة الجديدة، ثم احذف التطبيق القديم، ثم ثبّت الملف من التنزيلات.",
+  "en": "A new update is available. Download it, uninstall the old app, then install the file from Downloads.",
+  "fr": "Mise à jour disponible. Téléchargez-la, désinstallez l'ancienne application, puis installez le fichier depuis Téléchargements."
 }
