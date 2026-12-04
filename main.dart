@@ -24,6 +24,20 @@ final lang = ValueNotifier<String>('ar');
 
 // الترتيب: العربية، الإنجليزية، الفرنسية
 const texts = <String, List<String>>{
+  'share_app': ['شارك التطبيق مع أصدقائك', 'Share the app with friends', 'Partager l\'application'],
+  'share_msg': ['جرّب تطبيق Sensi Pro لضبط حساسية فري فاير', 'Try Sensi Pro for Free Fire sensitivity settings', 'Essayez Sensi Pro pour la sensibilité Free Fire'],
+  'adj_title': ['كيف تجد الحساسية؟', 'How does it feel?', 'Comment la trouvez-vous ?'],
+  'too_fast': ['سريعة جدًا', 'Too fast', 'Trop rapide'],
+  'too_heavy': ['ثقيلة', 'Too heavy', 'Trop lourde'],
+  'reset': ['القيم الأصلية', 'Reset', 'Réinitialiser'],
+  'adj_state': ['التعديل الحالي', 'Current change', 'Ajustement'],
+  'gfx': ['إعدادات الرسومات المقترحة', 'Suggested graphics', 'Graphismes suggérés'],
+  'gfx_q': ['الرسومات (Graphics)', 'Graphics', 'Graphismes'],
+  'gfx_fps': ['الإطارات العالية (High FPS)', 'High FPS', 'FPS élevés'],
+  'gfx_shadow': ['الظلال (Shadows)', 'Shadows', 'Ombres'],
+  'gfx_off': ['إيقاف', 'Off', 'Désactivées'],
+  'gfx_opt': ['اختياري', 'Optional', 'Facultatif'],
+  'gfx_note': ['إذا لاحظت تقطيعًا أو سخونة، اخفض الرسومات.', 'If you notice lag or heat, lower the graphics.', 'En cas de lag ou de chauffe, baissez les graphismes.'],
   'no_form': ['الطلب غير متاح حاليًا، تأكد من الإنترنت', 'Requests are unavailable right now, check your connection', 'Demande indisponible, vérifiez votre connexion'],
   'favorites': ['المفضلة', 'Favorites', 'Favoris'],
   'tools': ['الأدوات', 'Tools', 'Outils'],
@@ -234,7 +248,7 @@ class App extends StatelessWidget {
           builder: (_, code, __) => Directionality(
               textDirection: code == 'ar' ? TextDirection.rtl : TextDirection.ltr, child: child!),
         ),
-        home: const Home(),
+        home: const Splash(),
       );
 }
 
@@ -428,6 +442,12 @@ class _HomeState extends State<Home> with SingleTickerProviderStateMixin {
     }
   }
 
+  Future<void> shareApp() async {
+    if (appUrl.isEmpty) await checkUpdate(context, silent: true);
+    final text = '${tr('share_msg')}\n$appUrl'.trim();
+    await openLink(Uri.parse('https://wa.me/?text=${Uri.encodeComponent(text)}'));
+  }
+
   void open(Widget page) => Navigator.push(context, MaterialPageRoute(builder: (_) => page));
 
   void reveal(Sensi s) {
@@ -498,10 +518,11 @@ class _HomeState extends State<Home> with SingleTickerProviderStateMixin {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        body: SafeArea(
-          child: ListView(
-            padding: const EdgeInsets.all(16),
-            children: [
+        body: Embers(
+          child: SafeArea(
+            child: ListView(
+              padding: const EdgeInsets.all(16),
+              children: [
               topBar(),
               const SizedBox(height: 14),
               header(),
@@ -542,7 +563,8 @@ class _HomeState extends State<Home> with SingleTickerProviderStateMixin {
                   ),
                 ),
               ),
-            ],
+              ],
+            ),
           ),
         ),
         bottomNavigationBar: bannerReady
@@ -595,9 +617,12 @@ class _HomeState extends State<Home> with SingleTickerProviderStateMixin {
                 child: Padding(
                   padding: const EdgeInsetsDirectional.only(start: 20),
                   child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    const Text('SENSI PRO',
-                        textDirection: TextDirection.ltr,
-                        style: TextStyle(fontSize: 26, fontWeight: FontWeight.w900, letterSpacing: 1)),
+                    Shimmer(
+                      t: loop,
+                      child: const Text('SENSI PRO',
+                          textDirection: TextDirection.ltr,
+                          style: TextStyle(fontSize: 26, fontWeight: FontWeight.w900, letterSpacing: 1)),
+                    ),
                     const SizedBox(height: 4),
                     Text(tr('subtitle'), style: const TextStyle(color: gold, fontSize: 13)),
                   ]),
@@ -748,6 +773,7 @@ class _HomeState extends State<Home> with SingleTickerProviderStateMixin {
       tool(1, Icons.menu_book, 'guide', () => open(const Guide())),
       tool(2, Icons.text_fields, 'names', () => open(const NameMaker())),
       tool(3, Icons.add_circle_outline, 'request', requestPhone),
+      tool(4, Icons.share, 'share_app', shareApp),
       const SizedBox(height: 8),
       custom(),
     ];
@@ -842,144 +868,268 @@ class _FireButtonState extends State<FireButton> with SingleTickerProviderStateM
       );
 }
 
-class Result extends StatelessWidget {
+class Result extends StatefulWidget {
   final Sensi s;
   const Result(this.s, {super.key});
+  @override
+  State<Result> createState() => _ResultState();
+}
+
+class _ResultState extends State<Result> with TickerProviderStateMixin {
+  late final AnimationController spin =
+      AnimationController(vsync: this, duration: const Duration(seconds: 4))..repeat();
+  late final AnimationController burst =
+      AnimationController(vsync: this, duration: const Duration(milliseconds: 1600))..forward();
+  // التعديل ديال المستعمل: كل درجة = 3 نقط
+  int adj = 0;
+
+  Sensi get s => widget.s;
+  String get adjKey => 'adj_${s.name}';
+
+  @override
+  void initState() {
+    super.initState();
+    HapticFeedback.mediumImpact();
+    SharedPreferences.getInstance().then((p) {
+      if (mounted) setState(() => adj = p.getInt(adjKey) ?? 0);
+    });
+  }
+
+  @override
+  void dispose() {
+    spin.dispose();
+    burst.dispose();
+    super.dispose();
+  }
+
+  Future<void> setAdj(int v) async {
+    setState(() => adj = v.clamp(-5, 5).toInt());
+    final p = await SharedPreferences.getInstance();
+    await p.setInt(adjKey, adj);
+  }
+
+  int fix(int v) => (v + adj * 3).clamp(0, 200).toInt();
+
+  List<(String, String)> graphics() => switch (s.ram) {
+        'eco' => [(tr('gfx_q'), 'Smooth'), (tr('gfx_fps'), 'High'), (tr('gfx_shadow'), tr('gfx_off'))],
+        'mid' => [(tr('gfx_q'), 'Standard'), (tr('gfx_fps'), 'High'), (tr('gfx_shadow'), tr('gfx_off'))],
+        _ => [(tr('gfx_q'), 'Ultra'), (tr('gfx_fps'), 'High'), (tr('gfx_shadow'), tr('gfx_opt'))],
+      };
 
   @override
   Widget build(BuildContext context) {
     final bars = <(String, int, Color)>[
-      (tr('general'), s.general, red),
-      (tr('reddot'), s.redDot, orange),
-      (tr('x2'), s.x2, gold),
-      (tr('x4'), s.x4, const Color(0xFFFF5C7A)),
-      (tr('sniper'), s.sniper, const Color(0xFFB45CFF)),
-      (tr('look'), s.look, const Color(0xFF2EC5FF)),
+      (tr('general'), fix(s.general), red),
+      (tr('reddot'), fix(s.redDot), orange),
+      (tr('x2'), fix(s.x2), gold),
+      (tr('x4'), fix(s.x4), const Color(0xFFFF5C7A)),
+      (tr('sniper'), fix(s.sniper), const Color(0xFFB45CFF)),
+      (tr('look'), fix(s.look), const Color(0xFF2EC5FF)),
     ];
+    String summary() => '${s.name}\n${bars.map((b) => '${b.$1}: ${b.$2}').join('\n')}\n'
+        'DPI: ${tr(s.dpi)}\nFire button: ${s.button}%\n'
+        '${graphics().map((g) => '${g.$1}: ${g.$2}').join('\n')}';
     return Scaffold(
       appBar: AppBar(title: Text(s.name), backgroundColor: bg),
-      body: ListView(padding: const EdgeInsets.all(16), children: [
-        Entrance(
-          index: 0,
-          child: Container(
-            margin: const EdgeInsets.only(bottom: 16),
-            padding: const EdgeInsets.all(20),
-            decoration: BoxDecoration(
-              gradient: const LinearGradient(colors: [Color(0xFF4A100C), Color(0xFF2A1608)]),
-              borderRadius: BorderRadius.circular(24),
-              border: Border.all(color: orange.withValues(alpha: 0.6)),
-            ),
-            child: Row(children: [
-              const Icon(Icons.gps_fixed, size: 44, color: orange),
-              const SizedBox(width: 16),
+      body: Stack(children: [
+        Embers(
+          child: ListView(padding: const EdgeInsets.all(16), children: [
+            Entrance(index: 0, child: gauge(bars[0].$1, bars[0].$2)),
+            const SizedBox(height: 14),
+            for (var i = 1; i < bars.length; i++) Entrance(index: i, child: bar(bars[i])),
+            Entrance(index: 2, child: adjustCard()),
+            Row(children: [
               Expanded(
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(s.name, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900)),
-                  const SizedBox(height: 4),
-                  Text(tr(s.ram), style: const TextStyle(color: gold)),
-                ]),
+                child: box(
+                  'DPI',
+                  Text(tr(s.dpi),
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                          fontSize: int.tryParse(s.dpi) != null ? 32 : 15,
+                          fontWeight: FontWeight.w900,
+                          color: gold)),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: box(
+                  tr('button'),
+                  TweenAnimationBuilder<double>(
+                    tween: Tween(begin: 0, end: 1),
+                    duration: const Duration(milliseconds: 1100),
+                    curve: Curves.elasticOut,
+                    builder: (_, v, child) => Transform.scale(scale: v, child: child),
+                    child: Container(
+                      width: s.button + 14.0,
+                      height: s.button + 14.0,
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        border: Border.all(color: red, width: 3),
+                        boxShadow: [BoxShadow(color: red.withValues(alpha: 0.6), blurRadius: 18)],
+                        color: card,
+                      ),
+                      child: Text('${s.button}%', style: const TextStyle(fontWeight: FontWeight.bold)),
+                    ),
+                  ),
+                ),
               ),
             ]),
-          ),
-        ),
-        for (var i = 0; i < bars.length; i++)
-          Entrance(
-            index: i,
-            child: Container(
-              margin: const EdgeInsets.only(bottom: 12),
-              padding: const EdgeInsets.all(16),
-              decoration: panel(),
-              child: TweenAnimationBuilder<double>(
-                tween: Tween(begin: 0, end: bars[i].$2.toDouble()),
-                duration: const Duration(milliseconds: 1200),
-                curve: Curves.easeOutCubic,
-                builder: (_, v, __) => Column(children: [
-                  Row(children: [
-                    Expanded(child: Text(bars[i].$1)),
-                    Text('${v.round()}',
-                        style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900, color: bars[i].$3)),
-                  ]),
-                  const SizedBox(height: 10),
-                  LinearProgressIndicator(
-                    value: v / 200,
-                    minHeight: 9,
-                    color: bars[i].$3,
-                    backgroundColor: Colors.white10,
-                    borderRadius: BorderRadius.circular(9),
-                  ),
-                ]),
+            if (int.tryParse(s.dpi) != null)
+              Padding(
+                padding: const EdgeInsets.only(top: 12),
+                child: Text(tr('dpi_note'),
+                    textAlign: TextAlign.center, style: const TextStyle(color: Colors.white54, fontSize: 12)),
               ),
+            const SizedBox(height: 14),
+            Entrance(index: 3, child: graphicsCard()),
+            const SizedBox(height: 18),
+            OutlinedButton.icon(
+              icon: const Icon(Icons.share),
+              label: Text(tr('share')),
+              style: OutlinedButton.styleFrom(padding: const EdgeInsets.all(16), foregroundColor: Colors.greenAccent),
+              onPressed: () => openLink(
+                  Uri.parse('https://wa.me/?text=${Uri.encodeComponent('${summary()}\nSensi Pro')}')),
             ),
-          ),
-        const SizedBox(height: 6),
-        Row(children: [
-          Expanded(
-            child: box(
-              'DPI',
-              Text(tr(s.dpi),
-                  textAlign: TextAlign.center,
-                  style: TextStyle(fontSize: int.tryParse(s.dpi) != null ? 32 : 15,
-                      fontWeight: FontWeight.w900, color: gold)),
+            const SizedBox(height: 12),
+            FireButton(
+              label: tr('copy'),
+              onTap: () {
+                Clipboard.setData(ClipboardData(text: summary()));
+                ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr('copied'))));
+              },
             ),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: box(
-              tr('button'),
-              TweenAnimationBuilder<double>(
-                tween: Tween(begin: 0, end: 1),
-                duration: const Duration(milliseconds: 1100),
-                curve: Curves.elasticOut,
-                builder: (_, v, child) => Transform.scale(scale: v, child: child),
-                child: Container(
-                  width: s.button + 14.0,
-                  height: s.button + 14.0,
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    border: Border.all(color: red, width: 3),
-                    boxShadow: [BoxShadow(color: red.withValues(alpha: 0.6), blurRadius: 18)],
-                    color: card,
-                  ),
-                  child: Text('${s.button}%', style: const TextStyle(fontWeight: FontWeight.bold)),
+            const SizedBox(height: 14),
+            Text(tr('note'), textAlign: TextAlign.center, style: const TextStyle(color: Colors.white54, fontSize: 12)),
+          ]),
+        ),
+        // انفجار الشرارات ملي كتبان الحساسية
+        Positioned.fill(child: IgnorePointer(child: CustomPaint(painter: BurstPainter(burst)))),
+      ]),
+    );
+  }
+
+  Widget gauge(String title, int value) => Container(
+        padding: const EdgeInsets.all(20),
+        decoration: BoxDecoration(
+          gradient: const LinearGradient(colors: [Color(0xFF4A100C), Color(0xFF2A1608)]),
+          borderRadius: BorderRadius.circular(24),
+          border: Border.all(color: orange.withValues(alpha: 0.6)),
+          boxShadow: [BoxShadow(color: red.withValues(alpha: 0.35), blurRadius: 24)],
+        ),
+        child: Column(children: [
+          Text(tr(s.ram), style: const TextStyle(color: gold)),
+          const SizedBox(height: 12),
+          TweenAnimationBuilder<double>(
+            tween: Tween(begin: 0, end: value.toDouble()),
+            duration: const Duration(milliseconds: 1500),
+            curve: Curves.easeOutCubic,
+            builder: (_, v, __) => SizedBox(
+              width: 200,
+              height: 200,
+              child: CustomPaint(
+                painter: GaugePainter(spin, v / 200),
+                child: Center(
+                  child: Column(mainAxisSize: MainAxisSize.min, children: [
+                    Text('${v.round()}',
+                        style: const TextStyle(fontSize: 52, height: 1.1, fontWeight: FontWeight.w900)),
+                    Text(title, style: const TextStyle(color: Colors.white70)),
+                  ]),
                 ),
               ),
             ),
           ),
         ]),
-        const SizedBox(height: 20),
-        if (int.tryParse(s.dpi) != null)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 16),
-            child: Text(tr('dpi_note'),
-                textAlign: TextAlign.center, style: const TextStyle(color: Colors.white54, fontSize: 12)),
+      );
+
+  Widget bar((String, int, Color) b) => Container(
+        margin: const EdgeInsets.only(bottom: 12),
+        padding: const EdgeInsets.all(16),
+        decoration: panel(b.$3.withValues(alpha: 0.35)),
+        child: TweenAnimationBuilder<double>(
+          tween: Tween(begin: 0, end: b.$2.toDouble()),
+          duration: const Duration(milliseconds: 1200),
+          curve: Curves.easeOutCubic,
+          builder: (_, v, __) => Column(children: [
+            Row(children: [
+              Expanded(child: Text(b.$1)),
+              Text('${v.round()}', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900, color: b.$3)),
+            ]),
+            const SizedBox(height: 10),
+            Container(
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(9),
+                boxShadow: [BoxShadow(color: b.$3.withValues(alpha: 0.25), blurRadius: 10)],
+              ),
+              child: LinearProgressIndicator(
+                value: v / 200,
+                minHeight: 9,
+                color: b.$3,
+                backgroundColor: const Color(0xFF26262E),
+                borderRadius: BorderRadius.circular(9),
+              ),
+            ),
+          ]),
+        ),
+      );
+
+  Widget adjustCard() {
+    Widget button(IconData icon, String label, VoidCallback onTap) => Expanded(
+          child: Press(
+            onTap: onTap,
+            child: Container(
+              padding: const EdgeInsets.all(14),
+              decoration: panel(orange),
+              child: Column(children: [
+                Icon(icon, color: orange),
+                const SizedBox(height: 6),
+                Text(label, textAlign: TextAlign.center, style: const TextStyle(fontWeight: FontWeight.bold)),
+              ]),
+            ),
           ),
-        OutlinedButton.icon(
-          icon: const Icon(Icons.share),
-          label: Text(tr('share')),
-          style: OutlinedButton.styleFrom(padding: const EdgeInsets.all(16), foregroundColor: Colors.greenAccent),
-          onPressed: () {
-            final text = '${s.name}\n${bars.map((b) => '${b.$1}: ${b.$2}').join('\n')}\n'
-                'DPI: ${tr(s.dpi)}\nSensi Pro';
-            openLink(Uri.parse('https://wa.me/?text=${Uri.encodeComponent(text)}'));
-          },
-        ),
+        );
+    return Container(
+      margin: const EdgeInsets.only(top: 6, bottom: 18),
+      padding: const EdgeInsets.all(16),
+      decoration: panel(orange.withValues(alpha: 0.3)),
+      child: Column(children: [
+        Text(tr('adj_title'), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w900, color: gold)),
         const SizedBox(height: 12),
-        FireButton(
-          label: tr('copy'),
-          onTap: () {
-            final text = '${s.name}\n${bars.map((b) => '${b.$1}: ${b.$2}').join('\n')}\n'
-                'DPI: ${tr(s.dpi)}\nFire button: ${s.button}%';
-            Clipboard.setData(ClipboardData(text: text));
-            ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr('copied'))));
-          },
-        ),
-        const SizedBox(height: 14),
-        Text(tr('note'),
-            textAlign: TextAlign.center, style: const TextStyle(color: Colors.white54, fontSize: 12)),
+        Row(children: [
+          button(Icons.remove_circle_outline, tr('too_fast'), () => setAdj(adj - 1)),
+          const SizedBox(width: 12),
+          button(Icons.add_circle_outline, tr('too_heavy'), () => setAdj(adj + 1)),
+        ]),
+        if (adj != 0) ...[
+          const SizedBox(height: 10),
+          Text('${tr('adj_state')}: ${adj > 0 ? '+' : '-'}${adj.abs() * 3}',
+              style: const TextStyle(color: Colors.white70)),
+          TextButton(onPressed: () => setAdj(0), child: Text(tr('reset'))),
+        ],
       ]),
     );
   }
+
+  Widget graphicsCard() => Container(
+        padding: const EdgeInsets.all(16),
+        decoration: panel(const Color(0xFF2EC5FF).withValues(alpha: 0.4)),
+        child: Column(children: [
+          Text(tr('gfx'),
+              textAlign: TextAlign.center,
+              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w900, color: gold)),
+          const SizedBox(height: 8),
+          for (final g in graphics())
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 6),
+              child: Row(children: [
+                Expanded(child: Text(g.$1)),
+                Text(g.$2, style: const TextStyle(fontWeight: FontWeight.w900, color: Color(0xFF2EC5FF))),
+              ]),
+            ),
+          const SizedBox(height: 8),
+          Text(tr('gfx_note'), textAlign: TextAlign.center, style: const TextStyle(color: Colors.white54, fontSize: 12)),
+        ]),
+      );
 
   Widget box(String title, Widget child) => Container(
         height: 150,
@@ -992,12 +1142,275 @@ class Result extends StatelessWidget {
       );
 }
 
+// ===== الإفكتات =====
+
+// دائرة الحساسية: قوس كيتعمر وخط كيدور
+class GaugePainter extends CustomPainter {
+  final Animation<double> t;
+  final double value;
+  GaugePainter(this.t, this.value) : super(repaint: t);
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final c = size.center(Offset.zero);
+    final r = size.width / 2 - 14;
+    final rect = Rect.fromCircle(center: c, radius: r);
+    final base = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeCap = StrokeCap.round
+      ..strokeWidth = 14
+      ..color = Colors.white10;
+    canvas.drawCircle(c, r, base);
+    final sweep = 2 * pi * value.clamp(0.0, 1.0);
+    canvas.drawArc(
+        rect,
+        -pi / 2,
+        sweep,
+        false,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeCap = StrokeCap.round
+          ..strokeWidth = 18
+          ..color = orange.withValues(alpha: 0.6)
+          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 10));
+    canvas.drawArc(
+        rect,
+        -pi / 2,
+        sweep,
+        false,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeCap = StrokeCap.round
+          ..strokeWidth = 12
+          ..color = orange);
+    final outer = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeCap = StrokeCap.round
+      ..strokeWidth = 2
+      ..color = gold;
+    for (var i = 0; i < 3; i++) {
+      canvas.drawArc(
+          Rect.fromCircle(center: c, radius: r + 12), t.value * 2 * pi + i * 2 * pi / 3, 0.7, false, outer);
+    }
+  }
+
+  @override
+  bool shouldRepaint(GaugePainter old) => old.value != value;
+}
+
+// انفجار شرارات مرة وحدة
+class BurstPainter extends CustomPainter {
+  final Animation<double> t;
+  BurstPainter(this.t) : super(repaint: t);
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final v = t.value;
+    if (v >= 1) return;
+    final c = Offset(size.width / 2, 150);
+    final rnd = Random(3);
+    final d = Curves.easeOutCubic.transform(v);
+    for (var i = 0; i < 60; i++) {
+      final a = rnd.nextDouble() * 2 * pi;
+      final far = (80 + rnd.nextDouble() * 220) * d;
+      final p = c + Offset(cos(a), sin(a)) * far + Offset(0, 120 * v * v);
+      canvas.drawCircle(p, (2 + rnd.nextDouble() * 3) * (1 - v),
+          Paint()..color = [red, orange, gold][i % 3].withValues(alpha: 1 - v));
+    }
+  }
+
+  @override
+  bool shouldRepaint(BurstPainter old) => false;
+}
+
+// جمر طالع ف الخلفية
+class Embers extends StatefulWidget {
+  final Widget child;
+  const Embers({super.key, required this.child});
+  @override
+  State<Embers> createState() => _EmbersState();
+}
+
+class _EmbersState extends State<Embers> with SingleTickerProviderStateMixin {
+  late final AnimationController c =
+      AnimationController(vsync: this, duration: const Duration(seconds: 12))..repeat();
+
+  @override
+  void dispose() {
+    c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => Stack(children: [
+        Positioned.fill(child: RepaintBoundary(child: CustomPaint(painter: EmberPainter(c)))),
+        Positioned.fill(child: widget.child),
+      ]);
+}
+
+class EmberPainter extends CustomPainter {
+  final Animation<double> t;
+  EmberPainter(this.t) : super(repaint: t);
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final rnd = Random(11);
+    for (var i = 0; i < 36; i++) {
+      final x0 = rnd.nextDouble() * size.width;
+      final y0 = rnd.nextDouble();
+      final speed = 1 + rnd.nextInt(2);
+      final y = ((y0 - t.value * speed) % 1.0) * size.height;
+      final x = x0 + 14 * sin(t.value * 2 * pi * 2 + i);
+      final alpha = 0.15 + 0.45 * (y / size.height);
+      canvas.drawCircle(Offset(x, y), 1 + rnd.nextDouble() * 2.5,
+          Paint()..color = (i.isEven ? orange : red).withValues(alpha: alpha));
+    }
+  }
+
+  @override
+  bool shouldRepaint(EmberPainter old) => false;
+}
+
+// لمعة كتدوز فوق الكتابة
+class Shimmer extends StatelessWidget {
+  final Animation<double> t;
+  final Widget child;
+  const Shimmer({super.key, required this.t, required this.child});
+
+  @override
+  Widget build(BuildContext context) => AnimatedBuilder(
+        animation: t,
+        child: child,
+        builder: (_, c) => ShaderMask(
+          blendMode: BlendMode.srcIn,
+          shaderCallback: (rect) => LinearGradient(
+            begin: Alignment(-3 + t.value * 6, 0),
+            end: Alignment(-1 + t.value * 6, 0),
+            colors: const [Colors.white, gold, Colors.white],
+          ).createShader(rect),
+          child: c,
+        ),
+      );
+}
+
+// ===== شاشة الافتتاح =====
+class Splash extends StatefulWidget {
+  const Splash({super.key});
+  @override
+  State<Splash> createState() => _SplashState();
+}
+
+class _SplashState extends State<Splash> with SingleTickerProviderStateMixin {
+  late final AnimationController c =
+      AnimationController(vsync: this, duration: const Duration(milliseconds: 2400));
+
+  @override
+  void initState() {
+    super.initState();
+    c.forward().whenComplete(() {
+      if (!mounted) return;
+      Navigator.pushReplacement(
+        context,
+        PageRouteBuilder(
+          transitionDuration: const Duration(milliseconds: 500),
+          pageBuilder: (_, __, ___) => const Home(),
+          transitionsBuilder: (_, a, __, child) => FadeTransition(opacity: a, child: child),
+        ),
+      );
+    });
+  }
+
+  @override
+  void dispose() {
+    c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+        body: Embers(
+          child: Center(
+            child: AnimatedBuilder(
+              animation: c,
+              builder: (_, __) {
+                final grow = Curves.easeOutBack.transform((c.value / 0.55).clamp(0.0, 1.0));
+                final text = ((c.value - 0.35) / 0.35).clamp(0.0, 1.0);
+                return Column(mainAxisSize: MainAxisSize.min, children: [
+                  Transform.scale(
+                    scale: grow,
+                    child: SizedBox(width: 170, height: 170, child: CustomPaint(painter: LogoPainter(c.value))),
+                  ),
+                  const SizedBox(height: 28),
+                  Opacity(
+                    opacity: text,
+                    child: const Text('SENSI PRO',
+                        textDirection: TextDirection.ltr,
+                        style: TextStyle(fontSize: 34, fontWeight: FontWeight.w900, letterSpacing: 3, color: orange)),
+                  ),
+                  const SizedBox(height: 28),
+                  SizedBox(
+                    width: 160,
+                    child: LinearProgressIndicator(
+                      value: c.value,
+                      minHeight: 5,
+                      color: gold,
+                      backgroundColor: Colors.white10,
+                      borderRadius: BorderRadius.circular(5),
+                    ),
+                  ),
+                ]);
+              },
+            ),
+          ),
+        ),
+      );
+}
+
+// اللوگو: هدف ديال التصويب
+class LogoPainter extends CustomPainter {
+  final double v;
+  LogoPainter(this.v);
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final c = size.center(Offset.zero);
+    final r = size.width / 2 - 12;
+    canvas.drawCircle(
+        c,
+        r * 1.15,
+        Paint()
+          ..shader = RadialGradient(colors: [red.withValues(alpha: 0.6), Colors.transparent])
+              .createShader(Rect.fromCircle(center: c, radius: r * 1.15)));
+    final line = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeCap = StrokeCap.round
+      ..strokeWidth = 8
+      ..color = orange;
+    for (var i = 0; i < 4; i++) {
+      final a = v * 2 * pi + i * pi / 2;
+      canvas.drawArc(Rect.fromCircle(center: c, radius: r * 0.8), a + 0.2, 1.15, false, line);
+    }
+    line
+      ..color = gold
+      ..strokeWidth = 7;
+    for (var i = 0; i < 4; i++) {
+      final d = Offset(cos(i * pi / 2), sin(i * pi / 2));
+      canvas.drawLine(c + d * (r * 0.35), c + d * r, line);
+    }
+    canvas.drawCircle(c, 11, Paint()..color = red);
+  }
+
+  @override
+  bool shouldRepaint(LogoPainter old) => old.v != v;
+}
+
 // ===== الأدوات =====
-const appVersion = 3;
-const versionName = '2.1.0';
-// حط الإيميل ديالك هنا باش يبان زر "اطلب إضافة هاتفك" (غادي يكون ظاهر للناس)
+const appVersion = 4;
+const versionName = '2.2.0';
 // رابط Google Form، كيجي من version.json
 String requestForm = '';
+// رابط تحميل التطبيق، كيجي من version.json
+String appUrl = '';
 const updateUrl = 'https://raw.githubusercontent.com/qqw740538-bit/sensi-pro/main/version.json';
 
 Future<void> openLink(Uri uri) async {
@@ -1015,6 +1428,7 @@ Future<void> checkUpdate(BuildContext context, {bool silent = false}) async {
     client.close();
     final data = jsonDecode(body) as Map<String, dynamic>;
     requestForm = (data['form'] ?? '').toString().trim();
+    appUrl = (data['url'] ?? '').toString().trim();
     if (silent || (data['version'] as int) <= appVersion || !context.mounted) return;
     final link = (data['url'] ?? '') as String;
     showDialog(
