@@ -24,6 +24,7 @@ final lang = ValueNotifier<String>('ar');
 
 // الترتيب: العربية، الإنجليزية، الفرنسية
 const texts = <String, List<String>>{
+  'no_form': ['الطلب غير متاح حاليًا، تأكد من الإنترنت', 'Requests are unavailable right now, check your connection', 'Demande indisponible, vérifiez votre connexion'],
   'favorites': ['المفضلة', 'Favorites', 'Favoris'],
   'tools': ['الأدوات', 'Tools', 'Outils'],
   'fav_empty': ['لا توجد هواتف محفوظة. اضغط على النجمة بجانب هاتفك.', 'No saved phones. Tap the star next to your phone.', 'Aucun téléphone. Touchez l\'étoile à côté du vôtre.'],
@@ -417,6 +418,16 @@ class _HomeState extends State<Home> with SingleTickerProviderStateMixin {
     }
   }
 
+  Future<void> requestPhone() async {
+    if (requestForm.isEmpty) await checkUpdate(context, silent: true);
+    if (!mounted) return;
+    if (requestForm.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr('no_form'))));
+    } else {
+      openLink(Uri.parse(requestForm));
+    }
+  }
+
   void open(Widget page) => Navigator.push(context, MaterialPageRoute(builder: (_) => page));
 
   void reveal(Sensi s) {
@@ -657,7 +668,11 @@ class _HomeState extends State<Home> with SingleTickerProviderStateMixin {
       if (list.isEmpty)
         Padding(
           padding: const EdgeInsets.all(30),
-          child: Text(tr('empty'), textAlign: TextAlign.center),
+          child: Column(children: [
+            Text(tr('empty'), textAlign: TextAlign.center),
+            const SizedBox(height: 16),
+            FireButton(label: tr('request'), onTap: requestPhone),
+          ]),
         ),
       for (var i = 0; i < list.length; i++) phoneCard(list[i], i),
     ];
@@ -732,9 +747,7 @@ class _HomeState extends State<Home> with SingleTickerProviderStateMixin {
       tool(0, Icons.phonelink_setup, 'detect', detect),
       tool(1, Icons.menu_book, 'guide', () => open(const Guide())),
       tool(2, Icons.text_fields, 'names', () => open(const NameMaker())),
-      if (contactEmail.isNotEmpty)
-        tool(3, Icons.add_circle_outline, 'request',
-            () => openLink(Uri.parse('mailto:$contactEmail?subject=Sensi%20Pro%20-%20new%20phone'))),
+      tool(3, Icons.add_circle_outline, 'request', requestPhone),
       const SizedBox(height: 8),
       custom(),
     ];
@@ -980,10 +993,11 @@ class Result extends StatelessWidget {
 }
 
 // ===== الأدوات =====
-const appVersion = 2;
-const versionName = '2.0.0';
+const appVersion = 3;
+const versionName = '2.1.0';
 // حط الإيميل ديالك هنا باش يبان زر "اطلب إضافة هاتفك" (غادي يكون ظاهر للناس)
-const contactEmail = '';
+// رابط Google Form، كيجي من version.json
+String requestForm = '';
 const updateUrl = 'https://raw.githubusercontent.com/qqw740538-bit/sensi-pro/main/version.json';
 
 Future<void> openLink(Uri uri) async {
@@ -992,7 +1006,7 @@ Future<void> openLink(Uri uri) async {
   } catch (_) {}
 }
 
-Future<void> checkUpdate(BuildContext context) async {
+Future<void> checkUpdate(BuildContext context, {bool silent = false}) async {
   try {
     final client = HttpClient()..connectionTimeout = const Duration(seconds: 8);
     final request = await client.getUrl(Uri.parse(updateUrl));
@@ -1000,7 +1014,8 @@ Future<void> checkUpdate(BuildContext context) async {
     final body = await response.transform(utf8.decoder).join();
     client.close();
     final data = jsonDecode(body) as Map<String, dynamic>;
-    if ((data['version'] as int) <= appVersion || !context.mounted) return;
+    requestForm = (data['form'] ?? '').toString().trim();
+    if (silent || (data['version'] as int) <= appVersion || !context.mounted) return;
     final link = (data['url'] ?? '') as String;
     showDialog(
       context: context,
