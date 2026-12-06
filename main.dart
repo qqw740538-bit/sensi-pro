@@ -1,9 +1,11 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
 import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -21,11 +23,118 @@ const bg = Color(0xFF09090B);
 const card = Color(0xFF15151C);
 const fire = LinearGradient(colors: [red, orange, gold]);
 
-const languages = <String, String>{'ar': 'العربية', 'en': 'English', 'fr': 'Français'};
+const languages = <String, String>{
+  'ar': 'العربية',
+  'en': 'English',
+  'fr': 'Français',
+  'es': 'Español',
+  'pt': 'Português',
+  'tr': 'Türkçe',
+  'id': 'Bahasa Indonesia',
+  'hi': 'हिन्दी',
+  'ru': 'Русский',
+  'de': 'Deutsch',
+  'it': 'Italiano',
+  'vi': 'Tiếng Việt',
+  'th': 'ไทย',
+};
+const flags = <String, String>{
+  'ar': '🇸🇦', 'en': '🇬🇧', 'fr': '🇫🇷', 'es': '🇪🇸', 'pt': '🇧🇷', 'tr': '🇹🇷', 'id': '🇮🇩',
+  'hi': '🇮🇳', 'ru': '🇷🇺', 'de': '🇩🇪', 'it': '🇮🇹', 'vi': '🇻🇳', 'th': '🇹🇭',
+};
 final lang = ValueNotifier<String>('ar');
 
 // الترتيب: العربية، الإنجليزية، الفرنسية
 const texts = <String, List<String>>{
+  'contact': ['تواصل معنا', 'Contact us', 'Nous contacter'],
+  'chat_hint': ['اكتب رسالتك...', 'Write your message...', 'Écrivez votre message...'],
+  'chat_empty': ['ابدأ المحادثة: اطلب هاتفاً أو أبلغ عن مشكلة.', 'Say hello, request a phone or report a problem.', 'Dites bonjour, demandez un téléphone ou signalez un problème.'],
+  'chat_off': ['المحادثة غير متاحة حالياً.', 'Chat is unavailable right now.', 'Le chat est indisponible pour le moment.'],
+  'send': ['إرسال', 'Send', 'Envoyer'],
+  'rate_q': ['هل ناسبتك هذه الحساسية؟', 'Did this sensitivity suit you?', 'Cette sensibilité vous a-t-elle convenu ?'],
+  'rate_yes': ['ناسبتني', 'It suits me', 'Elle me convient'],
+  'rate_no': ['لم تناسبني', 'Not for me', 'Pas pour moi'],
+  'rate_stat': ['%p% قالوا إنها ناسبتهم (%c تقييم)', '%p% say it suits them (%c votes)', '%p% disent qu\'elle convient (%c votes)'],
+  'rate_thanks': ['شكراً على تقييمك', 'Thanks for your feedback', 'Merci pour votre avis'],
+  'settings': ['الإعدادات', 'Settings', 'Paramètres'],
+  'sound': ['الأصوات', 'Sounds', 'Sons'],
+  'haptics': ['الاهتزاز', 'Vibration', 'Vibration'],
+  'notif': ['إشعار نصيحة اليوم', 'Daily tip notification', 'Notification de l\'astuce du jour'],
+  'tip_notif': ['افتح التطبيق لتعرف نصيحة اليوم', 'Open the app to see today\'s tip', 'Ouvrez l\'application pour l\'astuce du jour'],
+  'backup': ['نسخة احتياطية', 'Backup', 'Sauvegarde'],
+  'backup_make': ['نسخ رمز النسخة الاحتياطية', 'Copy backup code', 'Copier le code de sauvegarde'],
+  'backup_restore': ['استرجاع من رمز', 'Restore from code', 'Restaurer depuis un code'],
+  'backup_hint': ['الصق الرمز هنا', 'Paste the code here', 'Collez le code ici'],
+  'backup_info': ['انسخ الرمز واحتفظ به. الصقه في هاتف جديد للاسترجاع.', 'Copy the code and keep it. Paste it on a new phone to restore.', 'Copiez le code et gardez-le. Collez-le sur un nouveau téléphone pour restaurer.'],
+  'backup_done': ['تم الاسترجاع ✅', 'Restored ✅', 'Restauré ✅'],
+  'ping': ['فحص الإنترنت', 'Internet test', 'Test internet'],
+  'ping_run': ['ابدأ الفحص', 'Start test', 'Lancer le test'],
+  'ping_great': ['ممتاز للعب', 'Great for gaming', 'Excellent pour jouer'],
+  'ping_ok': ['مقبول للعب', 'Playable', 'Jouable'],
+  'ping_bad': ['اتصال ضعيف', 'Weak connection', 'Connexion faible'],
+  'ping_fail': ['فشل الفحص، تحقق من الاتصال.', 'Test failed. Check your connection.', 'Échec du test. Vérifiez la connexion.'],
+  'ping_note': ['فحص تقريبي وليس خادم اللعبة.', 'Approximate test, not the game server.', 'Test approximatif, pas le serveur du jeu.'],
+  'check': ['فحص الهاتف', 'Phone check', 'Vérifier le téléphone'],
+  'chk_ram': ['الذاكرة الفارغة', 'Free memory', 'Mémoire libre'],
+  'chk_storage': ['المساحة الفارغة', 'Free storage', 'Stockage libre'],
+  'chk_battery': ['البطارية', 'Battery', 'Batterie'],
+  'chk_temp': ['الحرارة', 'Temperature', 'Température'],
+  'chk_na': ['غير متاح', 'Not available', 'Indisponible'],
+  'adv_ram': ['الذاكرة قليلة: أغلق تطبيقات الخلفية قبل اللعب.', 'Memory is low: close background apps before playing.', 'Mémoire faible : fermez les applications en arrière-plan avant de jouer.'],
+  'adv_hot': ['الهاتف ساخن: خذ استراحة ولا تلعب أثناء الشحن.', 'The phone is hot: take a break and avoid charging while playing.', 'Le téléphone chauffe : faites une pause et ne jouez pas en charge.'],
+  'adv_storage': ['المساحة شبه ممتلئة: حرّر بعض المساحة.', 'Storage is almost full: free some space.', 'Stockage presque plein : libérez de l\'espace.'],
+  'adv_ok': ['هاتفك مناسب للعب.', 'Your phone looks fine for gaming.', 'Votre téléphone convient pour jouer.'],
+  'unlock': ['شاهد إعلاناً لفتح الزخارف الحصرية', 'Watch an ad to unlock exclusive styles', 'Regardez une pub pour débloquer les styles exclusifs'],
+  'premium': ['زخارف حصرية', 'Exclusive styles', 'Styles exclusifs'],
+  'shared': ['عدد المشاركات', 'Shares', 'Partages'],
+  'adm_title': ['شاشة التحكم', 'Control panel', 'Panneau de contrôle'],
+  'adm_inbox': ['الرسائل', 'Messages', 'Messages'],
+  'adm_stats': ['الإحصائيات', 'Statistics', 'Statistiques'],
+  'adm_token': ['1. مفتاح GitHub (مرة واحدة)', '1. GitHub token (once)', '1. Jeton GitHub (une fois)'],
+  'adm_token_save': ['تجربة المفتاح وحفظه', 'Test and save token', 'Tester et enregistrer le jeton'],
+  'adm_phones': ['2. الهواتف', '2. Phones', '2. Téléphones'],
+  'adm_pick': ['اختيار هاتف موجود لتعديله', 'Pick an existing phone to edit', 'Choisir un téléphone à modifier'],
+  'adm_brand': ['العلامة (Samsung)', 'Brand (Samsung)', 'Marque (Samsung)'],
+  'adm_model': ['الطراز (A18)', 'Model (A18)', 'Modèle (A18)'],
+  'adm_level': ['القوة من 1 إلى 5', 'Power from 1 to 5', 'Puissance de 1 à 5'],
+  'adm_hz': ['الشاشة: a=60 b=90 c=120', 'Screen: a=60 b=90 c=120', 'Écran : a=60 b=90 c=120'],
+  'adm_general': ['General (اختياري)', 'General (optional)', 'General (facultatif)'],
+  'adm_dpi': ['DPI (اختياري)', 'DPI (optional)', 'DPI (facultatif)'],
+  'adm_btn': ['حجم زر الإطلاق % (اختياري)', 'Fire button % (optional)', 'Bouton de tir % (facultatif)'],
+  'adm_add': ['إضافة / تعديل', 'Add / edit', 'Ajouter / modifier'],
+  'adm_remove': ['حذف هذا الهاتف', 'Remove this phone', 'Supprimer ce téléphone'],
+  'adm_edit_file': ['تعديل الملف مباشرة', 'Edit the file directly', 'Modifier le fichier'],
+  'adm_update': ['3. التحديث والإعدادات', '3. Update and settings', '3. Mise à jour et réglages'],
+  'adm_read': ['قراءة الملف', 'Read the file', 'Lire le fichier'],
+  'adm_ver': ['رقم النسخة (هذا التطبيق: %n)', 'Version number (this app: %n)', 'Numéro de version (cette app : %n)'],
+  'adm_form': ['رابط الاستمارة (اختياري)', 'Form link (optional)', 'Lien du formulaire (facultatif)'],
+  'adm_url': ['رابط التحميل', 'Download link', 'Lien de téléchargement'],
+  'adm_msg_ar': ['رسالة التحديث بالعربية', 'Update message (Arabic)', 'Message de mise à jour (arabe)'],
+  'adm_msg_en': ['رسالة التحديث بالإنجليزية', 'Update message (English)', 'Message de mise à jour (anglais)'],
+  'adm_msg_fr': ['رسالة التحديث بالفرنسية', 'Update message (French)', 'Message de mise à jour (français)'],
+  'adm_fb_key': ['Firebase API key', 'Firebase API key', 'Firebase API key'],
+  'adm_fb_project': ['Firebase Project ID', 'Firebase Project ID', 'Firebase Project ID'],
+  'adm_save': ['حفظ', 'Save', 'Enregistrer'],
+  'adm_firebase': ['4. المحادثة والإحصائيات (Firebase)', '4. Chat and stats (Firebase)', '4. Chat et statistiques (Firebase)'],
+  'adm_uid': ['معرّفك', 'Your ID', 'Votre identifiant'],
+  'adm_rules': ['نسخ قواعد Firestore', 'Copy Firestore rules', 'Copier les règles Firestore'],
+  'adm_copied': ['تم النسخ ✅', 'Copied ✅', 'Copié ✅'],
+  'adm_saved': ['تم الحفظ ✅ (يراه الناس بعد دقائق)', 'Saved ✅ (visible to everyone in a few minutes)', 'Enregistré ✅ (visible dans quelques minutes)'],
+  'adm_need_token': ['الصق المفتاح أولاً', 'Paste the token first', 'Collez d\'abord le jeton'],
+  'adm_files': ['5. ملفات أخرى', '5. Other files', '5. Autres fichiers'],
+  'adm_code_new': ['اختر رمزاً سرياً جديداً', 'Choose a new secret code', 'Choisissez un nouveau code secret'],
+  'adm_code_enter': ['أدخل الرمز السري', 'Enter the secret code', 'Entrez le code secret'],
+  'adm_enter': ['دخول', 'Enter', 'Entrer'],
+  'adm_code_wrong': ['الرمز غير صحيح', 'Wrong code', 'Code incorrect'],
+  'adm_code_short': ['الرمز 4 أحرف على الأقل', 'At least 4 characters', 'Au moins 4 caractères'],
+  'adm_warn_title': ['تنبيه ⚠️', 'Warning ⚠️', 'Attention ⚠️'],
+  'adm_warn_body': ['سيُغلق التطبيق على من لديه نسخة أقدم حتى يثبّت الجديد. هل النسخة الجديدة جاهزة والرابط يعمل؟', 'Everyone on an older version will be blocked until they update. Is the new build ready and the link working?', 'Les anciennes versions seront bloquées jusqu\'à la mise à jour. La nouvelle version est-elle prête et le lien fonctionne-t-il ?'],
+  'adm_yes': ['نعم', 'Yes', 'Oui'],
+  'adm_no': ['لا', 'No', 'Non'],
+  'adm_views': ['مشاهدات', 'Views', 'Vues'],
+  'adm_votes': ['تقييمات', 'Votes', 'Votes'],
+  'adm_no_data': ['لا توجد بيانات بعد', 'No data yet', 'Pas encore de données'],
+  'adm_reply': ['اكتب ردك...', 'Write your reply...', 'Écrivez votre réponse...'],
   'tip': ['نصيحة اليوم', 'Tip of the day', 'Astuce du jour'],
   'random': ['اسم عشوائي 🎲', 'Random name 🎲', 'Pseudo au hasard 🎲'],
   'styles': ['عدد الزخارف', 'Styles', 'Styles'],
@@ -38,7 +147,7 @@ const texts = <String, List<String>>{
   'estimate': ['حساسية تقريبية حسب هاتفي', 'Estimate for my phone', 'Estimation pour mon téléphone'],
   'choose': ['اختر هاتفك من القائمة', 'Choose my phone', 'Choisir mon téléphone'],
   'share_app': ['شارك التطبيق مع أصدقائك', 'Share the app with friends', 'Partager l\'application'],
-  'share_msg': ['جرّب تطبيق Sensi Pro لضبط حساسية فري فاير', 'Try Sensi Pro for Free Fire sensitivity settings', 'Essayez Sensi Pro pour la sensibilité Free Fire'],
+  'share_msg': ['جرّب تطبيق Sensi X لضبط حساسية فري فاير', 'Try Sensi X for Free Fire sensitivity settings', 'Essayez Sensi X pour la sensibilité Free Fire'],
   'adj_title': ['كيف تجد الحساسية؟', 'How does it feel?', 'Comment la trouvez-vous ?'],
   'too_fast': ['سريعة جدًا', 'Too fast', 'Trop rapide'],
   'too_heavy': ['ثقيلة', 'Too heavy', 'Trop lourde'],
@@ -113,7 +222,1077 @@ const texts = <String, List<String>>{
   'note': ['قيم مقترحة كبداية، عدّلها حسب أسلوب لعبك.', 'Suggested starting values. Adjust them to your play style.', 'Valeurs de départ suggérées. Ajustez-les à votre jeu.'],
 };
 
-String tr(String key) => texts[key]?[languages.keys.toList().indexOf(lang.value)] ?? key;
+const more = <String, Map<String, String>>{
+  'es': {
+    'subtitle': 'Sensibilidad y DPI para tu teléfono',
+    'phones': 'Teléfonos',
+    'favorites': 'Favoritos',
+    'tools': 'Herramientas',
+    'custom': 'Personalizado',
+    'about': 'Acerca de',
+    'ok': 'Aceptar',
+    'hint': 'Ejemplo: a12 o note 11',
+    'all': 'Todos',
+    'count': 'Teléfonos encontrados',
+    'eco': 'Gama de entrada',
+    'mid': 'Gama media',
+    'high': 'Gama alta',
+    'refresh': 'Frecuencia de pantalla',
+    'style': 'Estilo de juego',
+    'onetap': 'Un toque',
+    'spray': 'Ráfaga SMG',
+    'balanced': 'Equilibrado',
+    'generate': 'Generar',
+    'button': 'Tamaño del botón de disparo',
+    'copy': 'Copiar ajustes',
+    'copied': 'Copiado ✅',
+    'share': 'Compartir en WhatsApp',
+    'image': 'Compartir como imagen',
+    'new_version': 'Nueva versión disponible',
+    'update_now': 'Actualizar ahora',
+    'estimate': 'Estimación para mi teléfono',
+    'choose': 'Elegir mi teléfono',
+    'share_app': 'Comparte la app con amigos',
+    'share_msg': 'Prueba Sensi X para la sensibilidad de Free Fire',
+    'adj_title': '¿Cómo se siente?',
+    'too_fast': 'Muy rápida',
+    'too_heavy': 'Muy pesada',
+    'reset': 'Restablecer',
+    'adj_state': 'Cambio actual',
+    'gfx': 'Gráficos sugeridos',
+    'gfx_q': 'Gráficos',
+    'gfx_fps': 'FPS altos',
+    'gfx_shadow': 'Sombras',
+    'gfx_off': 'Apagado',
+    'gfx_opt': 'Opcional',
+    'detect': 'Detectar mi teléfono',
+    'names': 'Estilos de nombre',
+    'name_hint': 'Escribe tu nombre',
+    'guide': 'Guía ilustrada',
+    'update': 'Actualizar',
+    'later': 'Ahora no',
+    'watch': 'Ver anuncio',
+    'ad_text': 'Mira un anuncio corto para ver los ajustes',
+    'version': 'Versión',
+    'phones_total': 'Teléfonos',
+    'langs': 'Idiomas',
+    'system': 'Tipo de teléfono',
+    'size': 'Tamaño de pantalla',
+    'small': 'Pequeña',
+    'medium': 'Mediana',
+    'large': 'Grande',
+    'tip': 'Consejo del día',
+    'random': 'Nombre aleatorio 🎲',
+    'styles': 'Estilos',
+    'noDpi': 'No necesita DPI',
+    'keepDpi': 'Dejar igual',
+    'contact': 'Contáctanos',
+    'chat_hint': 'Escribe tu mensaje...',
+    'send': 'Enviar',
+    'rate_q': '¿Te sirvió esta sensibilidad?',
+    'rate_yes': 'Me sirve',
+    'rate_no': 'No me sirve',
+    'rate_stat': 'Al %p% le sirve (%c votos)',
+    'rate_thanks': 'Gracias por tu opinión',
+    'settings': 'Ajustes',
+    'sound': 'Sonidos',
+    'haptics': 'Vibración',
+    'notif': 'Notificación de consejo diario',
+    'tip_notif': 'Abre la app para ver el consejo de hoy',
+    'backup': 'Copia de seguridad',
+    'backup_make': 'Copiar código de respaldo',
+    'backup_restore': 'Restaurar desde código',
+    'backup_done': 'Restaurado ✅',
+    'ping': 'Prueba de internet',
+    'ping_run': 'Iniciar prueba',
+    'ping_great': 'Excelente para jugar',
+    'ping_ok': 'Jugable',
+    'ping_bad': 'Conexión débil',
+    'check': 'Revisar teléfono',
+    'unlock': 'Mira un anuncio para desbloquear estilos exclusivos',
+    'premium': 'Estilos exclusivos',
+    'shared': 'Compartidos',
+    'report': 'Esta sensibilidad no me sirve',
+    'chat_empty': 'Saluda, pide un teléfono o informa de un problema.',
+    'chat_off': 'El chat no está disponible ahora.',
+    'chk_ram': 'Memoria libre',
+    'chk_storage': 'Almacenamiento libre',
+    'chk_battery': 'Batería',
+    'chk_temp': 'Temperatura',
+    'chk_na': 'No disponible',
+    'adv_ram': 'Poca memoria: cierra apps en segundo plano antes de jugar.',
+    'adv_hot': 'El teléfono está caliente: descansa y no juegues cargando.',
+    'adv_storage': 'Almacenamiento casi lleno: libera espacio.',
+    'adv_ok': 'Tu teléfono está bien para jugar.',
+    'ping_fail': 'La prueba falló. Revisa tu conexión.',
+    'ping_note': 'Prueba aproximada, no es el servidor del juego.',
+    'backup_hint': 'Pega el código aquí',
+    'backup_info': 'Copia el código y guárdalo. Pégalo en un teléfono nuevo para restaurar.',
+  },
+  'pt': {
+    'subtitle': 'Sensibilidade e DPI para o seu celular',
+    'phones': 'Celulares',
+    'favorites': 'Favoritos',
+    'tools': 'Ferramentas',
+    'custom': 'Personalizado',
+    'about': 'Sobre',
+    'ok': 'OK',
+    'hint': 'Exemplo: a12 ou note 11',
+    'all': 'Todos',
+    'count': 'Celulares encontrados',
+    'eco': 'Básico',
+    'mid': 'Intermediário',
+    'high': 'Topo de linha',
+    'refresh': 'Taxa de atualização da tela',
+    'style': 'Estilo de jogo',
+    'onetap': 'Um toque',
+    'spray': 'Rajada SMG',
+    'balanced': 'Equilibrado',
+    'generate': 'Gerar',
+    'button': 'Tamanho do botão de tiro',
+    'copy': 'Copiar ajustes',
+    'copied': 'Copiado ✅',
+    'share': 'Compartilhar no WhatsApp',
+    'image': 'Compartilhar como imagem',
+    'new_version': 'Nova versão disponível',
+    'update_now': 'Atualizar agora',
+    'estimate': 'Estimativa para meu celular',
+    'choose': 'Escolher meu celular',
+    'share_app': 'Compartilhe o app com amigos',
+    'share_msg': 'Experimente o Sensi X para a sensibilidade do Free Fire',
+    'adj_title': 'Como está a sensação?',
+    'too_fast': 'Rápida demais',
+    'too_heavy': 'Pesada demais',
+    'reset': 'Redefinir',
+    'adj_state': 'Mudança atual',
+    'gfx': 'Gráficos sugeridos',
+    'gfx_q': 'Gráficos',
+    'gfx_fps': 'FPS alto',
+    'gfx_shadow': 'Sombras',
+    'gfx_off': 'Desligado',
+    'gfx_opt': 'Opcional',
+    'detect': 'Detectar meu celular',
+    'names': 'Estilos de nome',
+    'name_hint': 'Digite seu nome',
+    'guide': 'Guia ilustrado',
+    'update': 'Atualizar',
+    'later': 'Agora não',
+    'watch': 'Ver anúncio',
+    'ad_text': 'Veja um anúncio curto para ver os ajustes',
+    'version': 'Versão',
+    'phones_total': 'Celulares',
+    'langs': 'Idiomas',
+    'system': 'Tipo de celular',
+    'size': 'Tamanho da tela',
+    'small': 'Pequena',
+    'medium': 'Média',
+    'large': 'Grande',
+    'tip': 'Dica do dia',
+    'random': 'Nome aleatório 🎲',
+    'styles': 'Estilos',
+    'noDpi': 'Não precisa de DPI',
+    'keepDpi': 'Deixar como está',
+    'contact': 'Fale conosco',
+    'chat_hint': 'Escreva sua mensagem...',
+    'send': 'Enviar',
+    'rate_q': 'Esta sensibilidade serviu para você?',
+    'rate_yes': 'Serviu',
+    'rate_no': 'Não serviu',
+    'rate_stat': '%p% dizem que serviu (%c votos)',
+    'rate_thanks': 'Obrigado pela avaliação',
+    'settings': 'Configurações',
+    'sound': 'Sons',
+    'haptics': 'Vibração',
+    'notif': 'Notificação da dica diária',
+    'tip_notif': 'Abra o app para ver a dica de hoje',
+    'backup': 'Backup',
+    'backup_make': 'Copiar código de backup',
+    'backup_restore': 'Restaurar pelo código',
+    'backup_done': 'Restaurado ✅',
+    'ping': 'Teste de internet',
+    'ping_run': 'Iniciar teste',
+    'ping_great': 'Ótimo para jogar',
+    'ping_ok': 'Jogável',
+    'ping_bad': 'Conexão fraca',
+    'check': 'Verificar celular',
+    'unlock': 'Veja um anúncio para liberar estilos exclusivos',
+    'premium': 'Estilos exclusivos',
+    'shared': 'Compartilhamentos',
+    'report': 'Esta sensibilidade não serviu',
+    'chat_empty': 'Diga olá, peça um celular ou relate um problema.',
+    'chat_off': 'O chat está indisponível agora.',
+    'chk_ram': 'Memória livre',
+    'chk_storage': 'Armazenamento livre',
+    'chk_battery': 'Bateria',
+    'chk_temp': 'Temperatura',
+    'chk_na': 'Indisponível',
+    'adv_ram': 'Pouca memória: feche apps em segundo plano antes de jogar.',
+    'adv_hot': 'O celular está quente: faça uma pausa e não jogue carregando.',
+    'adv_storage': 'Armazenamento quase cheio: libere espaço.',
+    'adv_ok': 'Seu celular está bom para jogar.',
+    'ping_fail': 'O teste falhou. Verifique sua conexão.',
+    'ping_note': 'Teste aproximado, não é o servidor do jogo.',
+    'backup_hint': 'Cole o código aqui',
+    'backup_info': 'Copie o código e guarde. Cole em um celular novo para restaurar.',
+  },
+  'tr': {
+    'subtitle': 'Telefonunuz için hassasiyet ve DPI',
+    'phones': 'Telefonlar',
+    'favorites': 'Favoriler',
+    'tools': 'Araçlar',
+    'custom': 'Özel',
+    'about': 'Hakkında',
+    'ok': 'Tamam',
+    'hint': 'Örnek: a12 veya note 11',
+    'all': 'Tümü',
+    'count': 'Bulunan telefonlar',
+    'eco': 'Giriş seviyesi',
+    'mid': 'Orta seviye',
+    'high': 'Üst seviye',
+    'refresh': 'Ekran yenileme hızı',
+    'style': 'Oyun tarzı',
+    'onetap': 'Tek dokunuş',
+    'spray': 'SMG seri atış',
+    'balanced': 'Dengeli',
+    'generate': 'Oluştur',
+    'button': 'Ateş düğmesi boyutu',
+    'copy': 'Ayarları kopyala',
+    'copied': 'Kopyalandı ✅',
+    'share': 'WhatsApp\'ta paylaş',
+    'image': 'Resim olarak paylaş',
+    'new_version': 'Yeni sürüm mevcut',
+    'update_now': 'Şimdi güncelle',
+    'estimate': 'Telefonum için tahmin',
+    'choose': 'Telefonumu seç',
+    'share_app': 'Uygulamayı arkadaşlarınla paylaş',
+    'share_msg': 'Free Fire hassasiyeti için Sensi X\'i dene',
+    'adj_title': 'Nasıl hissettiriyor?',
+    'too_fast': 'Çok hızlı',
+    'too_heavy': 'Çok ağır',
+    'reset': 'Sıfırla',
+    'adj_state': 'Mevcut değişiklik',
+    'gfx': 'Önerilen grafikler',
+    'gfx_q': 'Grafikler',
+    'gfx_fps': 'Yüksek FPS',
+    'gfx_shadow': 'Gölgeler',
+    'gfx_off': 'Kapalı',
+    'gfx_opt': 'İsteğe bağlı',
+    'detect': 'Telefonumu algıla',
+    'names': 'İsim stilleri',
+    'name_hint': 'Adını yaz',
+    'guide': 'Resimli rehber',
+    'update': 'Güncelle',
+    'later': 'Şimdi değil',
+    'watch': 'Reklam izle',
+    'ad_text': 'Ayarları görmek için kısa bir reklam izle',
+    'version': 'Sürüm',
+    'phones_total': 'Telefonlar',
+    'langs': 'Diller',
+    'system': 'Telefon türü',
+    'size': 'Ekran boyutu',
+    'small': 'Küçük',
+    'medium': 'Orta',
+    'large': 'Büyük',
+    'tip': 'Günün ipucu',
+    'random': 'Rastgele isim 🎲',
+    'styles': 'Stiller',
+    'noDpi': 'DPI gerekmez',
+    'keepDpi': 'Olduğu gibi bırak',
+    'contact': 'Bize ulaşın',
+    'chat_hint': 'Mesajınızı yazın...',
+    'send': 'Gönder',
+    'rate_q': 'Bu hassasiyet size uydu mu?',
+    'rate_yes': 'Uydu',
+    'rate_no': 'Uymadı',
+    'rate_stat': '%p% uydu dedi (%c oy)',
+    'rate_thanks': 'Geri bildirim için teşekkürler',
+    'settings': 'Ayarlar',
+    'sound': 'Sesler',
+    'haptics': 'Titreşim',
+    'notif': 'Günlük ipucu bildirimi',
+    'tip_notif': 'Bugünün ipucu için uygulamayı aç',
+    'backup': 'Yedek',
+    'backup_make': 'Yedek kodunu kopyala',
+    'backup_restore': 'Koddan geri yükle',
+    'backup_done': 'Geri yüklendi ✅',
+    'ping': 'İnternet testi',
+    'ping_run': 'Testi başlat',
+    'ping_great': 'Oyun için harika',
+    'ping_ok': 'Oynanabilir',
+    'ping_bad': 'Zayıf bağlantı',
+    'check': 'Telefon kontrolü',
+    'unlock': 'Özel stilleri açmak için reklam izle',
+    'premium': 'Özel stiller',
+    'shared': 'Paylaşımlar',
+    'report': 'Bu hassasiyet bana uymadı',
+    'chat_empty': 'Merhaba de, telefon iste veya sorun bildir.',
+    'chat_off': 'Sohbet şu anda kullanılamıyor.',
+    'chk_ram': 'Boş bellek',
+    'chk_storage': 'Boş depolama',
+    'chk_battery': 'Pil',
+    'chk_temp': 'Sıcaklık',
+    'chk_na': 'Mevcut değil',
+    'adv_ram': 'Bellek az: oynamadan önce arka plan uygulamalarını kapat.',
+    'adv_hot': 'Telefon sıcak: ara ver ve şarjdayken oynama.',
+    'adv_storage': 'Depolama neredeyse dolu: yer aç.',
+    'adv_ok': 'Telefonun oyun için uygun görünüyor.',
+    'ping_fail': 'Test başarısız. Bağlantını kontrol et.',
+    'ping_note': 'Yaklaşık test, oyun sunucusu değil.',
+    'backup_hint': 'Kodu buraya yapıştır',
+    'backup_info': 'Kodu kopyala ve sakla. Geri yüklemek için yeni telefona yapıştır.',
+  },
+  'id': {
+    'subtitle': 'Sensitivitas dan DPI untuk ponselmu',
+    'phones': 'Ponsel',
+    'favorites': 'Favorit',
+    'tools': 'Alat',
+    'custom': 'Kustom',
+    'about': 'Tentang',
+    'ok': 'OK',
+    'hint': 'Contoh: a12 atau note 11',
+    'all': 'Semua',
+    'count': 'Ponsel ditemukan',
+    'eco': 'Entry level',
+    'mid': 'Menengah',
+    'high': 'Kelas atas',
+    'refresh': 'Refresh rate layar',
+    'style': 'Gaya bermain',
+    'onetap': 'Satu tap',
+    'spray': 'Semprot SMG',
+    'balanced': 'Seimbang',
+    'generate': 'Buat',
+    'button': 'Ukuran tombol tembak',
+    'copy': 'Salin pengaturan',
+    'copied': 'Tersalin ✅',
+    'share': 'Bagikan di WhatsApp',
+    'image': 'Bagikan sebagai gambar',
+    'new_version': 'Versi baru tersedia',
+    'update_now': 'Perbarui sekarang',
+    'estimate': 'Perkiraan untuk ponselku',
+    'choose': 'Pilih ponselku',
+    'share_app': 'Bagikan aplikasi ke teman',
+    'share_msg': 'Coba Sensi X untuk sensitivitas Free Fire',
+    'adj_title': 'Bagaimana rasanya?',
+    'too_fast': 'Terlalu cepat',
+    'too_heavy': 'Terlalu berat',
+    'reset': 'Atur ulang',
+    'adj_state': 'Perubahan saat ini',
+    'gfx': 'Grafik yang disarankan',
+    'gfx_q': 'Grafik',
+    'gfx_fps': 'FPS tinggi',
+    'gfx_shadow': 'Bayangan',
+    'gfx_off': 'Mati',
+    'gfx_opt': 'Opsional',
+    'detect': 'Deteksi ponselku',
+    'names': 'Gaya nama',
+    'name_hint': 'Ketik namamu',
+    'guide': 'Panduan bergambar',
+    'update': 'Perbarui',
+    'later': 'Nanti saja',
+    'watch': 'Tonton iklan',
+    'ad_text': 'Tonton iklan singkat untuk melihat pengaturan',
+    'version': 'Versi',
+    'phones_total': 'Ponsel',
+    'langs': 'Bahasa',
+    'system': 'Tipe ponsel',
+    'size': 'Ukuran layar',
+    'small': 'Kecil',
+    'medium': 'Sedang',
+    'large': 'Besar',
+    'tip': 'Tips hari ini',
+    'random': 'Nama acak 🎲',
+    'styles': 'Gaya',
+    'noDpi': 'Tidak perlu DPI',
+    'keepDpi': 'Biarkan',
+    'contact': 'Hubungi kami',
+    'chat_hint': 'Tulis pesanmu...',
+    'send': 'Kirim',
+    'rate_q': 'Apakah sensitivitas ini cocok?',
+    'rate_yes': 'Cocok',
+    'rate_no': 'Tidak cocok',
+    'rate_stat': '%p% bilang cocok (%c suara)',
+    'rate_thanks': 'Terima kasih atas masukanmu',
+    'settings': 'Pengaturan',
+    'sound': 'Suara',
+    'haptics': 'Getar',
+    'notif': 'Notifikasi tips harian',
+    'tip_notif': 'Buka aplikasi untuk melihat tips hari ini',
+    'backup': 'Cadangan',
+    'backup_make': 'Salin kode cadangan',
+    'backup_restore': 'Pulihkan dari kode',
+    'backup_done': 'Dipulihkan ✅',
+    'ping': 'Tes internet',
+    'ping_run': 'Mulai tes',
+    'ping_great': 'Bagus untuk bermain',
+    'ping_ok': 'Masih bisa dimainkan',
+    'ping_bad': 'Koneksi lemah',
+    'check': 'Cek ponsel',
+    'unlock': 'Tonton iklan untuk membuka gaya eksklusif',
+    'premium': 'Gaya eksklusif',
+    'shared': 'Dibagikan',
+    'report': 'Sensitivitas ini tidak cocok',
+    'chat_empty': 'Sapa kami, minta ponsel, atau laporkan masalah.',
+    'chat_off': 'Obrolan tidak tersedia saat ini.',
+    'chk_ram': 'Memori kosong',
+    'chk_storage': 'Penyimpanan kosong',
+    'chk_battery': 'Baterai',
+    'chk_temp': 'Suhu',
+    'chk_na': 'Tidak tersedia',
+    'adv_ram': 'Memori rendah: tutup aplikasi latar sebelum bermain.',
+    'adv_hot': 'Ponsel panas: istirahat dan jangan main sambil mengisi daya.',
+    'adv_storage': 'Penyimpanan hampir penuh: kosongkan ruang.',
+    'adv_ok': 'Ponselmu cukup baik untuk bermain.',
+    'ping_fail': 'Tes gagal. Periksa koneksimu.',
+    'ping_note': 'Tes perkiraan, bukan server game.',
+    'backup_hint': 'Tempel kode di sini',
+    'backup_info': 'Salin kode dan simpan. Tempel di ponsel baru untuk memulihkan.',
+  },
+  'hi': {
+    'subtitle': 'आपके फ़ोन के लिए सेंसिटिविटी और DPI',
+    'phones': 'फ़ोन',
+    'favorites': 'पसंदीदा',
+    'tools': 'टूल्स',
+    'custom': 'कस्टम',
+    'about': 'जानकारी',
+    'ok': 'ठीक है',
+    'hint': 'उदाहरण: a12 या note 11',
+    'all': 'सभी',
+    'count': 'मिले फ़ोन',
+    'eco': 'एंट्री लेवल',
+    'mid': 'मिड रेंज',
+    'high': 'हाई एंड',
+    'refresh': 'स्क्रीन रिफ्रेश रेट',
+    'style': 'खेलने का तरीका',
+    'onetap': 'वन टैप',
+    'spray': 'SMG स्प्रे',
+    'balanced': 'संतुलित',
+    'generate': 'बनाएँ',
+    'button': 'फ़ायर बटन का आकार',
+    'copy': 'सेटिंग कॉपी करें',
+    'copied': 'कॉपी हो गया ✅',
+    'share': 'WhatsApp पर शेयर करें',
+    'image': 'इमेज के रूप में शेयर करें',
+    'new_version': 'नया वर्ज़न उपलब्ध है',
+    'update_now': 'अभी अपडेट करें',
+    'estimate': 'मेरे फ़ोन का अनुमान',
+    'choose': 'मेरा फ़ोन चुनें',
+    'share_app': 'दोस्तों के साथ ऐप शेयर करें',
+    'share_msg': 'Free Fire सेंसिटिविटी के लिए Sensi X आज़माएँ',
+    'adj_title': 'कैसा लग रहा है?',
+    'too_fast': 'बहुत तेज़',
+    'too_heavy': 'बहुत भारी',
+    'reset': 'रीसेट',
+    'adj_state': 'मौजूदा बदलाव',
+    'gfx': 'सुझाए गए ग्राफ़िक्स',
+    'gfx_q': 'ग्राफ़िक्स',
+    'gfx_fps': 'हाई FPS',
+    'gfx_shadow': 'शैडो',
+    'gfx_off': 'बंद',
+    'gfx_opt': 'वैकल्पिक',
+    'detect': 'मेरा फ़ोन पहचानें',
+    'names': 'नाम स्टाइल',
+    'name_hint': 'अपना नाम लिखें',
+    'guide': 'चित्र गाइड',
+    'update': 'अपडेट',
+    'later': 'अभी नहीं',
+    'watch': 'विज्ञापन देखें',
+    'ad_text': 'सेटिंग देखने के लिए छोटा विज्ञापन देखें',
+    'version': 'वर्ज़न',
+    'phones_total': 'फ़ोन',
+    'langs': 'भाषाएँ',
+    'system': 'फ़ोन का प्रकार',
+    'size': 'स्क्रीन का आकार',
+    'small': 'छोटा',
+    'medium': 'मध्यम',
+    'large': 'बड़ा',
+    'tip': 'आज की टिप',
+    'random': 'रैंडम नाम 🎲',
+    'styles': 'स्टाइल',
+    'noDpi': 'DPI की ज़रूरत नहीं',
+    'keepDpi': 'जैसा है वैसा रखें',
+    'contact': 'हमसे संपर्क करें',
+    'chat_hint': 'अपना संदेश लिखें...',
+    'send': 'भेजें',
+    'rate_q': 'क्या यह सेंसिटिविटी आपके लिए ठीक रही?',
+    'rate_yes': 'ठीक रही',
+    'rate_no': 'ठीक नहीं रही',
+    'rate_stat': '%p% को ठीक लगी (%c वोट)',
+    'rate_thanks': 'आपके फ़ीडबैक के लिए धन्यवाद',
+    'settings': 'सेटिंग्स',
+    'sound': 'आवाज़ें',
+    'haptics': 'वाइब्रेशन',
+    'notif': 'रोज़ की टिप का नोटिफ़िकेशन',
+    'tip_notif': 'आज की टिप देखने के लिए ऐप खोलें',
+    'backup': 'बैकअप',
+    'backup_make': 'बैकअप कोड कॉपी करें',
+    'backup_restore': 'कोड से रिस्टोर करें',
+    'backup_done': 'रिस्टोर हो गया ✅',
+    'ping': 'इंटरनेट टेस्ट',
+    'ping_run': 'टेस्ट शुरू करें',
+    'ping_great': 'गेमिंग के लिए बढ़िया',
+    'ping_ok': 'खेलने लायक',
+    'ping_bad': 'कमज़ोर कनेक्शन',
+    'check': 'फ़ोन जाँच',
+    'unlock': 'खास स्टाइल खोलने के लिए विज्ञापन देखें',
+    'premium': 'खास स्टाइल',
+    'shared': 'शेयर',
+    'report': 'यह सेंसिटिविटी मेरे लिए ठीक नहीं रही',
+    'chat_empty': 'नमस्ते कहें, फ़ोन का अनुरोध करें या समस्या बताएँ।',
+    'chat_off': 'चैट अभी उपलब्ध नहीं है।',
+    'chk_ram': 'खाली मेमोरी',
+    'chk_storage': 'खाली स्टोरेज',
+    'chk_battery': 'बैटरी',
+    'chk_temp': 'तापमान',
+    'chk_na': 'उपलब्ध नहीं',
+    'adv_ram': 'मेमोरी कम है: खेलने से पहले बैकग्राउंड ऐप बंद करें।',
+    'adv_hot': 'फ़ोन गर्म है: ब्रेक लें और चार्जिंग में न खेलें।',
+    'adv_storage': 'स्टोरेज लगभग भरा है: जगह खाली करें।',
+    'adv_ok': 'आपका फ़ोन गेमिंग के लिए ठीक है।',
+    'ping_fail': 'टेस्ट विफल रहा। कनेक्शन जाँचें।',
+    'ping_note': 'अनुमानित टेस्ट, गेम सर्वर नहीं।',
+    'backup_hint': 'कोड यहाँ पेस्ट करें',
+    'backup_info': 'कोड कॉपी करके रखें। रिस्टोर के लिए नए फ़ोन में पेस्ट करें।',
+  },
+  'ru': {
+    'subtitle': 'Чувствительность и DPI для вашего телефона',
+    'phones': 'Телефоны',
+    'favorites': 'Избранное',
+    'tools': 'Инструменты',
+    'custom': 'Свои настройки',
+    'about': 'О приложении',
+    'ok': 'ОК',
+    'hint': 'Пример: a12 или note 11',
+    'all': 'Все',
+    'count': 'Найдено телефонов',
+    'eco': 'Бюджетный',
+    'mid': 'Средний',
+    'high': 'Флагман',
+    'refresh': 'Частота обновления экрана',
+    'style': 'Стиль игры',
+    'onetap': 'Один тап',
+    'spray': 'Очередь SMG',
+    'balanced': 'Сбалансированный',
+    'generate': 'Создать',
+    'button': 'Размер кнопки огня',
+    'copy': 'Копировать настройки',
+    'copied': 'Скопировано ✅',
+    'share': 'Поделиться в WhatsApp',
+    'image': 'Поделиться картинкой',
+    'new_version': 'Доступна новая версия',
+    'update_now': 'Обновить сейчас',
+    'estimate': 'Оценка для моего телефона',
+    'choose': 'Выбрать мой телефон',
+    'share_app': 'Поделитесь приложением с друзьями',
+    'share_msg': 'Попробуйте Sensi X для чувствительности Free Fire',
+    'adj_title': 'Как ощущается?',
+    'too_fast': 'Слишком быстро',
+    'too_heavy': 'Слишком тяжело',
+    'reset': 'Сбросить',
+    'adj_state': 'Текущее изменение',
+    'gfx': 'Рекомендуемая графика',
+    'gfx_q': 'Графика',
+    'gfx_fps': 'Высокий FPS',
+    'gfx_shadow': 'Тени',
+    'gfx_off': 'Выкл.',
+    'gfx_opt': 'По желанию',
+    'detect': 'Определить мой телефон',
+    'names': 'Стили ника',
+    'name_hint': 'Введите ник',
+    'guide': 'Иллюстрированная инструкция',
+    'update': 'Обновить',
+    'later': 'Не сейчас',
+    'watch': 'Смотреть рекламу',
+    'ad_text': 'Посмотрите короткую рекламу, чтобы увидеть настройки',
+    'version': 'Версия',
+    'phones_total': 'Телефоны',
+    'langs': 'Языки',
+    'system': 'Тип телефона',
+    'size': 'Размер экрана',
+    'small': 'Малый',
+    'medium': 'Средний',
+    'large': 'Большой',
+    'tip': 'Совет дня',
+    'random': 'Случайный ник 🎲',
+    'styles': 'Стили',
+    'noDpi': 'DPI не нужен',
+    'keepDpi': 'Оставить как есть',
+    'contact': 'Связаться с нами',
+    'chat_hint': 'Напишите сообщение...',
+    'send': 'Отправить',
+    'rate_q': 'Подошла ли вам эта чувствительность?',
+    'rate_yes': 'Подходит',
+    'rate_no': 'Не подходит',
+    'rate_stat': '%p% говорят, что подходит (%c голосов)',
+    'rate_thanks': 'Спасибо за отзыв',
+    'settings': 'Настройки',
+    'sound': 'Звуки',
+    'haptics': 'Вибрация',
+    'notif': 'Уведомление с советом дня',
+    'tip_notif': 'Откройте приложение, чтобы увидеть совет дня',
+    'backup': 'Резервная копия',
+    'backup_make': 'Скопировать код копии',
+    'backup_restore': 'Восстановить по коду',
+    'backup_done': 'Восстановлено ✅',
+    'ping': 'Проверка интернета',
+    'ping_run': 'Начать проверку',
+    'ping_great': 'Отлично для игры',
+    'ping_ok': 'Играбельно',
+    'ping_bad': 'Слабое соединение',
+    'check': 'Проверка телефона',
+    'unlock': 'Посмотрите рекламу, чтобы открыть эксклюзивные стили',
+    'premium': 'Эксклюзивные стили',
+    'shared': 'Поделились',
+    'report': 'Эта чувствительность мне не подошла',
+    'chat_empty': 'Поздоровайтесь, попросите телефон или сообщите о проблеме.',
+    'chat_off': 'Чат сейчас недоступен.',
+    'chk_ram': 'Свободная память',
+    'chk_storage': 'Свободное место',
+    'chk_battery': 'Батарея',
+    'chk_temp': 'Температура',
+    'chk_na': 'Недоступно',
+    'adv_ram': 'Мало памяти: закройте фоновые приложения перед игрой.',
+    'adv_hot': 'Телефон горячий: сделайте перерыв и не играйте во время зарядки.',
+    'adv_storage': 'Память почти заполнена: освободите место.',
+    'adv_ok': 'Ваш телефон подходит для игр.',
+    'ping_fail': 'Тест не удался. Проверьте соединение.',
+    'ping_note': 'Приблизительный тест, не сервер игры.',
+    'backup_hint': 'Вставьте код сюда',
+    'backup_info': 'Скопируйте код и сохраните. Вставьте на новом телефоне для восстановления.',
+  },
+  'de': {
+    'subtitle': 'Empfindlichkeit und DPI für dein Handy',
+    'phones': 'Handys',
+    'favorites': 'Favoriten',
+    'tools': 'Werkzeuge',
+    'custom': 'Eigene',
+    'about': 'Über',
+    'ok': 'OK',
+    'hint': 'Beispiel: a12 oder note 11',
+    'all': 'Alle',
+    'count': 'Gefundene Handys',
+    'eco': 'Einsteiger',
+    'mid': 'Mittelklasse',
+    'high': 'Oberklasse',
+    'refresh': 'Bildwiederholrate',
+    'style': 'Spielstil',
+    'onetap': 'Ein Tipp',
+    'spray': 'SMG-Feuerstoß',
+    'balanced': 'Ausgewogen',
+    'generate': 'Erstellen',
+    'button': 'Größe der Feuertaste',
+    'copy': 'Einstellungen kopieren',
+    'copied': 'Kopiert ✅',
+    'share': 'Auf WhatsApp teilen',
+    'image': 'Als Bild teilen',
+    'new_version': 'Neue Version verfügbar',
+    'update_now': 'Jetzt aktualisieren',
+    'estimate': 'Schätzung für mein Handy',
+    'choose': 'Mein Handy wählen',
+    'share_app': 'Teile die App mit Freunden',
+    'share_msg': 'Probiere Sensi X für Free-Fire-Empfindlichkeit',
+    'adj_title': 'Wie fühlt es sich an?',
+    'too_fast': 'Zu schnell',
+    'too_heavy': 'Zu schwer',
+    'reset': 'Zurücksetzen',
+    'adj_state': 'Aktuelle Änderung',
+    'gfx': 'Empfohlene Grafik',
+    'gfx_q': 'Grafik',
+    'gfx_fps': 'Hohe FPS',
+    'gfx_shadow': 'Schatten',
+    'gfx_off': 'Aus',
+    'gfx_opt': 'Optional',
+    'detect': 'Mein Handy erkennen',
+    'names': 'Namensstile',
+    'name_hint': 'Namen eingeben',
+    'guide': 'Bebilderte Anleitung',
+    'update': 'Aktualisieren',
+    'later': 'Nicht jetzt',
+    'watch': 'Werbung ansehen',
+    'ad_text': 'Sieh dir kurz eine Werbung an, um die Einstellungen zu sehen',
+    'version': 'Version',
+    'phones_total': 'Handys',
+    'langs': 'Sprachen',
+    'system': 'Handytyp',
+    'size': 'Bildschirmgröße',
+    'small': 'Klein',
+    'medium': 'Mittel',
+    'large': 'Groß',
+    'tip': 'Tipp des Tages',
+    'random': 'Zufälliger Name 🎲',
+    'styles': 'Stile',
+    'noDpi': 'Kein DPI nötig',
+    'keepDpi': 'Unverändert lassen',
+    'contact': 'Kontakt',
+    'chat_hint': 'Schreibe deine Nachricht...',
+    'send': 'Senden',
+    'rate_q': 'Hat dir diese Empfindlichkeit gepasst?',
+    'rate_yes': 'Passt',
+    'rate_no': 'Passt nicht',
+    'rate_stat': '%p% sagen, sie passt (%c Stimmen)',
+    'rate_thanks': 'Danke für dein Feedback',
+    'settings': 'Einstellungen',
+    'sound': 'Töne',
+    'haptics': 'Vibration',
+    'notif': 'Benachrichtigung zum Tagestipp',
+    'tip_notif': 'Öffne die App für den Tipp des Tages',
+    'backup': 'Sicherung',
+    'backup_make': 'Sicherungscode kopieren',
+    'backup_restore': 'Aus Code wiederherstellen',
+    'backup_done': 'Wiederhergestellt ✅',
+    'ping': 'Internettest',
+    'ping_run': 'Test starten',
+    'ping_great': 'Super zum Spielen',
+    'ping_ok': 'Spielbar',
+    'ping_bad': 'Schwache Verbindung',
+    'check': 'Handy-Check',
+    'unlock': 'Sieh dir Werbung an, um exklusive Stile freizuschalten',
+    'premium': 'Exklusive Stile',
+    'shared': 'Geteilt',
+    'report': 'Diese Empfindlichkeit passt mir nicht',
+    'chat_empty': 'Sag Hallo, frage nach einem Handy oder melde ein Problem.',
+    'chat_off': 'Der Chat ist gerade nicht verfügbar.',
+    'chk_ram': 'Freier Speicher (RAM)',
+    'chk_storage': 'Freier Speicherplatz',
+    'chk_battery': 'Akku',
+    'chk_temp': 'Temperatur',
+    'chk_na': 'Nicht verfügbar',
+    'adv_ram': 'Wenig Arbeitsspeicher: schließe Hintergrund-Apps vor dem Spielen.',
+    'adv_hot': 'Das Handy ist heiß: mach Pause und spiele nicht beim Laden.',
+    'adv_storage': 'Speicher fast voll: schaffe Platz.',
+    'adv_ok': 'Dein Handy ist gut zum Spielen geeignet.',
+    'ping_fail': 'Test fehlgeschlagen. Prüfe deine Verbindung.',
+    'ping_note': 'Ungefährer Test, nicht der Spielserver.',
+    'backup_hint': 'Code hier einfügen',
+    'backup_info': 'Code kopieren und aufbewahren. Auf einem neuen Handy einfügen, um wiederherzustellen.',
+  },
+  'it': {
+    'subtitle': 'Sensibilità e DPI per il tuo telefono',
+    'phones': 'Telefoni',
+    'favorites': 'Preferiti',
+    'tools': 'Strumenti',
+    'custom': 'Personalizzato',
+    'about': 'Informazioni',
+    'ok': 'OK',
+    'hint': 'Esempio: a12 o note 11',
+    'all': 'Tutti',
+    'count': 'Telefoni trovati',
+    'eco': 'Base',
+    'mid': 'Fascia media',
+    'high': 'Fascia alta',
+    'refresh': 'Frequenza di aggiornamento',
+    'style': 'Stile di gioco',
+    'onetap': 'Un tocco',
+    'spray': 'Raffica SMG',
+    'balanced': 'Bilanciato',
+    'generate': 'Genera',
+    'button': 'Dimensione tasto di fuoco',
+    'copy': 'Copia impostazioni',
+    'copied': 'Copiato ✅',
+    'share': 'Condividi su WhatsApp',
+    'image': 'Condividi come immagine',
+    'new_version': 'Nuova versione disponibile',
+    'update_now': 'Aggiorna ora',
+    'estimate': 'Stima per il mio telefono',
+    'choose': 'Scegli il mio telefono',
+    'share_app': 'Condividi l\'app con gli amici',
+    'share_msg': 'Prova Sensi X per la sensibilità di Free Fire',
+    'adj_title': 'Come ti sembra?',
+    'too_fast': 'Troppo veloce',
+    'too_heavy': 'Troppo pesante',
+    'reset': 'Reimposta',
+    'adj_state': 'Modifica attuale',
+    'gfx': 'Grafica consigliata',
+    'gfx_q': 'Grafica',
+    'gfx_fps': 'FPS alti',
+    'gfx_shadow': 'Ombre',
+    'gfx_off': 'Spento',
+    'gfx_opt': 'Facoltativo',
+    'detect': 'Rileva il mio telefono',
+    'names': 'Stili del nome',
+    'name_hint': 'Scrivi il tuo nome',
+    'guide': 'Guida illustrata',
+    'update': 'Aggiorna',
+    'later': 'Non ora',
+    'watch': 'Guarda l\'annuncio',
+    'ad_text': 'Guarda un breve annuncio per vedere le impostazioni',
+    'version': 'Versione',
+    'phones_total': 'Telefoni',
+    'langs': 'Lingue',
+    'system': 'Tipo di telefono',
+    'size': 'Dimensione schermo',
+    'small': 'Piccolo',
+    'medium': 'Medio',
+    'large': 'Grande',
+    'tip': 'Consiglio del giorno',
+    'random': 'Nome casuale 🎲',
+    'styles': 'Stili',
+    'noDpi': 'DPI non necessario',
+    'keepDpi': 'Lascia così',
+    'contact': 'Contattaci',
+    'chat_hint': 'Scrivi il tuo messaggio...',
+    'send': 'Invia',
+    'rate_q': 'Questa sensibilità ti è andata bene?',
+    'rate_yes': 'Mi va bene',
+    'rate_no': 'Non fa per me',
+    'rate_stat': 'Al %p% va bene (%c voti)',
+    'rate_thanks': 'Grazie per il feedback',
+    'settings': 'Impostazioni',
+    'sound': 'Suoni',
+    'haptics': 'Vibrazione',
+    'notif': 'Notifica del consiglio giornaliero',
+    'tip_notif': 'Apri l\'app per vedere il consiglio di oggi',
+    'backup': 'Backup',
+    'backup_make': 'Copia codice di backup',
+    'backup_restore': 'Ripristina da codice',
+    'backup_done': 'Ripristinato ✅',
+    'ping': 'Test internet',
+    'ping_run': 'Avvia test',
+    'ping_great': 'Ottimo per giocare',
+    'ping_ok': 'Giocabile',
+    'ping_bad': 'Connessione debole',
+    'check': 'Controllo telefono',
+    'unlock': 'Guarda un annuncio per sbloccare stili esclusivi',
+    'premium': 'Stili esclusivi',
+    'shared': 'Condivisioni',
+    'report': 'Questa sensibilità non fa per me',
+    'chat_empty': 'Saluta, chiedi un telefono o segnala un problema.',
+    'chat_off': 'La chat non è disponibile ora.',
+    'chk_ram': 'Memoria libera',
+    'chk_storage': 'Spazio libero',
+    'chk_battery': 'Batteria',
+    'chk_temp': 'Temperatura',
+    'chk_na': 'Non disponibile',
+    'adv_ram': 'Poca memoria: chiudi le app in background prima di giocare.',
+    'adv_hot': 'Il telefono è caldo: fai una pausa e non giocare in carica.',
+    'adv_storage': 'Spazio quasi pieno: libera memoria.',
+    'adv_ok': 'Il tuo telefono va bene per giocare.',
+    'ping_fail': 'Test fallito. Controlla la connessione.',
+    'ping_note': 'Test approssimativo, non il server del gioco.',
+    'backup_hint': 'Incolla qui il codice',
+    'backup_info': 'Copia il codice e conservalo. Incollalo su un nuovo telefono per ripristinare.',
+  },
+  'vi': {
+    'subtitle': 'Độ nhạy và DPI cho điện thoại của bạn',
+    'phones': 'Điện thoại',
+    'favorites': 'Yêu thích',
+    'tools': 'Công cụ',
+    'custom': 'Tùy chỉnh',
+    'about': 'Giới thiệu',
+    'ok': 'OK',
+    'hint': 'Ví dụ: a12 hoặc note 11',
+    'all': 'Tất cả',
+    'count': 'Số điện thoại tìm thấy',
+    'eco': 'Phổ thông',
+    'mid': 'Tầm trung',
+    'high': 'Cao cấp',
+    'refresh': 'Tần số quét màn hình',
+    'style': 'Lối chơi',
+    'onetap': 'Một chạm',
+    'spray': 'Xả SMG',
+    'balanced': 'Cân bằng',
+    'generate': 'Tạo',
+    'button': 'Kích thước nút bắn',
+    'copy': 'Sao chép cài đặt',
+    'copied': 'Đã sao chép ✅',
+    'share': 'Chia sẻ qua WhatsApp',
+    'image': 'Chia sẻ dạng ảnh',
+    'new_version': 'Có phiên bản mới',
+    'update_now': 'Cập nhật ngay',
+    'estimate': 'Ước tính cho điện thoại của tôi',
+    'choose': 'Chọn điện thoại của tôi',
+    'share_app': 'Chia sẻ ứng dụng với bạn bè',
+    'share_msg': 'Thử Sensi X cho độ nhạy Free Fire',
+    'adj_title': 'Cảm giác thế nào?',
+    'too_fast': 'Quá nhanh',
+    'too_heavy': 'Quá nặng',
+    'reset': 'Đặt lại',
+    'adj_state': 'Thay đổi hiện tại',
+    'gfx': 'Đồ họa đề xuất',
+    'gfx_q': 'Đồ họa',
+    'gfx_fps': 'FPS cao',
+    'gfx_shadow': 'Bóng đổ',
+    'gfx_off': 'Tắt',
+    'gfx_opt': 'Tùy chọn',
+    'detect': 'Nhận diện điện thoại',
+    'names': 'Kiểu tên',
+    'name_hint': 'Nhập tên của bạn',
+    'guide': 'Hướng dẫn có hình',
+    'update': 'Cập nhật',
+    'later': 'Để sau',
+    'watch': 'Xem quảng cáo',
+    'ad_text': 'Xem quảng cáo ngắn để xem cài đặt',
+    'version': 'Phiên bản',
+    'phones_total': 'Điện thoại',
+    'langs': 'Ngôn ngữ',
+    'system': 'Loại điện thoại',
+    'size': 'Kích thước màn hình',
+    'small': 'Nhỏ',
+    'medium': 'Vừa',
+    'large': 'Lớn',
+    'tip': 'Mẹo hôm nay',
+    'random': 'Tên ngẫu nhiên 🎲',
+    'styles': 'Kiểu',
+    'noDpi': 'Không cần DPI',
+    'keepDpi': 'Giữ nguyên',
+    'contact': 'Liên hệ',
+    'chat_hint': 'Nhập tin nhắn...',
+    'send': 'Gửi',
+    'rate_q': 'Độ nhạy này có hợp với bạn không?',
+    'rate_yes': 'Hợp',
+    'rate_no': 'Không hợp',
+    'rate_stat': '%p% nói là hợp (%c phiếu)',
+    'rate_thanks': 'Cảm ơn phản hồi của bạn',
+    'settings': 'Cài đặt',
+    'sound': 'Âm thanh',
+    'haptics': 'Rung',
+    'notif': 'Thông báo mẹo hằng ngày',
+    'tip_notif': 'Mở ứng dụng để xem mẹo hôm nay',
+    'backup': 'Sao lưu',
+    'backup_make': 'Sao chép mã sao lưu',
+    'backup_restore': 'Khôi phục từ mã',
+    'backup_done': 'Đã khôi phục ✅',
+    'ping': 'Kiểm tra internet',
+    'ping_run': 'Bắt đầu kiểm tra',
+    'ping_great': 'Rất tốt để chơi',
+    'ping_ok': 'Chơi được',
+    'ping_bad': 'Kết nối yếu',
+    'check': 'Kiểm tra điện thoại',
+    'unlock': 'Xem quảng cáo để mở kiểu độc quyền',
+    'premium': 'Kiểu độc quyền',
+    'shared': 'Lượt chia sẻ',
+    'report': 'Độ nhạy này không hợp với tôi',
+    'chat_empty': 'Hãy chào, yêu cầu điện thoại hoặc báo lỗi.',
+    'chat_off': 'Trò chuyện hiện không khả dụng.',
+    'chk_ram': 'Bộ nhớ trống',
+    'chk_storage': 'Dung lượng trống',
+    'chk_battery': 'Pin',
+    'chk_temp': 'Nhiệt độ',
+    'chk_na': 'Không có',
+    'adv_ram': 'Bộ nhớ thấp: hãy đóng ứng dụng nền trước khi chơi.',
+    'adv_hot': 'Máy nóng: hãy nghỉ và đừng chơi khi đang sạc.',
+    'adv_storage': 'Bộ nhớ gần đầy: hãy giải phóng dung lượng.',
+    'adv_ok': 'Điện thoại của bạn ổn để chơi game.',
+    'ping_fail': 'Kiểm tra thất bại. Hãy xem lại kết nối.',
+    'ping_note': 'Kiểm tra gần đúng, không phải máy chủ game.',
+    'backup_hint': 'Dán mã vào đây',
+    'backup_info': 'Sao chép mã và giữ lại. Dán vào điện thoại mới để khôi phục.',
+  },
+  'th': {
+    'subtitle': 'ความไวและ DPI สำหรับมือถือของคุณ',
+    'phones': 'มือถือ',
+    'favorites': 'รายการโปรด',
+    'tools': 'เครื่องมือ',
+    'custom': 'กำหนดเอง',
+    'about': 'เกี่ยวกับ',
+    'ok': 'ตกลง',
+    'hint': 'ตัวอย่าง: a12 หรือ note 11',
+    'all': 'ทั้งหมด',
+    'count': 'มือถือที่พบ',
+    'eco': 'ระดับเริ่มต้น',
+    'mid': 'ระดับกลาง',
+    'high': 'ระดับสูง',
+    'refresh': 'อัตรารีเฟรชหน้าจอ',
+    'style': 'สไตล์การเล่น',
+    'onetap': 'แตะครั้งเดียว',
+    'spray': 'ยิงรัว SMG',
+    'balanced': 'สมดุล',
+    'generate': 'สร้าง',
+    'button': 'ขนาดปุ่มยิง',
+    'copy': 'คัดลอกการตั้งค่า',
+    'copied': 'คัดลอกแล้ว ✅',
+    'share': 'แชร์ใน WhatsApp',
+    'image': 'แชร์เป็นรูปภาพ',
+    'new_version': 'มีเวอร์ชันใหม่',
+    'update_now': 'อัปเดตเลย',
+    'estimate': 'ค่าประมาณสำหรับมือถือของฉัน',
+    'choose': 'เลือกมือถือของฉัน',
+    'share_app': 'แชร์แอปให้เพื่อน',
+    'share_msg': 'ลอง Sensi X สำหรับความไว Free Fire',
+    'adj_title': 'รู้สึกอย่างไร?',
+    'too_fast': 'เร็วเกินไป',
+    'too_heavy': 'หนักเกินไป',
+    'reset': 'รีเซ็ต',
+    'adj_state': 'การเปลี่ยนแปลงปัจจุบัน',
+    'gfx': 'กราฟิกที่แนะนำ',
+    'gfx_q': 'กราฟิก',
+    'gfx_fps': 'FPS สูง',
+    'gfx_shadow': 'เงา',
+    'gfx_off': 'ปิด',
+    'gfx_opt': 'ตัวเลือก',
+    'detect': 'ตรวจหามือถือของฉัน',
+    'names': 'สไตล์ชื่อ',
+    'name_hint': 'พิมพ์ชื่อของคุณ',
+    'guide': 'คู่มือภาพประกอบ',
+    'update': 'อัปเดต',
+    'later': 'ไว้ทีหลัง',
+    'watch': 'ดูโฆษณา',
+    'ad_text': 'ดูโฆษณาสั้น ๆ เพื่อดูการตั้งค่า',
+    'version': 'เวอร์ชัน',
+    'phones_total': 'มือถือ',
+    'langs': 'ภาษา',
+    'system': 'ประเภทมือถือ',
+    'size': 'ขนาดหน้าจอ',
+    'small': 'เล็ก',
+    'medium': 'กลาง',
+    'large': 'ใหญ่',
+    'tip': 'เคล็ดลับวันนี้',
+    'random': 'ชื่อสุ่ม 🎲',
+    'styles': 'สไตล์',
+    'noDpi': 'ไม่ต้องใช้ DPI',
+    'keepDpi': 'ปล่อยไว้',
+    'contact': 'ติดต่อเรา',
+    'chat_hint': 'พิมพ์ข้อความของคุณ...',
+    'send': 'ส่ง',
+    'rate_q': 'ความไวนี้เหมาะกับคุณไหม?',
+    'rate_yes': 'เหมาะ',
+    'rate_no': 'ไม่เหมาะ',
+    'rate_stat': '%p% บอกว่าเหมาะ (%c โหวต)',
+    'rate_thanks': 'ขอบคุณสำหรับความคิดเห็น',
+    'settings': 'การตั้งค่า',
+    'sound': 'เสียง',
+    'haptics': 'การสั่น',
+    'notif': 'แจ้งเตือนเคล็ดลับรายวัน',
+    'tip_notif': 'เปิดแอปเพื่อดูเคล็ดลับวันนี้',
+    'backup': 'สำรองข้อมูล',
+    'backup_make': 'คัดลอกรหัสสำรอง',
+    'backup_restore': 'กู้คืนจากรหัส',
+    'backup_done': 'กู้คืนแล้ว ✅',
+    'ping': 'ทดสอบอินเทอร์เน็ต',
+    'ping_run': 'เริ่มทดสอบ',
+    'ping_great': 'เหมาะกับการเล่นมาก',
+    'ping_ok': 'เล่นได้',
+    'ping_bad': 'สัญญาณอ่อน',
+    'check': 'ตรวจมือถือ',
+    'unlock': 'ดูโฆษณาเพื่อปลดล็อกสไตล์พิเศษ',
+    'premium': 'สไตล์พิเศษ',
+    'shared': 'จำนวนการแชร์',
+    'report': 'ความไวนี้ไม่เหมาะกับฉัน',
+    'chat_empty': 'ทักทาย ขอมือถือ หรือแจ้งปัญหา',
+    'chat_off': 'แชทไม่พร้อมใช้งานตอนนี้',
+    'chk_ram': 'หน่วยความจำว่าง',
+    'chk_storage': 'พื้นที่เก็บข้อมูลว่าง',
+    'chk_battery': 'แบตเตอรี่',
+    'chk_temp': 'อุณหภูมิ',
+    'chk_na': 'ไม่พร้อมใช้งาน',
+    'adv_ram': 'หน่วยความจำต่ำ: ปิดแอปพื้นหลังก่อนเล่น',
+    'adv_hot': 'เครื่องร้อน: พักก่อนและอย่าเล่นขณะชาร์จ',
+    'adv_storage': 'พื้นที่เกือบเต็ม: เคลียร์พื้นที่',
+    'adv_ok': 'มือถือของคุณเหมาะกับการเล่นเกม',
+    'ping_fail': 'ทดสอบไม่สำเร็จ ตรวจสอบการเชื่อมต่อ',
+    'ping_note': 'เป็นการทดสอบโดยประมาณ ไม่ใช่เซิร์ฟเวอร์เกม',
+    'backup_hint': 'วางรหัสที่นี่',
+    'backup_info': 'คัดลอกรหัสและเก็บไว้ วางในมือถือเครื่องใหม่เพื่อกู้คืน',
+  },
+};
+
+// العربية والإنجليزية والفرنسية ف texts، والباقي ف more، وإلا الإنجليزية
+String tr(String key) {
+  final row = texts[key];
+  if (row == null) return key;
+  final i = const ['ar', 'en', 'fr'].indexOf(lang.value);
+  if (i >= 0) return row[i];
+  return more[lang.value]?[key] ?? row[1];
+}
 
 Future<void> setLanguage(String code) async {
   lang.value = code;
@@ -128,6 +1307,11 @@ Future<void> main() async {
       WidgetsBinding.instance.platformDispatcher.locale.languageCode;
   lang.value = languages.containsKey(saved) ? saved : 'en';
   phones = buildPhones(prefs.getString('extra') ?? '');
+  soundOn = prefs.getBool('sound') ?? true;
+  hapticOn = prefs.getBool('haptic') ?? true;
+  fbKey = prefs.getString('fb_key') ?? '';
+  fbProject = prefs.getString('fb_project') ?? '';
+  await initNotifications();
   MobileAds.instance.initialize();
   runApp(const App());
 }
@@ -147,10 +1331,10 @@ const catalog = <String, String>{
   'iPhone': '11:3a,12:4a,12 Pro:4a,12 Pro Max:4a,13:4a,13 Pro:5c,13 Pro Max:5c,14:4a,14 Plus:4a,14 Pro:5c,14 Pro Max:5c,15:4a,15 Plus:4a,15 Pro:5c,15 Pro Max:5c,16e:5a,16:5a,16 Plus:5a,16 Pro:5c,16 Pro Max:5c,17e:5a,17:5c,Air:5c,17 Pro:5c,17 Pro Max:5c',
   'Xiaomi': 'Redmi A3:1b,Redmi A4:1c,Redmi A5:1c,Redmi 13C:2b,Redmi 13:2b,Redmi 14C:2c,Redmi 15C:2c,Redmi 15:3c,Redmi Note 13:3c,Redmi Note 13 Pro:3c,Redmi Note 13 Pro Plus:4c,Redmi Note 14:3c,Redmi Note 14 Pro:3c,Redmi Note 14 Pro Plus:4c,Redmi Note 15:3c,Redmi Note 15 Pro:4c,Redmi Note 15 Pro Plus:4c,Poco C65:2b,Poco C75:2c,Poco C85:2c,Poco M6:2b,Poco M6 Pro:3c,Poco M7 Pro:3c,Poco X6:4c,Poco X6 Pro:4c,Poco X7:4c,Poco X7 Pro:5c,Poco F6:5c,Poco F6 Pro:5c,Poco F7:5c,Poco F7 Pro:5c,14T:4c,14T Pro:5c,15:5c,15T:4c,15T Pro:5c,Redmi 12:2b,Redmi 12C:1a,Redmi 14R:2c,Redmi Note 12:3c,Redmi Note 12 Pro:3c,Poco C71:1c,Poco M6 Plus:2c,Poco M7:2c,Poco X6 Neo:3c,13T:4c,13T Pro:5c,14:5c,14 Ultra:5c,15 Ultra:5c',
   'Infinix': 'Smart 8:1b,Smart 9:1c,Smart 10:1c,Hot 40i:2b,Hot 40:2b,Hot 40 Pro:3c,Hot 50i:2c,Hot 50:3c,Hot 50 Pro:3c,Hot 50 Pro Plus:3c,Hot 60i:2c,Hot 60 Pro:3c,Hot 60 Pro Plus:3c,Note 40:3c,Note 40 Pro:3c,Note 50:3c,Note 50 Pro:3c,GT 20 Pro:4c,GT 30 Pro:4c,Zero 40:4c,Smart 8 Plus:1b,Smart 8 Pro:1b,Hot 50 5G:2c,Hot 60:2c,Hot 60 5G:3c,Note 40 Pro Plus:3c,Note 50x:3c,Note 50 Pro Plus:4c,GT 10 Pro:4c,Zero 30:3c,Zero Flip:4c',
-  'Tecno': 'Spark Go 1:1c,Spark Go 2:1c,Spark 20:2b,Spark 20C:1b,Spark 20 Pro:3c,Spark 30:2b,Spark 30C:2c,Spark 30 Pro:3c,Spark 40:2c,Spark 40 Pro:3c,Camon 30:3c,Camon 30 Pro:4c,Camon 40:3c,Camon 40 Pro:3c,Pova 6:3c,Pova 6 Pro:3c,Pova 7:3c,Pova 7 Pro:4c,Pop 8:1b,Pop 9:1c,Spark 20 Pro Plus:3c,Spark 30 5G:2c,Camon 30 Premier:4c,Camon 40 Premier:4c,Pova 6 Neo:2c,Pova 7 Ultra:4c,Phantom V Flip2:4c',
+  'Tecno': 'Spark Go 1:1c,Spark Go 2:1c,Spark 20:2b,Spark 20C:1b,Spark 20 Pro:3c,Spark 30:2b,Spark 30C:2c,Spark 30 Pro:3c,Spark 40:2c,Spark 40 Pro:3c,Camon 30:3c,Camon 30 Pro:4c,Camon 40:3c,Camon 40 Pro:4c,Pova 6:3c,Pova 6 Pro:3c,Pova 7:3c,Pova 7 Pro:4c,Pop 8:1b,Pop 9:1c,Spark 20 Pro Plus:3c,Spark 30 5G:2c,Camon 30 Premier:4c,Camon 40 Premier:4c,Pova 6 Neo:2c,Pova 7 Ultra:4c,Phantom V Flip2:4c',
   'itel': 'A50:1a,A70:1a,A80:1c,A90:1c,P55:1b,P65:2c,S24:2b,S25:3c,S25 Ultra:3c,City 100:2c,Power 70:2c,RS4:3c,A60s:1a,A100:1c,P40:1a,P55 Plus:2b,P55 5G:2b,S23:2b,S23 Plus:2a,City 200:2c',
   'Oppo': 'A3x:2c,A3:2c,A5:2c,A5 Pro:3c,A60:2b,A80:3c,A6 Pro:3c,Reno 11:3c,Reno 12:3c,Reno 12 Pro:3c,Reno 13:4c,Reno 13 Pro:4c,Reno 14:4c,Reno 14 Pro:4c,Find X8:5c,Find X9:5c,A38:2b,A40:2b,A58:2b,A78:2b,A79:2b,Reno 11 F:3c,Reno 12 F:3c,Reno 13 F:3c,Reno 14 F:3c,Find X8 Pro:5c,Find N5:5c',
-  'Realme': 'Note 50:1b,Note 60:1b,C61:1b,C63:2b,C65:2b,C71:1c,C75:2b,C85:2c,12:3c,12 Pro Plus:4c,13:3c,13 Pro:4c,14:4c,14 Pro:3c,15:4c,15 Pro:4c,GT 6:5c,GT 7:5c,GT 7 Pro:5c,C53:2b,C55:2b,C67:2b,11:3b,11 Pro:3c,11 Pro Plus:4c,12 Plus:3c,13 Plus:4c,14x:2c,P3:3c,P3 Pro:4c,GT 6T:5c,Note 70:1b',
+  'Realme': 'Note 50:1b,Note 60:1b,C61:1b,C63:2b,C65:2b,C71:1c,C75:2b,C85:2c,12:3c,12 Pro Plus:4c,13:3c,13 Pro:4c,14:3c,14 Pro:4c,15:4c,15 Pro:4c,GT 6:5c,GT 7:5c,GT 7 Pro:5c,C53:2b,C55:2b,C67:2b,11:3b,11 Pro:3c,11 Pro Plus:4c,12 Plus:3c,13 Plus:4c,14x:2c,P3:3c,P3 Pro:4c,GT 6T:5c,Note 70:1b',
   'Honor': 'X5b:1b,X6b:2b,X6c:2c,X7b:2b,X7c:2c,X8b:3b,X8c:3c,X9b:3c,X9c:3c,200:4c,200 Pro:5c,400:4c,400 Pro:5c,Magic7 Pro:5c,X5c:1c,X6a:1b,90 Lite:3b,200 Lite:3b,400 Lite:3c,Magic6 Pro:5c,Magic V3:5c',
   'Vivo': 'Y19s:2b,Y28:2b,Y29:2c,Y39:3c,V40:4c,V50:4c,V60:4c,iQOO Z9:4c,iQOO Neo 10:5c,Y04:1b,Y18:1b,Y19:1b,V30:4c,V40 Lite:3c,V50 Lite:3c,X100:5c,X200:5c,X200 Pro:5c',
   'OnePlus': 'Nord CE4:4c,Nord 4:4c,12:5c,13:5c,13R:5c,11:5c,Nord CE3:3c,Nord CE5:4c,Nord 5:5c,Open:5c,13s:5c',
@@ -171,6 +1355,21 @@ const classics = <String, String>{
   'Infinix': 'Smart 5:1a,Smart 6:1a,Smart 7:1a,Hot 9:1a,Hot 10:2a,Hot 10 Play:1a,Hot 11:2a,Hot 11S:2b,Hot 12:2b,Hot 20:2b,Hot 30:2b,Note 10:2a,Note 11:2a,Note 12:3a,Note 30:3c',
   'Tecno': 'Spark 7:1a,Spark 8:1a,Spark 10:2b,Camon 18:2b,Camon 19:2a,Camon 20:3a,Pova 2:2a,Pova 4:2b,Pova 5:3c',
   'Huawei': 'Y9 Prime 2019:2a,P30 Lite:2a,P30:3a,Nova 5T:3a',
+};
+
+// هواتف زدناها (حديثة)
+const added = <String, String>{
+  'Samsung': 'M54:4c,F14:2b,F34:3c,F54:4c,A04e:1a,M05:1a,F06:1b,F36:3c',
+  'Xiaomi': 'Redmi Note 14S:3c,Redmi 13 5G:2c,Redmi Note 13 5G:3c,Redmi 12 5G:2c,Poco M7 Plus:2c,Poco C61:1b,Poco C55:1b,Poco C40:1a,Poco M5:2b,Poco M5s:2b,Poco X4 GT:4c',
+  'Infinix': 'Hot 30i:2b,Hot 30 Play:2b,Note 30 Pro:3c,Note 12 Pro:3c,Smart 7 HD:1a,Zero Ultra:4c',
+  'Tecno': 'Spark 10 Pro:3c,Spark 10C:1b,Spark 9:1a,Spark 9 Pro:2b,Camon 20 Pro:3c,Pop 7:1a,Pop 7 Pro:1a,Phantom X2:4c,Pova 5 Pro:3c',
+  'itel': 'A05s:1a,A58:1a,A60:1a,A49:1a,P38:1a,Vision 3:1a',
+  'Realme': 'Narzo 60:3c,Narzo 70:3c,Narzo 70x:2c,Narzo 50:2b,9:3b,9 Pro Plus:4c,GT Neo 5:5c',
+  'Oppo': 'A17k:1a,A18:2b,A57s:1a,Reno 10 Pro:4c,Reno 11 Pro:4c,A3 Pro:2c,Find X6:5c',
+  'Vivo': 'Y02:1a,Y17:1a,Y27:2b,Y56:2c,Y100:3c,T2x:2c,T3:3c,T3x:3c,V29e:3c,V30e:3c,Y200:3c,X90:5c',
+  'Honor': 'X7a:2b,X8a:3b,X9a:3c,Magic5 Lite:3c,70:4c,50 Lite:3b',
+  'Motorola': 'Moto G14:1b,Moto G24:2b,Moto G34:2c,Moto G54:3c,Moto G84:3c,Edge 40:4c,Edge 40 Neo:3c,Moto E13:1a,Moto E14:1a',
+  'Nokia': 'G21:1a,G42:2b,C32:1a,C21 Plus:1a',
 };
 
 // التيليفون الضعيف كياخد General طالع، والقوي ناقص. iPhone أقل.
@@ -212,6 +1411,13 @@ String fullName(String brand, String model) => '$brand $model';
 List<Sensi> buildPhones([String extra = '']) {
   final all = <String, Sensi>{};
   catalog.forEach((brand, list) {
+    for (final item in list.split(',')) {
+      final parts = item.split(':');
+      final name = fullName(brand, parts[0]);
+      all[name] = makeSensi(brand, name, int.parse(parts[1][0]), parts[1][1]);
+    }
+  });
+  added.forEach((brand, list) {
     for (final item in list.split(',')) {
       final parts = item.split(':');
       final name = fullName(brand, parts[0]);
@@ -277,7 +1483,7 @@ class App extends StatelessWidget {
   const App({super.key});
   @override
   Widget build(BuildContext context) => MaterialApp(
-        title: 'Sensi Pro',
+        title: 'Sensi X',
         debugShowCheckedModeBanner: false,
         theme: ThemeData(
           brightness: Brightness.dark,
@@ -317,7 +1523,7 @@ class _PressState extends State<Press> {
         onTapUp: (_) => setState(() => down = false),
         onTapCancel: () => setState(() => down = false),
         onTap: () {
-          HapticFeedback.lightImpact();
+          buzz();
           widget.onTap();
         },
         child: AnimatedScale(
@@ -413,14 +1619,18 @@ class _HomeState extends State<Home> with SingleTickerProviderStateMixin {
   final favorites = <String>{};
   RewardedAd? rewarded;
   BannerAd? banner;
-  bool bannerReady = false, busy = false;
+  bool bannerReady = false, busy = false, langOpen = false, justFocused = false;
   int secretTaps = 0;
+  final searchNode = FocusNode();
 
   @override
   void initState() {
     super.initState();
     loadRewarded();
     Interstitials.load();
+    searchNode.addListener(() {
+      if (searchNode.hasFocus) justFocused = true;
+    });
     SharedPreferences.getInstance().then((p) {
       if (mounted) setState(() => favorites.addAll(p.getStringList('fav') ?? []));
     });
@@ -445,6 +1655,7 @@ class _HomeState extends State<Home> with SingleTickerProviderStateMixin {
   void dispose() {
     loop.dispose();
     search.dispose();
+    searchNode.dispose();
     banner?.dispose();
     rewarded?.dispose();
     super.dispose();
@@ -505,19 +1716,13 @@ class _HomeState extends State<Home> with SingleTickerProviderStateMixin {
     }
   }
 
-  Future<void> requestPhone() async {
-    if (requestForm.isEmpty) await checkUpdate(context, silent: true);
-    if (!mounted) return;
-    if (requestForm.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr('no_form'))));
-    } else {
-      openLink(Uri.parse(requestForm));
-    }
-  }
+  Future<void> requestPhone() => openChat(context);
 
   Future<void> shareApp() async {
     if (appUrl.isEmpty) await checkUpdate(context, silent: true);
     final text = '${tr('share_msg')}\n$appUrl'.trim();
+    final p = await SharedPreferences.getInstance();
+    await p.setInt('shares', (p.getInt('shares') ?? 0) + 1);
     await openLink(Uri.parse('https://wa.me/?text=${Uri.encodeComponent(text)}'));
   }
 
@@ -597,6 +1802,7 @@ class _HomeState extends State<Home> with SingleTickerProviderStateMixin {
               padding: const EdgeInsets.all(16),
               children: [
               topBar(),
+              langPanel(),
               const SizedBox(height: 14),
               header(),
               const SizedBox(height: 18),
@@ -613,7 +1819,7 @@ class _HomeState extends State<Home> with SingleTickerProviderStateMixin {
                   onPressed: () => showDialog(
                     context: context,
                     builder: (c) => AlertDialog(
-                      title: const Text('Sensi Pro', textAlign: TextAlign.center),
+                      title: const Text('Sensi X', textAlign: TextAlign.center),
                       content: Column(mainAxisSize: MainAxisSize.min, children: [
                         const Icon(Icons.gps_fixed, size: 56, color: orange),
                         const SizedBox(height: 16),
@@ -631,7 +1837,7 @@ class _HomeState extends State<Home> with SingleTickerProviderStateMixin {
                           ),
                         ),
                         Text('${tr('phones_total')}: ${phones.length}'),
-                        Text('${tr('langs')}: ${languages.values.join(' • ')}', textAlign: TextAlign.center),
+                        Text('${tr('langs')}: ${languages.length}', textAlign: TextAlign.center),
                       ]),
                       actions: [TextButton(onPressed: () => Navigator.pop(c), child: Text(tr('ok')))],
                     ),
@@ -681,7 +1887,7 @@ class _HomeState extends State<Home> with SingleTickerProviderStateMixin {
                   child: GestureDetector(
                     behavior: HitTestBehavior.opaque,
                     onTap: () {
-                      HapticFeedback.selectionClick();
+                      if (hapticOn) HapticFeedback.selectionClick();
                       setState(() => tab = i);
                     },
                     child: Center(
@@ -702,30 +1908,74 @@ class _HomeState extends State<Home> with SingleTickerProviderStateMixin {
   Widget topBar() => Row(
         textDirection: TextDirection.ltr,
         children: [
-          const Text('Sensi Pro', style: TextStyle(fontSize: 24, fontWeight: FontWeight.w900, color: orange)),
+          const Text('Sensi X', style: TextStyle(fontSize: 24, fontWeight: FontWeight.w900, color: orange)),
           const Spacer(),
-          PopupMenuButton<String>(
-            initialValue: lang.value,
-            color: card,
-            onSelected: (code) {
-              setLanguage(code);
-              setState(() {});
-            },
-            itemBuilder: (_) => [
-              for (final l in languages.entries) PopupMenuItem(value: l.key, child: Text(l.value)),
-            ],
-            child: Container(
+          Press(
+            onTap: () => setState(() => langOpen = !langOpen),
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 300),
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
-              decoration: panel(orange.withValues(alpha: 0.5)),
+              decoration: BoxDecoration(
+                color: card,
+                borderRadius: BorderRadius.circular(22),
+                border: Border.all(color: orange.withValues(alpha: langOpen ? 1 : 0.5)),
+              ),
               child: Row(mainAxisSize: MainAxisSize.min, children: [
-                const Icon(Icons.language, size: 18, color: orange),
+                Text(flags[lang.value]!, style: const TextStyle(fontSize: 18)),
                 const SizedBox(width: 8),
                 Text(languages[lang.value]!),
-                const Icon(Icons.arrow_drop_down),
+                AnimatedRotation(
+                  turns: langOpen ? 0.5 : 0,
+                  duration: const Duration(milliseconds: 300),
+                  child: const Icon(Icons.arrow_drop_down),
+                ),
               ]),
             ),
           ),
         ],
+      );
+
+  // لائحة اللغات: كتهبط بنعومة بحواف مدورة
+  Widget langPanel() => AnimatedSize(
+        duration: const Duration(milliseconds: 380),
+        curve: Curves.easeInOutCubic,
+        alignment: Alignment.topCenter,
+        child: !langOpen
+            ? const SizedBox(width: double.infinity)
+            : Container(
+                margin: const EdgeInsets.only(top: 12),
+                decoration: BoxDecoration(
+                  color: card,
+                  borderRadius: BorderRadius.circular(24),
+                  border: Border.all(color: orange.withValues(alpha: 0.4)),
+                  boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.4), blurRadius: 18)],
+                ),
+                clipBehavior: Clip.antiAlias,
+                child: Column(children: [
+                  for (final (i, e) in languages.entries.indexed)
+                    Entrance(
+                      index: i,
+                      child: InkWell(
+                        onTap: () {
+                          buzz();
+                          setLanguage(e.key);
+                          setState(() => langOpen = false);
+                        },
+                        child: AnimatedContainer(
+                          duration: const Duration(milliseconds: 250),
+                          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 13),
+                          color: lang.value == e.key ? orange.withValues(alpha: 0.18) : Colors.transparent,
+                          child: Row(children: [
+                            Text(flags[e.key]!, style: const TextStyle(fontSize: 22)),
+                            const SizedBox(width: 14),
+                            Expanded(child: Text(e.value, style: const TextStyle(fontWeight: FontWeight.bold))),
+                            if (lang.value == e.key) const Icon(Icons.check_circle, color: orange, size: 20),
+                          ]),
+                        ),
+                      ),
+                    ),
+                ]),
+              ),
       );
 
   Widget header() => ClipRRect(
@@ -743,7 +1993,7 @@ class _HomeState extends State<Home> with SingleTickerProviderStateMixin {
                   child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Shimmer(
                       t: loop,
-                      child: const Text('SENSI PRO',
+                      child: const Text('SENSI X',
                           textDirection: TextDirection.ltr,
                           style: TextStyle(fontSize: 26, fontWeight: FontWeight.w900, letterSpacing: 1)),
                     ),
@@ -782,6 +2032,14 @@ class _HomeState extends State<Home> with SingleTickerProviderStateMixin {
     return [
       TextField(
         controller: search,
+        focusNode: searchNode,
+        onTap: () {
+          // أول ضغطة كتحدد النص كامل باش تبدا الكتابة من جديد
+          if (justFocused) {
+            justFocused = false;
+            search.selection = TextSelection(baseOffset: 0, extentOffset: search.text.length);
+          }
+        },
         onChanged: (v) => setState(() => query = v),
         decoration: InputDecoration(
           hintText: tr('hint'),
@@ -820,7 +2078,7 @@ class _HomeState extends State<Home> with SingleTickerProviderStateMixin {
           child: Column(children: [
             Text(tr('empty'), textAlign: TextAlign.center),
             const SizedBox(height: 16),
-            FireButton(label: tr('request'), onTap: requestPhone),
+            FireButton(label: tr('contact'), onTap: requestPhone),
           ]),
         ),
       for (var i = 0; i < list.length; i++) ...[
@@ -900,8 +2158,12 @@ class _HomeState extends State<Home> with SingleTickerProviderStateMixin {
       tool(0, Icons.phonelink_setup, 'detect', detect),
       tool(1, Icons.menu_book, 'guide', () => Interstitials.then(() => open(const Guide()))),
       tool(2, Icons.text_fields, 'names', () => Interstitials.then(() => open(const NameMaker()))),
-      tool(3, Icons.add_circle_outline, 'request', requestPhone),
+      tool(3, Icons.support_agent, 'contact', requestPhone),
       tool(4, Icons.share, 'share_app', shareApp),
+      tool(5, Icons.wifi_tethering, 'ping', () => open(const PingPage())),
+      tool(6, Icons.health_and_safety, 'check', () => open(const CheckPage())),
+      tool(7, Icons.backup, 'backup', () => open(const BackupPage())),
+      tool(8, Icons.settings, 'settings', () => open(const SettingsPage())),
       const SizedBox(height: 8),
       custom(),
     ];
@@ -1009,7 +2271,9 @@ class _ResultState extends State<Result> with TickerProviderStateMixin {
   late final AnimationController burst =
       AnimationController(vsync: this, duration: const Duration(milliseconds: 1600))..forward();
   // التعديل ديال المستعمل: كل درجة = 3 نقط
-  int adj = 0;
+  int adj = 0, yes = 0, no = 0;
+  bool rateReady = false;
+  String? voted;
 
   Sensi get s => widget.s;
   String get adjKey => 'adj_${s.name}';
@@ -1017,9 +2281,24 @@ class _ResultState extends State<Result> with TickerProviderStateMixin {
   @override
   void initState() {
     super.initState();
-    HapticFeedback.mediumImpact();
+    buzz(true);
     SharedPreferences.getInstance().then((p) {
       if (mounted) setState(() => adj = p.getInt(adjKey) ?? 0);
+    });
+    Fb.ensure().then((ok) async {
+      if (!ok || !mounted) return;
+      final p = await SharedPreferences.getInstance();
+      final r = await Fb.rating(s.name);
+      Fb.bump(s.name, 'views');
+      if (!mounted) return;
+      setState(() {
+        rateReady = true;
+        voted = p.getString('rated_${Fb.key(s.name)}');
+        if (r != null) {
+          yes = r.$1;
+          no = r.$2;
+        }
+      });
     });
   }
 
@@ -1034,6 +2313,59 @@ class _ResultState extends State<Result> with TickerProviderStateMixin {
     setState(() => adj = v.clamp(-5, 5).toInt());
     final p = await SharedPreferences.getInstance();
     await p.setInt(adjKey, adj);
+  }
+
+  Future<void> vote(bool good) async {
+    if (voted != null) return;
+    final p = await SharedPreferences.getInstance();
+    await p.setString('rated_${Fb.key(s.name)}', good ? 'y' : 'n');
+    setState(() {
+      voted = good ? 'y' : 'n';
+      if (good) {
+        yes++;
+      } else {
+        no++;
+      }
+    });
+    Fb.bump(s.name, good ? 'yes' : 'no');
+  }
+
+  Widget rateCard() {
+    final total = yes + no;
+    Widget button(bool good, String label, IconData icon) => Expanded(
+          child: Press(
+            onTap: () => vote(good),
+            child: Container(
+              padding: const EdgeInsets.all(12),
+              decoration: panel(voted == (good ? 'y' : 'n') ? gold : Colors.white24),
+              child: Column(children: [
+                Icon(icon, color: voted == null ? orange : (voted == (good ? 'y' : 'n') ? gold : Colors.white38)),
+                const SizedBox(height: 4),
+                Text(label, textAlign: TextAlign.center, style: const TextStyle(fontWeight: FontWeight.bold)),
+              ]),
+            ),
+          ),
+        );
+    return Container(
+      margin: const EdgeInsets.only(bottom: 18),
+      padding: const EdgeInsets.all(16),
+      decoration: panel(gold.withValues(alpha: 0.3)),
+      child: Column(children: [
+        Text(tr('rate_q'), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w900, color: gold)),
+        const SizedBox(height: 12),
+        Row(children: [
+          button(true, tr('rate_yes'), Icons.thumb_up),
+          const SizedBox(width: 12),
+          button(false, tr('rate_no'), Icons.thumb_down),
+        ]),
+        if (total > 0) ...[
+          const SizedBox(height: 10),
+          Text(tr('rate_stat').replaceAll('%p', '${(yes * 100 / total).round()}').replaceAll('%c', '$total'),
+              style: const TextStyle(color: Colors.white70, fontSize: 13)),
+        ],
+        if (voted != null) Text(tr('rate_thanks'), style: const TextStyle(color: Colors.white54, fontSize: 12)),
+      ]),
+    );
   }
 
   int fix(int v) => (v + adj * 3).clamp(0, 200).toInt();
@@ -1056,7 +2388,8 @@ class _ResultState extends State<Result> with TickerProviderStateMixin {
     ];
     String summary() => '${s.name}\n${bars.map((b) => '${b.$1}: ${b.$2}').join('\n')}\n'
         'DPI: ${tr(s.dpi)}\nFire button: ${s.button}%\n'
-        '${graphics().map((g) => '${g.$1}: ${g.$2}').join('\n')}';
+        '${graphics().map((g) => '${g.$1}: ${g.$2}').join('\n')}'
+        '${appUrl.isEmpty ? '' : '\n$appUrl'}';
     return Scaffold(
       appBar: AppBar(title: Text(s.name), backgroundColor: bg),
       bottomNavigationBar: const AdBanner(),
@@ -1067,6 +2400,7 @@ class _ResultState extends State<Result> with TickerProviderStateMixin {
             const SizedBox(height: 14),
             for (var i = 1; i < bars.length; i++) Entrance(index: i, child: bar(bars[i])),
             Entrance(index: 2, child: adjustCard()),
+            if (rateReady) Entrance(index: 3, child: rateCard()),
             Row(children: [
               Expanded(
                 child: box(
@@ -1118,7 +2452,7 @@ class _ResultState extends State<Result> with TickerProviderStateMixin {
               label: Text(tr('share')),
               style: OutlinedButton.styleFrom(padding: const EdgeInsets.all(16), foregroundColor: Colors.greenAccent),
               onPressed: () => openLink(
-                  Uri.parse('https://wa.me/?text=${Uri.encodeComponent('${summary()}\nSensi Pro')}')),
+                  Uri.parse('https://wa.me/?text=${Uri.encodeComponent('${summary()}\nSensi X')}')),
             ),
             const SizedBox(height: 12),
             FireButton(
@@ -1150,13 +2484,7 @@ class _ResultState extends State<Result> with TickerProviderStateMixin {
             TextButton.icon(
               icon: const Icon(Icons.feedback_outlined),
               label: Text(tr('report')),
-              onPressed: () async {
-                Clipboard.setData(ClipboardData(text: '${summary()}\n⚠️ '));
-                final messenger = ScaffoldMessenger.of(context);
-                messenger.showSnackBar(SnackBar(content: Text(tr('report_hint'))));
-                if (requestForm.isEmpty) await checkUpdate(context, silent: true);
-                if (requestForm.isNotEmpty) openLink(Uri.parse(requestForm));
-              },
+              onPressed: () => openChat(context, initial: '${summary()}\n⚠️ '),
             ),
             const SizedBox(height: 14),
             Text(tr('note'), textAlign: TextAlign.center, style: const TextStyle(color: Colors.white54, fontSize: 12)),
@@ -1502,7 +2830,7 @@ class _SplashState extends State<Splash> with SingleTickerProviderStateMixin {
                   const SizedBox(height: 28),
                   Opacity(
                     opacity: text,
-                    child: const Text('SENSI PRO',
+                    child: const Text('SENSI X',
                         textDirection: TextDirection.ltr,
                         style: TextStyle(fontSize: 34, fontWeight: FontWeight.w900, letterSpacing: 3, color: orange)),
                   ),
@@ -1564,8 +2892,8 @@ class LogoPainter extends CustomPainter {
 }
 
 // ===== الأدوات =====
-const appVersion = 5;
-const versionName = '3.0.0';
+const appVersion = 6;
+const versionName = '4.0.0';
 // رابط Google Form، كيجي من version.json
 String requestForm = '';
 // رابط تحميل التطبيق، كيجي من version.json
@@ -1578,7 +2906,7 @@ Future<void> openLink(Uri uri) async {
   } catch (_) {}
 }
 
-Future<void> checkUpdate(BuildContext context, {bool silent = false}) async {
+Future<void> checkUpdate(BuildContext? context, {bool silent = false}) async {
   try {
     final client = HttpClient()..connectionTimeout = const Duration(seconds: 8);
     final request = await client.getUrl(Uri.parse(updateUrl));
@@ -1588,9 +2916,14 @@ Future<void> checkUpdate(BuildContext context, {bool silent = false}) async {
     final data = jsonDecode(body) as Map<String, dynamic>;
     requestForm = (data['form'] ?? '').toString().trim();
     appUrl = (data['url'] ?? '').toString().trim();
-    if (silent || (data['version'] as int) <= appVersion || !context.mounted) return;
+    fbKey = (data['fb_key'] ?? '').toString().trim();
+    fbProject = (data['fb_project'] ?? '').toString().trim();
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString('fb_key', fbKey);
+    await prefs.setString('fb_project', fbProject);
+    if (silent || context == null || (data['version'] as int) <= appVersion || !context.mounted) return;
     final link = (data['url'] ?? '') as String;
-    final message = (data[lang.value] ?? tr('update')) as String;
+    final message = (data[lang.value] ?? data['en'] ?? tr('update')) as String;
     // بلا رابط ما كنسدوش التطبيق على الناس
     if (link.trim().isNotEmpty) {
       showDialog(
@@ -1643,6 +2976,15 @@ const frames = <String>[
   '⛧{n}⛧', '♜{n}♜',
 ];
 
+const premiumFrames = <String>[
+  '▰▰ {n} ▰▰', '༺ {n} ༻', '꧁⎝ {n} ⎠꧂', '𓆩♡𓆪 {n}', '⌬ {n} ⌬', '⫷ {n} ⫸', '❮❮ {n} ❯❯', '✧･ﾟ: *{n}*:･ﾟ✧',
+  '▛ {n} ▟', '◈ {n} ◈', '⟅ {n} ⟆', '☄ {n} ☄', '⛓ {n} ⛓', '⟬ {n} ⟭', '𖤍 {n} 𖤍', '✦ {n} ✦ ᴾᴿᴼ',
+  '⚚ {n} ⚚', '☬ {n} ☬', '⸸ {n} ⸸', '❝ {n} ❞',
+];
+
+List<String> premiumStyles(String name) =>
+    [for (var i = 0; i < premiumFrames.length; i++) premiumFrames[i].replaceAll('{n}', styled(name, i % 10))];
+
 List<String> allStyles(String name, List<String> online) => [
       for (var i = 0; i < alphabets.length; i++) styled(name, i),
       for (var i = 0; i < frames.length; i++) frames[i].replaceAll('{n}', styled(name, i % 10)),
@@ -1662,13 +3004,14 @@ class NameMaker extends StatefulWidget {
 class _NameMakerState extends State<NameMaker> {
   String name = 'Player';
   String lucky = '';
-  bool onlyFavorites = false;
+  bool onlyFavorites = false, unlocked = false;
   List<String> online = [];
   final favorites = <String>[];
 
   @override
   void initState() {
     super.initState();
+    Rewards.load();
     load();
   }
 
@@ -1683,6 +3026,7 @@ class _NameMakerState extends State<NameMaker> {
     if (!mounted) return;
     setState(() {
       favorites.addAll(p.getStringList('fav_names') ?? []);
+      unlocked = (p.getInt('premium_until') ?? 0) > DateTime.now().millisecondsSinceEpoch;
       online = parse(p.getString('names') ?? '');
     });
     final body = await fetchText(namesUrl);
@@ -1702,12 +3046,20 @@ class _NameMakerState extends State<NameMaker> {
     await p.setStringList('fav_names', favorites);
   }
 
+  void unlock() {
+    Rewards.show(() async {
+      final p = await SharedPreferences.getInstance();
+      await p.setInt('premium_until', DateTime.now().add(const Duration(hours: 24)).millisecondsSinceEpoch);
+      if (mounted) setState(() => unlocked = true);
+    });
+  }
+
   void random() {
     const words = ['Ghost', 'Shadow', 'Killer', 'Sniper', 'Dragon', 'Wolf', 'Joker', 'Venom', 'Ninja', 'Hunter',
       'Falcon', 'Reaper', 'Storm', 'Toxic', 'Legend', 'Atlas', 'Zoro', 'Blaze', 'Phantom', 'King'];
     final r = Random();
     final word = words[r.nextInt(words.length)];
-    HapticFeedback.mediumImpact();
+    buzz(true);
     setState(() => lucky = frames[r.nextInt(frames.length)].replaceAll('{n}', styled(word, r.nextInt(10))));
   }
 
@@ -1732,7 +3084,7 @@ class _NameMakerState extends State<NameMaker> {
 
   @override
   Widget build(BuildContext context) {
-    final list = onlyFavorites ? favorites : allStyles(name, online);
+    final list = onlyFavorites ? favorites : [if (unlocked) ...premiumStyles(name), ...allStyles(name, online)];
     return Scaffold(
       appBar: AppBar(title: Text(tr('names')), backgroundColor: bg, actions: [
         IconButton(
@@ -1763,6 +3115,21 @@ class _NameMakerState extends State<NameMaker> {
             FireButton(label: tr('random'), onTap: random),
             const SizedBox(height: 12),
             if (lucky.isNotEmpty) row(lucky),
+            if (!unlocked && !onlyFavorites)
+              Container(
+                margin: const EdgeInsets.only(bottom: 12),
+                padding: const EdgeInsets.all(14),
+                decoration: panel(gold.withValues(alpha: 0.5)),
+                child: Column(children: [
+                  Row(children: [
+                    const Icon(Icons.lock, color: gold),
+                    const SizedBox(width: 10),
+                    Expanded(child: Text(tr('premium'), style: const TextStyle(fontWeight: FontWeight.w900, color: gold))),
+                  ]),
+                  const SizedBox(height: 10),
+                  FireButton(label: tr('unlock'), onTap: unlock),
+                ]),
+              ),
             Text('${tr('styles')}: ${list.length}',
                 style: const TextStyle(color: orange, fontWeight: FontWeight.bold)),
             const SizedBox(height: 10),
@@ -1973,7 +3340,8 @@ const tips = <List<String>>[
 
 Widget tipCard() {
   final day = DateTime.now().difference(DateTime(2026)).inDays;
-  final text = tips[day.abs() % tips.length][languages.keys.toList().indexOf(lang.value)];
+  final tipLang = const ['ar', 'en', 'fr'].indexOf(lang.value);
+  final text = tips[day.abs() % tips.length][tipLang < 0 ? 1 : tipLang];
   return Container(
     padding: const EdgeInsets.all(16),
     decoration: panel(gold.withValues(alpha: 0.4)),
@@ -2018,7 +3386,7 @@ Future<void> shareImage(String title, List<(String, String, Color)> rows, bool r
     painter.paint(canvas, Offset(80, y));
   }
 
-  write('SENSI PRO', 60, 72, orange);
+  write('SENSI X', 60, 72, orange);
   write(title, 180, 48, Colors.white);
   for (var i = 0; i < rows.length; i++) {
     final y = 300.0 + i * 105.0;
@@ -2028,14 +3396,16 @@ Future<void> shareImage(String title, List<(String, String, Color)> rows, bool r
     write(rows[i].$1, y + 14, 36, Colors.white70, align: TextAlign.start, direction: direction);
     write(rows[i].$2, y + 12, 40, rows[i].$3, align: TextAlign.end, direction: direction);
   }
-  write('🎯 Sensi Pro', h - 100, 36, gold);
+  write('🎯 Sensi X', h - 100, 36, gold);
 
   final image = await recorder.endRecording().toImage(w.toInt(), h.toInt());
   final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
   if (bytes == null) return;
   final file = File('${Directory.systemTemp.path}/sensi_pro.png');
   await file.writeAsBytes(bytes.buffer.asUint8List(bytes.offsetInBytes, bytes.lengthInBytes));
-  await SharePlus.instance.share(ShareParams(files: [XFile(file.path, mimeType: 'image/png')]));
+  await SharePlus.instance.share(ShareParams(
+      text: appUrl.isEmpty ? null : '${tr('share_msg')}\n$appUrl',
+      files: [XFile(file.path, mimeType: 'image/png')]));
 }
 
 // ===== ميساج التحديث الإجباري =====
@@ -2242,7 +3612,7 @@ class _PickPhoneState extends State<PickPhone> {
   }
 }
 
-// ===== شاشة التحكم (غير لمول التطبيق) =====
+// ===== شاشة التحكم (داخل التطبيق فقط) =====
 // بلا مفتاح GitHub حتى واحد ما يقدر يبدل والو
 const repoApi = 'https://api.github.com/repos/qqw740538-bit/sensi-pro/contents/';
 
@@ -2271,13 +3641,12 @@ class GitHub {
   }
 
   String problem(int status) => switch (status) {
-        401 => 'المفتاح غالط ولا سالا',
-        403 || 404 => 'المفتاح ما عندوش الصلاحية (Contents: Read and write)',
-        409 || 422 => 'الملف تبدل، عاود حاول',
-        _ => 'خطأ $status',
+        401 => 'Token: 401',
+        403 || 404 => 'Token: Contents (Read and write)? $status',
+        409 || 422 => 'File changed, retry ($status)',
+        _ => 'Error $status',
       };
 
-  // كيرجع محتوى الملف ورقمو (sha). ملف ما كاينش = خاوي
   Future<(String, String?)> read(String file) async {
     final (status, data) = await call('GET', file);
     if (status == 404) return ('', null);
@@ -2311,15 +3680,16 @@ Future<void> openAdmin(BuildContext context) async {
   final ok = await showDialog<bool>(
     context: context,
     builder: (c) => AlertDialog(
-      title: Text(saved.isEmpty ? 'اختار كود سري جديد' : 'دخل الكود السري'),
+      title: Text(saved.isEmpty ? tr('adm_code_new') : tr('adm_code_enter')),
       content: TextField(autofocus: true, obscureText: true, onChanged: (v) => typed = v),
-      actions: [TextButton(onPressed: () => Navigator.pop(c, true), child: const Text('دخول'))],
+      actions: [TextButton(onPressed: () => Navigator.pop(c, true), child: Text(tr('adm_enter')))],
     ),
   );
-  if (ok != true || typed.length < 4 || (saved.isNotEmpty && typed != saved)) {
-    if (ok == true && context.mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(saved.isEmpty ? 'الكود خاصو 4 حروف على الأقل' : 'الكود غالط')));
+  if (ok != true) return;
+  if (typed.length < 4 || (saved.isNotEmpty && typed != saved)) {
+    if (context.mounted) {
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(saved.isEmpty ? tr('adm_code_short') : tr('adm_code_wrong'))));
     }
     return;
   }
@@ -2336,7 +3706,9 @@ class Admin extends StatefulWidget {
 
 class _AdminState extends State<Admin> {
   final fields = <String, TextEditingController>{};
+  Map<String, dynamic> versionData = {};
   bool busy = false;
+  String myUid = '';
 
   TextEditingController f(String key) => fields.putIfAbsent(key, TextEditingController.new);
   String v(String key) => f(key).text.trim().replaceAll('|', ' ');
@@ -2347,6 +3719,9 @@ class _AdminState extends State<Admin> {
     super.initState();
     SharedPreferences.getInstance().then((p) {
       if (mounted) setState(() => f('token').text = p.getString('admin_token') ?? '');
+    });
+    Fb.ensure().then((ok) {
+      if (ok && mounted) setState(() => myUid = Fb.uidValue ?? '');
     });
   }
 
@@ -2362,13 +3737,13 @@ class _AdminState extends State<Admin> {
     if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
   }
 
-  Future<void> run(Future<void> Function() job, [String done = 'تحفظ ✅ (الناس غيشوفوه من بعد 5 دقايق)']) async {
+  Future<void> run(Future<void> Function() job, [String? done]) async {
     if (busy) return;
-    if (f('token').text.trim().isEmpty) return say('لصق المفتاح أولاً');
+    if (f('token').text.trim().isEmpty) return say(tr('adm_need_token'));
     setState(() => busy = true);
     try {
       await job();
-      say(done);
+      say(done ?? tr('adm_saved'));
     } catch (e) {
       say('$e');
     }
@@ -2379,7 +3754,7 @@ class _AdminState extends State<Admin> {
         await github.read('version.json');
         final p = await SharedPreferences.getInstance();
         await p.setString('admin_token', f('token').text.trim());
-      }, 'المفتاح تحفظ ✅');
+      }, tr('adm_saved'));
 
   Future<void> savePhones(String line) async {
     final next = await github.addLine('phones.txt', line);
@@ -2389,16 +3764,16 @@ class _AdminState extends State<Admin> {
   }
 
   Future<void> addPhone() async {
-    if (v('brand').isEmpty || v('model').isEmpty) return say('كتب الماركة والموديل');
+    if (v('brand').isEmpty || v('model').isEmpty) return say('${tr('adm_brand')} / ${tr('adm_model')}');
     final level = v('level').isEmpty ? '3' : v('level');
     final hz = v('hz').isEmpty ? 'b' : v('hz').toLowerCase();
-    if (!['1', '2', '3', '4', '5'].contains(level)) return say('القوة من 1 حتى 5');
-    if (!['a', 'b', 'c'].contains(hz)) return say('الشاشة a ولا b ولا c');
+    if (!['1', '2', '3', '4', '5'].contains(level)) return say(tr('adm_level'));
+    if (!['a', 'b', 'c'].contains(hz)) return say(tr('adm_hz'));
     await run(() => savePhones('${v('brand')}|${v('model')}|$level|$hz|${v('general')}|${v('dpi')}|${v('button')}'));
   }
 
   Future<void> removePhone() async {
-    if (v('brand').isEmpty || v('model').isEmpty) return say('كتب الماركة والموديل');
+    if (v('brand').isEmpty || v('model').isEmpty) return say('${tr('adm_brand')} / ${tr('adm_model')}');
     await run(() => savePhones('-${v('brand')}|${v('model')}'));
   }
 
@@ -2418,25 +3793,25 @@ class _AdminState extends State<Admin> {
 
   Future<void> loadVersion() => run(() async {
         final (text, _) = await github.read('version.json');
-        final data = jsonDecode(text) as Map<String, dynamic>;
-        for (final key in ['version', 'form', 'url', 'ar', 'en', 'fr']) {
-          f('v_$key').text = '${data[key] ?? ''}';
+        versionData = jsonDecode(text) as Map<String, dynamic>;
+        for (final key in ['version', 'form', 'url', 'ar', 'en', 'fr', 'fb_key', 'fb_project']) {
+          f('v_$key').text = '${versionData[key] ?? ''}';
         }
-      }, 'تقرا الملف ✅');
+        if (mounted) setState(() {});
+      }, tr('adm_read'));
 
   Future<void> saveVersion() async {
     final number = int.tryParse(v('v_version'));
-    if (number == null) return say('برك "قرا الملف" أولاً');
+    if (number == null) return say(tr('adm_read'));
     if (number > appVersion) {
       final sure = await showDialog<bool>(
         context: context,
         builder: (c) => AlertDialog(
-          title: const Text('رد البال ⚠️'),
-          content: const Text('كلشي اللي عندو نسخة أقدم غيتسد عليه التطبيق حتى يثبت الجديد. '
-              'واش التطبيق الجديد تبنى ✅ والرابط خدام؟'),
+          title: Text(tr('adm_warn_title')),
+          content: Text(tr('adm_warn_body')),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('لا')),
-            FilledButton(onPressed: () => Navigator.pop(c, true), child: const Text('أه')),
+            TextButton(onPressed: () => Navigator.pop(c, false), child: Text(tr('adm_no'))),
+            FilledButton(onPressed: () => Navigator.pop(c, true), child: Text(tr('adm_yes'))),
           ],
         ),
       );
@@ -2444,11 +3819,13 @@ class _AdminState extends State<Admin> {
     }
     await run(() async {
       final (_, sha) = await github.read('version.json');
-      final data = <String, dynamic>{'version': number};
-      for (final key in ['form', 'url', 'ar', 'en', 'fr']) {
+      final data = Map<String, dynamic>.from(versionData);
+      data['version'] = number;
+      for (final key in ['form', 'url', 'ar', 'en', 'fr', 'fb_key', 'fb_project']) {
         data[key] = f('v_$key').text.trim();
       }
       await github.write('version.json', const JsonEncoder.withIndent('  ').convert(data), sha);
+      versionData = data;
     });
   }
 
@@ -2476,7 +3853,7 @@ class _AdminState extends State<Admin> {
             ),
           ),
         );
-        if (save != true) throw 'ما تبدل والو';
+        if (save != true) throw tr('adm_no');
         await github.write(file, editor.text, sha);
         if (file == 'phones.txt') {
           final p = await SharedPreferences.getInstance();
@@ -2490,69 +3867,971 @@ class _AdminState extends State<Admin> {
         child: TextField(
           controller: f(key),
           obscureText: secret,
-          decoration: InputDecoration(labelText: label, filled: true, fillColor: bg),
+          decoration: InputDecoration(
+            labelText: label,
+            filled: true,
+            fillColor: bg,
+            border: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide.none),
+          ),
         ),
       );
 
-  Widget section(String title, List<Widget> children) => Container(
+  Widget section(IconData icon, String title, List<Widget> children) => Container(
         margin: const EdgeInsets.only(bottom: 16),
-        padding: const EdgeInsets.all(14),
+        padding: const EdgeInsets.all(16),
         decoration: panel(orange.withValues(alpha: 0.3)),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Text(title, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w900, color: gold)),
-          const SizedBox(height: 10),
+          Row(children: [
+            Icon(icon, color: orange),
+            const SizedBox(width: 10),
+            Expanded(child: Text(title, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w900, color: gold))),
+          ]),
+          const SizedBox(height: 14),
           ...children,
         ]),
       );
 
-  Widget action(String label, VoidCallback onTap) =>
-      Padding(padding: const EdgeInsets.only(top: 6), child: FilledButton(onPressed: onTap, child: Text(label)));
+  Widget action(String label, VoidCallback onTap, {bool primary = true}) => Padding(
+        padding: const EdgeInsets.only(top: 8),
+        child: primary
+            ? FilledButton(onPressed: onTap, child: Text(label))
+            : OutlinedButton(onPressed: onTap, child: Text(label)),
+      );
 
-  @override
-  Widget build(BuildContext context) => Directionality(
-        textDirection: TextDirection.rtl,
-        child: Scaffold(
-          appBar: AppBar(title: const Text('شاشة التحكم'), backgroundColor: bg),
-          body: SingleChildScrollView(
-            padding: const EdgeInsets.all(14),
-            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              if (busy) const LinearProgressIndicator(color: orange),
-              section('1. المفتاح (مرة وحدة)', [
-                input('token', 'github_pat_...', secret: true),
-                action('جرب واحفظ المفتاح', saveToken),
-              ]),
-              section('2. التيليفونات', [
-                action('اختار تيليفون كاين باش تبدلو', pick),
-                const SizedBox(height: 10),
-                input('brand', 'الماركة (Samsung)'),
-                input('model', 'الموديل (A18)'),
-                input('level', 'القوة من 1 حتى 5'),
-                input('hz', 'الشاشة: a=60 b=90 c=120'),
-                input('general', 'General (اختياري)'),
-                input('dpi', 'DPI (اختياري)'),
-                input('button', 'زر الضرب % (اختياري)'),
-                action('زيد / بدل', addPhone),
-                action('حيد هاد التيليفون', removePhone),
-                action('شوف وصلح phones.txt', () => editFile('phones.txt')),
-              ]),
-              section('3. التحديث والاستمارة', [
-                action('قرا الملف', loadVersion),
-                const SizedBox(height: 10),
-                input('v_version', 'رقم النسخة (هاد التطبيق: $appVersion)'),
-                input('v_form', 'رابط الاستمارة'),
-                input('v_url', 'رابط التحميل'),
-                input('v_ar', 'الميساج بالعربية'),
-                input('v_en', 'Message (English)'),
-                input('v_fr', 'Message (français)'),
-                action('احفظ', saveVersion),
-              ]),
-              section('4. حاجات أخرى', [
-                const Text('names.txt: كل سطر زخرفة فيها {n}\nmodels.txt: رمز|الماركة|الموديل'),
-                action('الزخارف (names.txt)', () => editFile('names.txt')),
-                action('رموز الموديلات (models.txt)', () => editFile('models.txt')),
-              ]),
+  Widget bigButton(IconData icon, String label, Widget page) => Expanded(
+        child: Press(
+          onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => page)),
+          child: Container(
+            padding: const EdgeInsets.symmetric(vertical: 18),
+            decoration: panel(orange.withValues(alpha: 0.5)),
+            child: Column(children: [
+              Icon(icon, color: orange, size: 32),
+              const SizedBox(height: 8),
+              Text(label, style: const TextStyle(fontWeight: FontWeight.bold)),
             ]),
           ),
         ),
       );
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+        appBar: AppBar(title: Text(tr('adm_title')), backgroundColor: bg),
+        body: ListView(padding: const EdgeInsets.all(16), children: [
+          if (busy) const Padding(padding: EdgeInsets.only(bottom: 12), child: LinearProgressIndicator(color: orange)),
+          Row(children: [
+            bigButton(Icons.forum, tr('adm_inbox'), const AdminInbox()),
+            const SizedBox(width: 12),
+            bigButton(Icons.insights, tr('adm_stats'), const StatsPage()),
+          ]),
+          const SizedBox(height: 16),
+          section(Icons.key, tr('adm_token'), [
+            input('token', 'github_pat_...', secret: true),
+            action(tr('adm_token_save'), saveToken),
+          ]),
+          section(Icons.phone_android, tr('adm_phones'), [
+            action(tr('adm_pick'), pick, primary: false),
+            const SizedBox(height: 12),
+            input('brand', tr('adm_brand')),
+            input('model', tr('adm_model')),
+            input('level', tr('adm_level')),
+            input('hz', tr('adm_hz')),
+            input('general', tr('adm_general')),
+            input('dpi', tr('adm_dpi')),
+            input('button', tr('adm_btn')),
+            action(tr('adm_add'), addPhone),
+            action(tr('adm_remove'), removePhone, primary: false),
+            action('${tr('adm_edit_file')} (phones.txt)', () => editFile('phones.txt'), primary: false),
+          ]),
+          section(Icons.system_update, tr('adm_update'), [
+            action(tr('adm_read'), loadVersion, primary: false),
+            const SizedBox(height: 12),
+            input('v_version', tr('adm_ver').replaceAll('%n', '$appVersion')),
+            input('v_form', tr('adm_form')),
+            input('v_url', tr('adm_url')),
+            input('v_ar', tr('adm_msg_ar')),
+            input('v_en', tr('adm_msg_en')),
+            input('v_fr', tr('adm_msg_fr')),
+            input('v_fb_key', tr('adm_fb_key')),
+            input('v_fb_project', tr('adm_fb_project')),
+            action(tr('adm_save'), saveVersion),
+          ]),
+          section(Icons.cloud, tr('adm_firebase'), [
+            Text('${tr('adm_uid')}:', style: const TextStyle(color: Colors.white70)),
+            SelectableText(myUid.isEmpty ? '...' : myUid, textDirection: TextDirection.ltr),
+            action(tr('adm_rules'), () {
+              Clipboard.setData(ClipboardData(text: firestoreRules(myUid)));
+              say(tr('adm_copied'));
+            }, primary: false),
+          ]),
+          section(Icons.folder, tr('adm_files'), [
+            const Text('names.txt  •  models.txt', textDirection: TextDirection.ltr),
+            action('names.txt', () => editFile('names.txt'), primary: false),
+            action('models.txt', () => editFile('models.txt'), primary: false),
+          ]),
+        ]),
+      );
+}
+
+class AdminInbox extends StatefulWidget {
+  const AdminInbox({super.key});
+  @override
+  State<AdminInbox> createState() => _AdminInboxState();
+}
+
+class _AdminInboxState extends State<AdminInbox> {
+  List<(String, String, String, String, int)>? chats;
+  bool failed = false;
+  Timer? timer;
+
+  @override
+  void initState() {
+    super.initState();
+    load();
+    timer = Timer.periodic(const Duration(seconds: 8), (_) => load());
+  }
+
+  @override
+  void dispose() {
+    timer?.cancel();
+    super.dispose();
+  }
+
+  Future<void> load() async {
+    await Fb.ensure();
+    final r = await Fb.chats();
+    if (!mounted) return;
+    setState(() {
+      failed = r == null;
+      if (r != null) chats = r;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final list = chats;
+    return Scaffold(
+      appBar: AppBar(title: Text(tr('adm_inbox')), backgroundColor: bg),
+      body: list == null
+          ? Center(child: failed ? Text(tr('chat_off')) : const CircularProgressIndicator(color: orange))
+          : list.isEmpty
+              ? Center(child: Text(tr('adm_no_data')))
+              : ListView(padding: const EdgeInsets.all(16), children: [
+                  for (final c in list)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 10),
+                      child: Press(
+                        onTap: () => Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                              builder: (_) => ChatPage(
+                                  uid: c.$1, admin: true, title: c.$2.isEmpty ? c.$1.substring(0, 6) : c.$2)),
+                        ),
+                        child: Container(
+                          padding: const EdgeInsets.all(14),
+                          decoration: panel(c.$4 == 'user' ? orange : null),
+                          child: Row(children: [
+                            Icon(Icons.person, color: c.$4 == 'user' ? orange : Colors.white54),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                                Text(c.$2.isEmpty ? c.$1.substring(0, 6) : c.$2,
+                                    textDirection: TextDirection.ltr, style: const TextStyle(fontWeight: FontWeight.bold)),
+                                Text(c.$3, maxLines: 1, overflow: TextOverflow.ellipsis,
+                                    style: const TextStyle(color: Colors.white60)),
+                              ]),
+                            ),
+                            if (c.$4 == 'user') const Icon(Icons.circle, size: 12, color: orange),
+                          ]),
+                        ),
+                      ),
+                    ),
+                ]),
+    );
+  }
+}
+
+class StatsPage extends StatefulWidget {
+  const StatsPage({super.key});
+  @override
+  State<StatsPage> createState() => _StatsPageState();
+}
+
+class _StatsPageState extends State<StatsPage> {
+  List<(String, int, int, int)>? rows;
+  bool failed = false;
+
+  @override
+  void initState() {
+    super.initState();
+    Fb.ensure().then((_) => Fb.stats()).then((r) {
+      if (mounted) {
+        setState(() {
+          failed = r == null;
+          rows = r;
+        });
+      }
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final list = rows;
+    return Scaffold(
+      appBar: AppBar(title: Text(tr('adm_stats')), backgroundColor: bg),
+      body: list == null
+          ? Center(child: failed ? Text(tr('chat_off')) : const CircularProgressIndicator(color: orange))
+          : list.isEmpty
+              ? Center(child: Text(tr('adm_no_data')))
+              : ListView(padding: const EdgeInsets.all(16), children: [
+                  for (final (i, r) in list.indexed)
+                    Container(
+                      margin: const EdgeInsets.only(bottom: 10),
+                      padding: const EdgeInsets.all(14),
+                      decoration: panel(),
+                      child: Row(children: [
+                        SizedBox(width: 30, child: Text('${i + 1}', style: const TextStyle(color: orange, fontWeight: FontWeight.w900))),
+                        Expanded(child: Text(r.$1, textDirection: TextDirection.ltr)),
+                        Text('👁 ${r.$2}  👍 ${r.$3}  👎 ${r.$4}', style: const TextStyle(color: gold, fontSize: 12)),
+                      ]),
+                    ),
+                ]),
+    );
+  }
+}
+
+// ===== Firebase بدون مكتبات (REST) =====
+String fbKey = '', fbProject = '';
+
+class Fb {
+  static String? uidValue, token;
+  static int expires = 0;
+
+  static bool get ready => fbKey.isNotEmpty && fbProject.isNotEmpty;
+  static String get base => 'https://firestore.googleapis.com/v1/projects/$fbProject/databases/(default)/documents';
+
+  static Map<String, dynamic> s(String v) => {'stringValue': v};
+  static Map<String, dynamic> i(int v) => {'integerValue': '$v'};
+  static String text(Map f, String k) => '${f[k]?['stringValue'] ?? ''}';
+  static int number(Map f, String k) => int.tryParse('${f[k]?['integerValue'] ?? 0}') ?? 0;
+  static String key(String name) => name.replaceAll(RegExp(r'[^A-Za-z0-9]'), '_');
+
+  static Future<Map<String, dynamic>?> call(String method, String url,
+      {Map<String, dynamic>? body, String? form, bool auth = true}) async {
+    final client = HttpClient()..connectionTimeout = const Duration(seconds: 10);
+    try {
+      final request = await client.openUrl(method, Uri.parse(url));
+      if (auth && token != null) request.headers.set('Authorization', 'Bearer $token');
+      if (body != null) {
+        request.headers.contentType = ContentType.json;
+        request.add(utf8.encode(jsonEncode(body)));
+      }
+      if (form != null) {
+        request.headers.contentType = ContentType('application', 'x-www-form-urlencoded');
+        request.add(utf8.encode(form));
+      }
+      final response = await request.close();
+      final answer = await response.transform(utf8.decoder).join();
+      if (response.statusCode >= 300) return null;
+      final data = jsonDecode(answer);
+      return data is Map<String, dynamic> ? data : <String, dynamic>{};
+    } catch (_) {
+      return null;
+    } finally {
+      client.close();
+    }
+  }
+
+  // كيجيب الإعدادات من version.json إلى ما كانوش
+  static Future<bool> ensure() async {
+    if (!ready) await checkUpdate(null, silent: true);
+    return login();
+  }
+
+  static Future<bool> login() async {
+    if (!ready) return false;
+    final now = DateTime.now().millisecondsSinceEpoch;
+    if (token != null && now < expires) return true;
+    final prefs = await SharedPreferences.getInstance();
+    final refresh = prefs.getString('fb_refresh');
+    Map<String, dynamic>? r;
+    if (refresh != null) {
+      r = await call('POST', 'https://securetoken.googleapis.com/v1/token?key=$fbKey',
+          form: 'grant_type=refresh_token&refresh_token=${Uri.encodeQueryComponent(refresh)}', auth: false);
+      if (r != null) {
+        token = r['id_token'] as String?;
+        uidValue = r['user_id'] as String?;
+        await prefs.setString('fb_refresh', (r['refresh_token'] ?? refresh) as String);
+      }
+    }
+    if (r == null || token == null) {
+      r = await call('POST', 'https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=$fbKey',
+          body: {'returnSecureToken': true}, auth: false);
+      if (r == null) return false;
+      token = r['idToken'] as String?;
+      uidValue = r['localId'] as String?;
+      await prefs.setString('fb_refresh', (r['refreshToken'] ?? '') as String);
+    }
+    expires = now + 50 * 60 * 1000;
+    return token != null && uidValue != null;
+  }
+
+  static Future<bool> send(String uid, String message, String from, {String name = ''}) async {
+    if (!await login()) return false;
+    final now = DateTime.now().millisecondsSinceEpoch;
+    final added = await call('POST', '$base/chats/$uid/messages',
+        body: {'fields': {'text': s(message), 'from': s(from), 't': i(now)}});
+    if (added == null) return false;
+    final mask = ['last', 't', 'from', if (name.isNotEmpty) 'name'];
+    await call('PATCH', '$base/chats/$uid?${mask.map((m) => 'updateMask.fieldPaths=$m').join('&')}',
+        body: {
+          'fields': {'last': s(message), 't': i(now), 'from': s(from), if (name.isNotEmpty) 'name': s(name)}
+        });
+    return true;
+  }
+
+  // (النص، من، الوقت)
+  static Future<List<(String, String, int)>?> messages(String uid) async {
+    if (!await login()) return null;
+    final r = await call('GET', '$base/chats/$uid/messages?pageSize=300');
+    if (r == null) return null;
+    final docs = (r['documents'] as List?) ?? [];
+    final list = <(String, String, int)>[];
+    for (final d in docs) {
+      final f = (d as Map)['fields'] as Map? ?? {};
+      list.add((text(f, 'text'), text(f, 'from'), number(f, 't')));
+    }
+    list.sort((a, b) => a.$3.compareTo(b.$3));
+    return list;
+  }
+
+  // (المعرف، الاسم، آخر رسالة، آخر مرسل، الوقت)
+  static Future<List<(String, String, String, String, int)>?> chats() async {
+    if (!await login()) return null;
+    final r = await call('GET', '$base/chats?pageSize=200');
+    if (r == null) return null;
+    final docs = (r['documents'] as List?) ?? [];
+    final list = <(String, String, String, String, int)>[];
+    for (final d in docs) {
+      final m = d as Map;
+      final f = m['fields'] as Map? ?? {};
+      list.add(('${m['name']}'.split('/').last, text(f, 'name'), text(f, 'last'), text(f, 'from'), number(f, 't')));
+    }
+    list.sort((a, b) => b.$5.compareTo(a.$5));
+    return list;
+  }
+
+  // (ناسبتني، ما ناسبتنيش)
+  static Future<(int, int)?> rating(String name) async {
+    if (!await login()) return null;
+    final r = await call('GET', '$base/phones/${key(name)}');
+    if (r == null) return (0, 0);
+    final f = r['fields'] as Map? ?? {};
+    return (number(f, 'yes'), number(f, 'no'));
+  }
+
+  static Future<void> bump(String name, String field) async {
+    if (!await login()) return;
+    final path = 'projects/$fbProject/databases/(default)/documents/phones/${key(name)}';
+    await call('POST', '$base:commit', body: {
+      'writes': [
+        {
+          'update': {'name': path, 'fields': {'name': s(name)}},
+          'updateMask': {'fieldPaths': ['name']},
+          'updateTransforms': [
+            {'fieldPath': field, 'increment': i(1)}
+          ],
+        }
+      ]
+    });
+  }
+
+  // (الاسم، مشاهدات، ناسبتني، ما ناسبتنيش)
+  static Future<List<(String, int, int, int)>?> stats() async {
+    if (!await login()) return null;
+    final r = await call('GET', '$base/phones?pageSize=300');
+    if (r == null) return null;
+    final docs = (r['documents'] as List?) ?? [];
+    final list = <(String, int, int, int)>[];
+    for (final d in docs) {
+      final f = (d as Map)['fields'] as Map? ?? {};
+      list.add((text(f, 'name'), number(f, 'views'), number(f, 'yes'), number(f, 'no')));
+    }
+    list.sort((a, b) => b.$2.compareTo(a.$2));
+    return list;
+  }
+}
+
+String firestoreRules(String adminUid) => '''rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isAdmin() { return request.auth != null && request.auth.uid == '$adminUid'; }
+    match /chats/{uid} {
+      allow read, write: if request.auth != null && (request.auth.uid == uid || isAdmin());
+      match /messages/{id} {
+        allow read, create: if request.auth != null && (request.auth.uid == uid || isAdmin());
+      }
+    }
+    match /phones/{id} {
+      allow read, write: if request.auth != null;
+    }
+  }
+}
+''';
+
+Future<void> openChat(BuildContext context, {String initial = ''}) async {
+  final messenger = ScaffoldMessenger.of(context);
+  final navigator = Navigator.of(context);
+  final ok = await Fb.ensure();
+  if (!ok || Fb.uidValue == null) {
+    messenger.showSnackBar(SnackBar(content: Text(tr('chat_off'))));
+    return;
+  }
+  navigator.push(MaterialPageRoute(
+      builder: (_) => ChatPage(uid: Fb.uidValue!, admin: false, initial: initial)));
+}
+
+// ===== صفحة المحادثة (للمستعمل وللمدير) =====
+class ChatPage extends StatefulWidget {
+  final String uid, title, initial;
+  final bool admin;
+  const ChatPage({super.key, required this.uid, required this.admin, this.title = '', this.initial = ''});
+  @override
+  State<ChatPage> createState() => _ChatPageState();
+}
+
+class _ChatPageState extends State<ChatPage> {
+  final input = TextEditingController();
+  final scroll = ScrollController();
+  List<(String, String, int)> items = [];
+  bool loaded = false, failed = false, sending = false;
+  Timer? timer;
+
+  @override
+  void initState() {
+    super.initState();
+    input.text = widget.initial;
+    refresh();
+    timer = Timer.periodic(const Duration(seconds: 4), (_) => refresh());
+  }
+
+  @override
+  void dispose() {
+    timer?.cancel();
+    input.dispose();
+    scroll.dispose();
+    super.dispose();
+  }
+
+  void jump() {
+    if (scroll.hasClients) {
+      scroll.animateTo(scroll.position.maxScrollExtent,
+          duration: const Duration(milliseconds: 300), curve: Curves.easeOut);
+    }
+  }
+
+  Future<void> refresh() async {
+    final r = await Fb.messages(widget.uid);
+    if (!mounted) return;
+    setState(() {
+      failed = r == null;
+      if (r != null) {
+        final grew = r.length != items.length;
+        items = r;
+        loaded = true;
+        if (grew) WidgetsBinding.instance.addPostFrameCallback((_) => jump());
+      }
+    });
+  }
+
+  Future<void> send() async {
+    final message = input.text.trim();
+    if (message.isEmpty || sending) return;
+    setState(() => sending = true);
+    final model = widget.admin ? '' : await prop('ro.product.model');
+    final ok = await Fb.send(widget.uid, message, widget.admin ? 'admin' : 'user', name: model);
+    if (!mounted) return;
+    setState(() => sending = false);
+    if (ok) {
+      input.clear();
+      await refresh();
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr('chat_off'))));
+    }
+  }
+
+  Widget bubble((String, String, int) m) {
+    final mine = widget.admin ? m.$2 == 'admin' : m.$2 == 'user';
+    return Align(
+      alignment: mine ? AlignmentDirectional.centerEnd : AlignmentDirectional.centerStart,
+      child: Container(
+        margin: const EdgeInsets.only(bottom: 8),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+        constraints: BoxConstraints(maxWidth: MediaQuery.of(context).size.width * 0.78),
+        decoration: BoxDecoration(
+          gradient: mine ? const LinearGradient(colors: [red, orange]) : null,
+          color: mine ? null : card,
+          borderRadius: BorderRadius.circular(18),
+        ),
+        child: Text(m.$1),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+        appBar: AppBar(title: Text(widget.title.isEmpty ? tr('contact') : widget.title), backgroundColor: bg),
+        body: Column(children: [
+          Expanded(
+            child: !loaded
+                ? Center(child: failed ? Text(tr('chat_off')) : const CircularProgressIndicator(color: orange))
+                : items.isEmpty
+                    ? Center(
+                        child: Padding(
+                            padding: const EdgeInsets.all(30),
+                            child: Text(tr('chat_empty'), textAlign: TextAlign.center)))
+                    : ListView.builder(
+                        controller: scroll,
+                        padding: const EdgeInsets.all(16),
+                        itemCount: items.length,
+                        itemBuilder: (_, i) => bubble(items[i]),
+                      ),
+          ),
+          SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(12, 6, 12, 12),
+              child: Row(children: [
+                Expanded(
+                  child: TextField(
+                    controller: input,
+                    minLines: 1,
+                    maxLines: 4,
+                    decoration: InputDecoration(
+                      hintText: widget.admin ? tr('adm_reply') : tr('chat_hint'),
+                      filled: true,
+                      fillColor: card,
+                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(24), borderSide: BorderSide.none),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                IconButton.filled(
+                  onPressed: send,
+                  icon: sending
+                      ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
+                      : const Icon(Icons.send),
+                ),
+              ]),
+            ),
+          ),
+        ]),
+      );
+}
+
+// ===== الإعدادات العامة =====
+bool soundOn = true, hapticOn = true;
+
+void buzz([bool strong = false]) {
+  if (hapticOn) strong ? HapticFeedback.mediumImpact() : HapticFeedback.lightImpact();
+  if (soundOn) SystemSound.play(SystemSoundType.click);
+}
+
+final notifications = FlutterLocalNotificationsPlugin();
+
+Future<void> initNotifications() async {
+  try {
+    await notifications.initialize(
+        const InitializationSettings(android: AndroidInitializationSettings('@mipmap/ic_launcher')));
+  } catch (_) {}
+}
+
+Future<bool> setDailyTip(bool on) async {
+  try {
+    if (!on) {
+      await notifications.cancel(1);
+      return true;
+    }
+    final android = notifications.resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>();
+    final allowed = await android?.requestNotificationsPermission();
+    if (allowed == false) return false;
+    await notifications.periodicallyShow(
+      1,
+      tr('tip'),
+      tr('tip_notif'),
+      RepeatInterval.daily,
+      const NotificationDetails(
+          android: AndroidNotificationDetails('tips', 'Daily tip',
+              importance: Importance.defaultImportance, priority: Priority.defaultPriority)),
+      androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+    );
+    return true;
+  } catch (_) {
+    return false;
+  }
+}
+
+class SettingsPage extends StatefulWidget {
+  const SettingsPage({super.key});
+  @override
+  State<SettingsPage> createState() => _SettingsPageState();
+}
+
+class _SettingsPageState extends State<SettingsPage> {
+  bool tipOn = false;
+
+  @override
+  void initState() {
+    super.initState();
+    SharedPreferences.getInstance().then((p) {
+      if (mounted) setState(() => tipOn = p.getBool('tipnotif') ?? false);
+    });
+  }
+
+  Future<void> save(String key, bool value) async {
+    final p = await SharedPreferences.getInstance();
+    await p.setBool(key, value);
+  }
+
+  Widget row(IconData icon, String label, bool value, ValueChanged<bool> change) => Container(
+        margin: const EdgeInsets.only(bottom: 12),
+        decoration: panel(),
+        child: SwitchListTile(
+          secondary: Icon(icon, color: orange),
+          title: Text(label, style: const TextStyle(fontWeight: FontWeight.bold)),
+          value: value,
+          activeThumbColor: orange,
+          onChanged: change,
+        ),
+      );
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+        appBar: AppBar(title: Text(tr('settings')), backgroundColor: bg),
+        body: ListView(padding: const EdgeInsets.all(16), children: [
+          row(Icons.volume_up, tr('sound'), soundOn, (v) {
+            setState(() => soundOn = v);
+            save('sound', v);
+          }),
+          row(Icons.vibration, tr('haptics'), hapticOn, (v) {
+            setState(() => hapticOn = v);
+            save('haptic', v);
+          }),
+          row(Icons.notifications_active, tr('notif'), tipOn, (v) async {
+            final ok = await setDailyTip(v);
+            final value = v && ok;
+            setState(() => tipOn = value);
+            save('tipnotif', value);
+          }),
+        ]),
+      );
+}
+
+// ===== نسخة احتياطية =====
+class BackupPage extends StatefulWidget {
+  const BackupPage({super.key});
+  @override
+  State<BackupPage> createState() => _BackupPageState();
+}
+
+class _BackupPageState extends State<BackupPage> {
+  final input = TextEditingController();
+
+  @override
+  void dispose() {
+    input.dispose();
+    super.dispose();
+  }
+
+  bool allowed(String k) =>
+      const ['fav', 'fav_names', 'mine', 'lang', 'sound', 'haptic'].contains(k) ||
+      k.startsWith('adj_') ||
+      k.startsWith('rated_');
+
+  Future<void> make() async {
+    final p = await SharedPreferences.getInstance();
+    final data = <String, dynamic>{};
+    for (final k in p.getKeys()) {
+      if (allowed(k)) data[k] = p.get(k);
+    }
+    final code = 'SX1:${base64Url.encode(utf8.encode(jsonEncode(data)))}';
+    await Clipboard.setData(ClipboardData(text: code));
+    if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr('copied'))));
+  }
+
+  Future<void> restore() async {
+    try {
+      final raw = input.text.trim().replaceFirst('SX1:', '');
+      final data = jsonDecode(utf8.decode(base64Url.decode(raw))) as Map<String, dynamic>;
+      final p = await SharedPreferences.getInstance();
+      for (final e in data.entries) {
+        if (!allowed(e.key)) continue;
+        final v = e.value;
+        if (v is List) {
+          await p.setStringList(e.key, v.map((x) => '$x').toList());
+        } else if (v is int) {
+          await p.setInt(e.key, v);
+        } else if (v is bool) {
+          await p.setBool(e.key, v);
+        } else if (v is String) {
+          await p.setString(e.key, v);
+        }
+      }
+      soundOn = p.getBool('sound') ?? true;
+      hapticOn = p.getBool('haptic') ?? true;
+      final code = p.getString('lang');
+      if (code != null && languages.containsKey(code)) await setLanguage(code);
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr('backup_done'))));
+    } catch (_) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr('chk_na'))));
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+        appBar: AppBar(title: Text(tr('backup')), backgroundColor: bg),
+        body: ListView(padding: const EdgeInsets.all(16), children: [
+          Text(tr('backup_info'), style: const TextStyle(color: Colors.white70)),
+          const SizedBox(height: 16),
+          FireButton(label: tr('backup_make'), onTap: make),
+          const SizedBox(height: 24),
+          TextField(
+            controller: input,
+            minLines: 2,
+            maxLines: 4,
+            decoration: InputDecoration(
+              hintText: tr('backup_hint'),
+              filled: true,
+              fillColor: card,
+              border: OutlineInputBorder(borderRadius: BorderRadius.circular(18), borderSide: BorderSide.none),
+            ),
+          ),
+          const SizedBox(height: 12),
+          OutlinedButton(
+              style: OutlinedButton.styleFrom(padding: const EdgeInsets.all(16)),
+              onPressed: restore,
+              child: Text(tr('backup_restore'))),
+        ]),
+      );
+}
+
+// ===== فحص الإنترنت =====
+class PingPage extends StatefulWidget {
+  const PingPage({super.key});
+  @override
+  State<PingPage> createState() => _PingPageState();
+}
+
+class _PingPageState extends State<PingPage> {
+  bool running = false, failed = false;
+  int? average;
+
+  Future<void> run() async {
+    setState(() {
+      running = true;
+      failed = false;
+      average = null;
+    });
+    final times = <int>[];
+    final client = HttpClient()..connectionTimeout = const Duration(seconds: 5);
+    try {
+      for (var n = 0; n < 6; n++) {
+        final watch = Stopwatch()..start();
+        final request = await client.getUrl(Uri.parse('https://www.google.com/generate_204'));
+        final response = await request.close();
+        await response.drain();
+        watch.stop();
+        if (n > 0) times.add(watch.elapsedMilliseconds);
+      }
+    } catch (_) {}
+    client.close();
+    if (!mounted) return;
+    setState(() {
+      running = false;
+      failed = times.isEmpty;
+      average = times.isEmpty ? null : times.reduce((a, b) => a + b) ~/ times.length;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final ms = average;
+    final color = ms == null ? Colors.white54 : (ms < 90 ? Colors.greenAccent : (ms < 180 ? gold : red));
+    final label = ms == null ? '' : (ms < 90 ? tr('ping_great') : (ms < 180 ? tr('ping_ok') : tr('ping_bad')));
+    return Scaffold(
+      appBar: AppBar(title: Text(tr('ping')), backgroundColor: bg),
+      body: Padding(
+        padding: const EdgeInsets.all(24),
+        child: Column(children: [
+          const Spacer(),
+          AnimatedContainer(
+            duration: const Duration(milliseconds: 500),
+            width: 200,
+            height: 200,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              border: Border.all(color: color, width: 8),
+              boxShadow: [BoxShadow(color: color.withValues(alpha: 0.4), blurRadius: 30)],
+            ),
+            child: running
+                ? CircularProgressIndicator(color: color)
+                : Column(mainAxisSize: MainAxisSize.min, children: [
+                    Text(ms == null ? '--' : '$ms',
+                        style: TextStyle(fontSize: 52, fontWeight: FontWeight.w900, color: color)),
+                    const Text('ms', style: TextStyle(color: Colors.white54)),
+                  ]),
+          ),
+          const SizedBox(height: 24),
+          Text(failed ? tr('ping_fail') : label,
+              style: TextStyle(fontSize: 20, fontWeight: FontWeight.w900, color: color)),
+          const SizedBox(height: 8),
+          Text(tr('ping_note'), style: const TextStyle(color: Colors.white54, fontSize: 12)),
+          const Spacer(),
+          FireButton(label: tr('ping_run'), onTap: () {
+            if (!running) run();
+          }),
+        ]),
+      ),
+    );
+  }
+}
+
+// ===== فحص الهاتف =====
+class CheckPage extends StatefulWidget {
+  const CheckPage({super.key});
+  @override
+  State<CheckPage> createState() => _CheckPageState();
+}
+
+class _CheckPageState extends State<CheckPage> {
+  final rows = <(IconData, String, String)>[];
+  final advice = <String>[];
+  bool done = false;
+
+  @override
+  void initState() {
+    super.initState();
+    run();
+  }
+
+  Future<String> read(String path) async {
+    try {
+      return (await File(path).readAsString()).trim();
+    } catch (_) {
+      return '';
+    }
+  }
+
+  Future<void> run() async {
+    final na = tr('chk_na');
+    double? freeGb, totalGb, storageGb, temp;
+    int? battery;
+    try {
+      final info = await File('/proc/meminfo').readAsString();
+      final t = RegExp(r'MemTotal:\s+(\d+)').firstMatch(info);
+      final a = RegExp(r'MemAvailable:\s+(\d+)').firstMatch(info);
+      if (t != null) totalGb = int.parse(t[1]!) / 1048576;
+      if (a != null) freeGb = int.parse(a[1]!) / 1048576;
+    } catch (_) {}
+    try {
+      final r = await Process.run('df', ['/data']);
+      final lines = r.stdout.toString().trim().split('\n');
+      if (lines.length > 1) {
+        final f = lines.last.trim().split(RegExp(r'\s+'));
+        final kb = int.tryParse(f[3]);
+        if (kb != null) storageGb = kb / 1048576;
+      }
+    } catch (_) {}
+    battery = int.tryParse(await read('/sys/class/power_supply/battery/capacity'));
+    final rawTemp = int.tryParse(await read('/sys/class/power_supply/battery/temp'));
+    if (rawTemp != null) temp = rawTemp / 10;
+    final android = await prop('ro.build.version.release');
+    String gb(double? v) => v == null ? na : '${v.toStringAsFixed(1)} GB';
+    rows
+      ..add((Icons.memory, tr('chk_ram'), '${gb(freeGb)} / ${gb(totalGb)}'))
+      ..add((Icons.sd_storage, tr('chk_storage'), gb(storageGb)))
+      ..add((Icons.battery_std, tr('chk_battery'), battery == null ? na : '$battery%'))
+      ..add((Icons.thermostat, tr('chk_temp'), temp == null ? na : '${temp.toStringAsFixed(1)}°C'))
+      ..add((Icons.android, 'Android', android.isEmpty ? na : android));
+    if (freeGb != null && freeGb < 1.0) advice.add(tr('adv_ram'));
+    if (temp != null && temp >= 40) advice.add(tr('adv_hot'));
+    if (storageGb != null && storageGb < 3) advice.add(tr('adv_storage'));
+    if (advice.isEmpty) advice.add(tr('adv_ok'));
+    if (mounted) setState(() => done = true);
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+        appBar: AppBar(title: Text(tr('check')), backgroundColor: bg),
+        body: !done
+            ? const Center(child: CircularProgressIndicator(color: orange))
+            : ListView(padding: const EdgeInsets.all(16), children: [
+                for (final (i, r) in rows.indexed)
+                  Entrance(
+                    index: i,
+                    child: Container(
+                      margin: const EdgeInsets.only(bottom: 12),
+                      padding: const EdgeInsets.all(16),
+                      decoration: panel(),
+                      child: Row(children: [
+                        Icon(r.$1, color: orange),
+                        const SizedBox(width: 14),
+                        Expanded(child: Text(r.$2)),
+                        Text(r.$3, style: const TextStyle(fontWeight: FontWeight.w900, color: gold)),
+                      ]),
+                    ),
+                  ),
+                const SizedBox(height: 8),
+                for (final a in advice)
+                  Container(
+                    margin: const EdgeInsets.only(bottom: 10),
+                    padding: const EdgeInsets.all(16),
+                    decoration: panel(gold.withValues(alpha: 0.4)),
+                    child: Row(children: [
+                      const Icon(Icons.lightbulb, color: gold),
+                      const SizedBox(width: 12),
+                      Expanded(child: Text(a)),
+                    ]),
+                  ),
+              ]),
+      );
+}
+
+// ===== إعلان المكافأة =====
+class Rewards {
+  static RewardedAd? ad;
+
+  static void load() {
+    RewardedAd.load(
+      adUnitId: rewardedId,
+      request: const AdRequest(),
+      rewardedAdLoadCallback: RewardedAdLoadCallback(
+        onAdLoaded: (a) => ad = a,
+        onAdFailedToLoad: (_) => ad = null,
+      ),
+    );
+  }
+
+  static void show(VoidCallback onReward) {
+    final a = ad;
+    ad = null;
+    if (a == null) {
+      load();
+      onReward();
+      return;
+    }
+    var earned = false;
+    a.fullScreenContentCallback = FullScreenContentCallback(
+      onAdDismissedFullScreenContent: (x) {
+        x.dispose();
+        load();
+        if (earned) onReward();
+      },
+      onAdFailedToShowFullScreenContent: (x, _) {
+        x.dispose();
+        load();
+        onReward();
+      },
+    );
+    a.show(onUserEarnedReward: (_, __) => earned = true);
+  }
 }
