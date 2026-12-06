@@ -1,16 +1,18 @@
 import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
+import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
+import 'package:share_plus/share_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 // IDs تجريبية من Google. بدلهم بديالك غير قبل النشر.
 const rewardedId = 'ca-app-pub-3940256099942544/5224354917';
 const bannerId = 'ca-app-pub-3940256099942544/6300978111';
+const interstitialId = 'ca-app-pub-3940256099942544/1033173712';
 
 const red = Color(0xFFFF3B30);
 const orange = Color(0xFFFF7A00);
@@ -24,6 +26,17 @@ final lang = ValueNotifier<String>('ar');
 
 // الترتيب: العربية، الإنجليزية، الفرنسية
 const texts = <String, List<String>>{
+  'tip': ['نصيحة اليوم', 'Tip of the day', 'Astuce du jour'],
+  'random': ['اسم عشوائي 🎲', 'Random name 🎲', 'Pseudo au hasard 🎲'],
+  'styles': ['عدد الزخارف', 'Styles', 'Styles'],
+  'fav_empty_names': ['لا توجد زخارف محفوظة بعد.', 'No saved names yet.', 'Aucun pseudo enregistré.'],
+  'image': ['مشاركة كصورة', 'Share as image', 'Partager en image'],
+  'report': ['الحساسية لم تناسبني', 'This sensitivity does not suit me', 'Cette sensibilité ne me convient pas'],
+  'report_hint': ['تم نسخ التفاصيل، الصقها في الاستمارة واكتب المشكلة', 'Details copied: paste them in the form and describe the problem', 'Détails copiés : collez-les dans le formulaire et décrivez le problème'],
+  'new_version': ['نسخة جديدة متوفرة', 'New version available', 'Nouvelle version disponible'],
+  'update_now': ['حدّث الآن', 'Update now', 'Mettre à jour'],
+  'estimate': ['حساسية تقريبية حسب هاتفي', 'Estimate for my phone', 'Estimation pour mon téléphone'],
+  'choose': ['اختر هاتفك من القائمة', 'Choose my phone', 'Choisir mon téléphone'],
   'share_app': ['شارك التطبيق مع أصدقائك', 'Share the app with friends', 'Partager l\'application'],
   'share_msg': ['جرّب تطبيق Sensi Pro لضبط حساسية فري فاير', 'Try Sensi Pro for Free Fire sensitivity settings', 'Essayez Sensi Pro pour la sensibilité Free Fire'],
   'adj_title': ['كيف تجد الحساسية؟', 'How does it feel?', 'Comment la trouvez-vous ?'],
@@ -147,13 +160,35 @@ const catalog = <String, String>{
   'Nothing': 'Phone 2a:4c,Phone 3a:4c,Phone 3a Pro:4c,CMF Phone 1:3c',
 };
 
+// تيليفونات قدام مازال الناس كيلعبو بيهم
+const classics = <String, String>{
+  'Samsung': 'A01:1a,A02:1a,A02s:1a,A03:1a,A03s:1a,A03 Core:1a,A04:1a,A04s:1b,A10:1a,A10s:1a,A11:1a,A12:1a,A13:2a,A20:1a,A20s:1a,A21s:2a,A22:2b,A23:2b,A30:2a,A30s:2a,A31:2a,A32:2b,A33:3b,A50:2a,A50s:2a,A51:3a,A52:3b,A52s:3c,A53:3c,A70:3a,A71:3a,A72:3b,A73:3c,M11:1a,M12:1b,M13:2a,M14:2b,M21:2a,M31:2a,M32:2b,M33:3c,M51:3a,M52:3c,M53:3c,J5 Prime:1a,J6:1a,J7 Prime:1a,J7 Pro:1a,S9:3a,S10:3a,S10 Plus:3a,S20:4c,S20 FE:4c,S21:5c,S21 FE:4c,S21 Ultra:5c,S22:5c,S22 Ultra:5c,Note 9:3a,Note 10:4a,Note 20:4a,Note 20 Ultra:5c',
+  'iPhone': '6s:1a,6s Plus:1a,7:2a,7 Plus:2a,8:2a,8 Plus:2a,SE 2020:3a,SE 2022:3a,X:3a,XR:3a,XS:3a,XS Max:3a,11 Pro:4a,11 Pro Max:4a,12 mini:4a,13 mini:4a',
+  'Xiaomi': 'Redmi 9:2a,Redmi 9A:1a,Redmi 9C:1a,Redmi 9T:2a,Redmi 10:2b,Redmi 10A:1a,Redmi 10C:2a,Redmi A1:1a,Redmi A2:1a,Redmi Note 8:2a,Redmi Note 8 Pro:3a,Redmi Note 9:2a,Redmi Note 9S:2a,Redmi Note 9 Pro:3a,Redmi Note 10:3a,Redmi Note 10S:3a,Redmi Note 10 Pro:3c,Redmi Note 11:3b,Redmi Note 11S:3b,Redmi Note 11 Pro:3c,Poco M3:2a,Poco M4 Pro:3b,Poco X3:3c,Poco X3 Pro:4c,Poco X4 Pro:3c,Poco X5:3c,Poco X5 Pro:4c,Poco F3:4c,Poco F4:4c,Poco F5:5c,11T:4c,12:5c,12T:5c,13:5c',
+  'Oppo': 'A5s:1a,A12:1a,A15:1a,A16:1a,A17:1a,A31:1a,A53:2b,A54:2a,A57:1a,A74:2a,A76:2b,A77:2a,A96:2b,A98:3c,F11 Pro:2a,Reno 5:3b,Reno 6:3b,Reno 7:3b,Reno 8:3b,Reno 10:3c',
+  'Realme': 'C11:1a,C15:1a,C21:1a,C21Y:1a,C25:2a,C25s:2a,C30:1a,C31:1a,C33:1a,C35:2a,C51:2b,6:3b,7:3b,8:3a,9i:2b,9 Pro:3c,10:3b',
+  'Vivo': 'Y11:1a,Y12s:1a,Y15s:1a,Y16:1a,Y17s:1b,Y20:1a,Y21:1a,Y22:1a,Y33s:2a,Y36:2b,V21:3b,V23:3c,V25:3c,V27:4c,V29:4c',
+  'Infinix': 'Smart 5:1a,Smart 6:1a,Smart 7:1a,Hot 9:1a,Hot 10:2a,Hot 10 Play:1a,Hot 11:2a,Hot 11S:2b,Hot 12:2b,Hot 20:2b,Hot 30:2b,Note 10:2a,Note 11:2a,Note 12:3a,Note 30:3c',
+  'Tecno': 'Spark 7:1a,Spark 8:1a,Spark 10:2b,Camon 18:2b,Camon 19:2a,Camon 20:3a,Pova 2:2a,Pova 4:2b,Pova 5:3c',
+  'Huawei': 'Y9 Prime 2019:2a,P30 Lite:2a,P30:3a,Nova 5T:3a',
+};
+
 // التيليفون الضعيف كياخد General طالع، والقوي ناقص. iPhone أقل.
-Sensi makeSensi(String brand, String name, int level, String hz, {int? general, String? dpi, int? button}) {
+Sensi makeSensi(String brand, String name, int level, String hz, {int? general, String? dpi, int? button, bool old = false}) {
   final l = level.clamp(1, 5).toInt();
   final ios = brand == 'iPhone';
   final screen = {'a': 0, 'b': 2, 'c': 4}[hz] ?? 0;
   final base = ios ? [162, 156, 150, 142, 134][l - 1] : [196, 188, 178, 168, 160][l - 1];
-  final g = (general ?? base - screen).clamp(0, 200).toInt();
+  // الشاشة الكبيرة والصغيرة كتبدل شوية، والتيليفون القديم كيحتاج حساسية طالعة
+  final words = name.split(' ');
+  bool has(List<String> list) => list.any(words.contains);
+  final large = has(['XL', 'Fold']) ||
+      words.any((w) => w.startsWith('Fold')) ||
+      (ios && has(['Plus', 'Max'])) ||
+      (brand == 'Samsung' && has(['Plus', 'Ultra']));
+  final small = ['mini', 'SE', '6s', '7', '8'].any(words.contains) && ios && !large;
+  final size = large ? -3 : (small ? 3 : 0);
+  final g = (general ?? base - screen + size + (old ? 3 : 0)).clamp(0, 200).toInt();
   int less(int v) => max(0, g - v);
   return Sensi(
       brand,
@@ -166,7 +201,7 @@ Sensi makeSensi(String brand, String name, int level, String hz, {int? general, 
       less(70),
       less(25),
       dpi ?? (ios ? 'noDpi' : ['411', '430', '450', '470', '490'][l - 1]),
-      button ?? [52, 49, 46, 43, 41][l - 1]);
+      button ?? [52, 49, 46, 43, 41][l - 1] + (large ? -2 : (small ? 2 : 0)));
 }
 
 String fullName(String brand, String model) => '$brand $model';
@@ -181,6 +216,13 @@ List<Sensi> buildPhones([String extra = '']) {
       final parts = item.split(':');
       final name = fullName(brand, parts[0]);
       all[name] = makeSensi(brand, name, int.parse(parts[1][0]), parts[1][1]);
+    }
+  });
+  classics.forEach((brand, list) {
+    for (final item in list.split(',')) {
+      final parts = item.split(':');
+      final name = fullName(brand, parts[0]);
+      all[name] = makeSensi(brand, name, int.parse(parts[1][0]), parts[1][1], old: true);
     }
   });
   for (var line in extra.split('\n')) {
@@ -241,7 +283,7 @@ class App extends StatelessWidget {
           brightness: Brightness.dark,
           scaffoldBackgroundColor: bg,
           colorScheme: ColorScheme.fromSeed(seedColor: orange, brightness: Brightness.dark),
-          fontFamily: GoogleFonts.cairo().fontFamily,
+          fontFamily: 'Cairo',
         ),
         builder: (c, child) => ValueListenableBuilder<String>(
           valueListenable: lang,
@@ -279,8 +321,9 @@ class _PressState extends State<Press> {
           widget.onTap();
         },
         child: AnimatedScale(
-          scale: down ? 0.95 : 1,
-          duration: const Duration(milliseconds: 120),
+          scale: down ? 0.94 : 1,
+          duration: Duration(milliseconds: down ? 90 : 260),
+          curve: down ? Curves.easeOut : Curves.easeOutBack,
           child: widget.child,
         ),
       );
@@ -371,11 +414,13 @@ class _HomeState extends State<Home> with SingleTickerProviderStateMixin {
   RewardedAd? rewarded;
   BannerAd? banner;
   bool bannerReady = false, busy = false;
+  int secretTaps = 0;
 
   @override
   void initState() {
     super.initState();
     loadRewarded();
+    Interstitials.load();
     SharedPreferences.getInstance().then((p) {
       if (mounted) setState(() => favorites.addAll(p.getStringList('fav') ?? []));
     });
@@ -423,12 +468,40 @@ class _HomeState extends State<Home> with SingleTickerProviderStateMixin {
   }
 
   Future<void> detect() async {
+    final refresh = View.of(context).display.refreshRate;
     final (phone, model) = await detectPhone();
     if (!mounted) return;
     if (phone != null) {
       gate(phone);
-    } else {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('${tr('not_found')}\n$model')));
+      return;
+    }
+    final choice = await showModalBottomSheet<int>(
+      context: context,
+      backgroundColor: card,
+      builder: (c) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            const Icon(Icons.phonelink_setup, size: 48, color: orange),
+            const SizedBox(height: 10),
+            Text(model, textDirection: TextDirection.ltr, style: const TextStyle(fontWeight: FontWeight.bold)),
+            const SizedBox(height: 18),
+            FireButton(label: tr('estimate'), onTap: () => Navigator.pop(c, 0)),
+            const SizedBox(height: 10),
+            OutlinedButton(onPressed: () => Navigator.pop(c, 1), child: Text(tr('choose'))),
+          ]),
+        ),
+      ),
+    );
+    if (choice == 0) {
+      final estimate = await estimatePhone(model, refresh);
+      if (mounted) gate(estimate);
+    } else if (choice == 1 && mounted) {
+      final picked = await Navigator.push<Sensi>(context, MaterialPageRoute(builder: (_) => const PickPhone()));
+      if (picked == null) return;
+      final p = await SharedPreferences.getInstance();
+      await p.setString('mine', picked.name);
+      if (mounted) gate(picked);
     }
   }
 
@@ -527,19 +600,9 @@ class _HomeState extends State<Home> with SingleTickerProviderStateMixin {
               const SizedBox(height: 14),
               header(),
               const SizedBox(height: 18),
-              Container(
-                padding: const EdgeInsets.all(6),
-                decoration: panel(),
-                child: Row(children: [
-                  for (final (i, key) in ['phones', 'favorites', 'tools'].indexed)
-                    Expanded(
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 3),
-                        child: chip(tr(key), tab == i, () => setState(() => tab = i)),
-                      ),
-                    ),
-                ]),
-              ),
+              tipCard(),
+              const SizedBox(height: 14),
+              tabs(),
               const SizedBox(height: 18),
               ...switch (tab) { 0 => phoneList(), 1 => favoriteList(), _ => toolList() },
               const SizedBox(height: 24),
@@ -554,7 +617,19 @@ class _HomeState extends State<Home> with SingleTickerProviderStateMixin {
                       content: Column(mainAxisSize: MainAxisSize.min, children: [
                         const Icon(Icons.gps_fixed, size: 56, color: orange),
                         const SizedBox(height: 16),
-                        Text('${tr('version')}: $versionName'),
+                        GestureDetector(
+                          behavior: HitTestBehavior.opaque,
+                          onTap: () {
+                            if (++secretTaps < 7) return;
+                            secretTaps = 0;
+                            Navigator.pop(c);
+                            openAdmin(context);
+                          },
+                          child: Padding(
+                            padding: const EdgeInsets.all(8),
+                            child: Text('${tr('version')}: $versionName'),
+                          ),
+                        ),
                         Text('${tr('phones_total')}: ${phones.length}'),
                         Text('${tr('langs')}: ${languages.values.join(' • ')}', textAlign: TextAlign.center),
                       ]),
@@ -573,6 +648,55 @@ class _HomeState extends State<Home> with SingleTickerProviderStateMixin {
                     height: banner!.size.height.toDouble(), child: Center(child: SizedBox(
                       width: banner!.size.width.toDouble(), child: AdWidget(ad: banner!)))))
             : null,
+      );
+
+  // الخط البرتقالي كينزلق بنعومة بين التبويبات
+  Widget tabs() => Container(
+        height: 62,
+        padding: const EdgeInsets.all(6),
+        decoration: panel(),
+        child: Stack(children: [
+          Positioned.fill(
+            child: AnimatedAlign(
+              alignment: AlignmentDirectional(tab - 1.0, 0),
+              duration: const Duration(milliseconds: 420),
+              curve: Curves.easeInOutCubicEmphasized,
+              child: FractionallySizedBox(
+                widthFactor: 1 / 3,
+                heightFactor: 1,
+                child: Container(
+                  decoration: BoxDecoration(
+                    gradient: const LinearGradient(colors: [red, orange]),
+                    borderRadius: BorderRadius.circular(15),
+                    boxShadow: [BoxShadow(color: red.withValues(alpha: 0.4), blurRadius: 14)],
+                  ),
+                ),
+              ),
+            ),
+          ),
+          Positioned.fill(
+            child: Row(children: [
+              for (final (i, key) in ['phones', 'favorites', 'tools'].indexed)
+                Expanded(
+                  child: GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onTap: () {
+                      HapticFeedback.selectionClick();
+                      setState(() => tab = i);
+                    },
+                    child: Center(
+                      child: AnimatedScale(
+                        scale: tab == i ? 1.08 : 1,
+                        duration: const Duration(milliseconds: 300),
+                        curve: Curves.easeOutBack,
+                        child: Text(tr(key), style: const TextStyle(fontWeight: FontWeight.bold)),
+                      ),
+                    ),
+                  ),
+                ),
+            ]),
+          ),
+        ]),
       );
 
   Widget topBar() => Row(
@@ -636,14 +760,14 @@ class _HomeState extends State<Home> with SingleTickerProviderStateMixin {
   Widget chip(String label, bool active, VoidCallback onTap) => Press(
         onTap: onTap,
         child: AnimatedContainer(
-          duration: const Duration(milliseconds: 250),
+          duration: const Duration(milliseconds: 350),
+          curve: Curves.easeInOutCubic,
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 13),
           alignment: Alignment.center,
           decoration: BoxDecoration(
-            gradient: active ? const LinearGradient(colors: [red, orange]) : null,
-            color: active ? null : card,
+            gradient: LinearGradient(colors: active ? const [red, orange] : const [card, card]),
             borderRadius: BorderRadius.circular(15),
-            boxShadow: active ? [BoxShadow(color: red.withValues(alpha: 0.4), blurRadius: 14)] : null,
+            boxShadow: [BoxShadow(color: red.withValues(alpha: active ? 0.4 : 0), blurRadius: 14)],
           ),
           child: FittedBox(
               fit: BoxFit.scaleDown, child: Text(label, style: const TextStyle(fontWeight: FontWeight.bold))),
@@ -699,7 +823,10 @@ class _HomeState extends State<Home> with SingleTickerProviderStateMixin {
             FireButton(label: tr('request'), onTap: requestPhone),
           ]),
         ),
-      for (var i = 0; i < list.length; i++) phoneCard(list[i], i),
+      for (var i = 0; i < list.length; i++) ...[
+        if (i == 5) const Padding(key: ValueKey('ad'), padding: EdgeInsets.only(bottom: 14), child: AdBanner()),
+        phoneCard(list[i], i),
+      ],
     ];
   }
 
@@ -750,6 +877,7 @@ class _HomeState extends State<Home> with SingleTickerProviderStateMixin {
 
   List<Widget> toolList() {
     Widget tool(int i, IconData icon, String key, VoidCallback onTap) => Entrance(
+          key: ValueKey('tool$i'),
           index: i,
           child: Padding(
             padding: const EdgeInsets.only(bottom: 14),
@@ -770,8 +898,8 @@ class _HomeState extends State<Home> with SingleTickerProviderStateMixin {
         );
     return [
       tool(0, Icons.phonelink_setup, 'detect', detect),
-      tool(1, Icons.menu_book, 'guide', () => open(const Guide())),
-      tool(2, Icons.text_fields, 'names', () => open(const NameMaker())),
+      tool(1, Icons.menu_book, 'guide', () => Interstitials.then(() => open(const Guide()))),
+      tool(2, Icons.text_fields, 'names', () => Interstitials.then(() => open(const NameMaker()))),
       tool(3, Icons.add_circle_outline, 'request', requestPhone),
       tool(4, Icons.share, 'share_app', shareApp),
       const SizedBox(height: 8),
@@ -931,6 +1059,7 @@ class _ResultState extends State<Result> with TickerProviderStateMixin {
         '${graphics().map((g) => '${g.$1}: ${g.$2}').join('\n')}';
     return Scaffold(
       appBar: AppBar(title: Text(s.name), backgroundColor: bg),
+      bottomNavigationBar: const AdBanner(),
       body: Stack(children: [
         Embers(
           child: ListView(padding: const EdgeInsets.all(16), children: [
@@ -997,6 +1126,36 @@ class _ResultState extends State<Result> with TickerProviderStateMixin {
               onTap: () {
                 Clipboard.setData(ClipboardData(text: summary()));
                 ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr('copied'))));
+              },
+            ),
+            const SizedBox(height: 12),
+            OutlinedButton.icon(
+              icon: const Icon(Icons.image),
+              label: Text(tr('image')),
+              style: OutlinedButton.styleFrom(padding: const EdgeInsets.all(16), foregroundColor: gold),
+              onPressed: () async {
+                try {
+                  await shareImage(
+                      s.name,
+                      [
+                        for (final b in bars) (b.$1, '${b.$2}', b.$3),
+                        ('DPI', int.tryParse(s.dpi) != null ? s.dpi : '-', gold),
+                        (tr('button'), '${s.button}%', red),
+                      ],
+                      lang.value == 'ar');
+                } catch (_) {}
+              },
+            ),
+            const SizedBox(height: 8),
+            TextButton.icon(
+              icon: const Icon(Icons.feedback_outlined),
+              label: Text(tr('report')),
+              onPressed: () async {
+                Clipboard.setData(ClipboardData(text: '${summary()}\n⚠️ '));
+                final messenger = ScaffoldMessenger.of(context);
+                messenger.showSnackBar(SnackBar(content: Text(tr('report_hint'))));
+                if (requestForm.isEmpty) await checkUpdate(context, silent: true);
+                if (requestForm.isNotEmpty) openLink(Uri.parse(requestForm));
               },
             ),
             const SizedBox(height: 14),
@@ -1405,8 +1564,8 @@ class LogoPainter extends CustomPainter {
 }
 
 // ===== الأدوات =====
-const appVersion = 4;
-const versionName = '2.2.0';
+const appVersion = 5;
+const versionName = '3.0.0';
 // رابط Google Form، كيجي من version.json
 String requestForm = '';
 // رابط تحميل التطبيق، كيجي من version.json
@@ -1431,59 +1590,68 @@ Future<void> checkUpdate(BuildContext context, {bool silent = false}) async {
     appUrl = (data['url'] ?? '').toString().trim();
     if (silent || (data['version'] as int) <= appVersion || !context.mounted) return;
     final link = (data['url'] ?? '') as String;
+    final message = (data[lang.value] ?? tr('update')) as String;
+    // بلا رابط ما كنسدوش التطبيق على الناس
+    if (link.trim().isNotEmpty) {
+      showDialog(
+        context: context,
+        barrierDismissible: false,
+        builder: (_) => UpdateDialog(message, link.trim()),
+      );
+      return;
+    }
     showDialog(
       context: context,
       builder: (c) => AlertDialog(
         title: Text(tr('update')),
-        content: Text((data[lang.value] ?? tr('update')) as String),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(c), child: Text(tr('later'))),
-          if (link.isNotEmpty) FilledButton(onPressed: () => openLink(Uri.parse(link)), child: Text(tr('update'))),
-        ],
+        content: Text(message),
+        actions: [TextButton(onPressed: () => Navigator.pop(c), child: Text(tr('later')))],
       ),
     );
   } catch (_) {}
 }
 
-Future<String> prop(String name) async {
-  try {
-    final r = await Process.run('getprop', [name]);
-    return r.stdout.toString().trim();
-  } catch (_) {
-    return '';
-  }
+// ===== زخرفة الأسماء =====
+const namesUrl = 'https://raw.githubusercontent.com/qqw740538-bit/sensi-pro/main/names.txt';
+
+String shiftName(String v, int upper, int lower) => String.fromCharCodes(v.runes.map((c) {
+      if (c >= 65 && c <= 90) return upper + c - 65;
+      if (c >= 97 && c <= 122) return lower + c - 97;
+      return c;
+    }));
+
+const alphabets = <(int, int)>[
+  (0x1D5D4, 0x1D5EE), (0x1D4D0, 0x1D4EA), (0x1D56C, 0x1D586), (0xFF21, 0xFF41), (0x1D400, 0x1D41A),
+  (0x1D670, 0x1D68A), (0x1D468, 0x1D482), (0x1D63C, 0x1D656), (0x1D5A0, 0x1D5BA), (0x1D608, 0x1D622),
+  (0x24B6, 0x24D0), (0x1F130, 0x1F130), (0x1F150, 0x1F150), (0x1F170, 0x1F170),
+];
+
+String styled(String name, int i) {
+  final a = alphabets[i % alphabets.length];
+  // المربعات والدوائر السودا فيها غير الحروف الكبيرة
+  return shiftName(a.$1 == a.$2 ? name.toUpperCase() : name, a.$1, a.$2);
 }
 
-String squash(String v) => clean(v).replaceAll('5g', '').replaceAll('4g', '');
+const frames = <String>[
+  '꧁{n}꧂', '꧁༒{n}༒꧂', '★彡{n}彡★', '『{n}』', '【{n}】', '亗 {n} 亗', '× {n} ツ', '{n} ✿', '⚡{n}⚡', '☠ {n} ☠',
+  '♛ {n} ♛', '︻╦╤─ {n}', '乂 {n} 乂', '◥꧁{n}꧂◤', '۝ {n} ۝', '么 {n} 么', '✦{n}✦', '彡{n}彡', '×͜× {n}', '{n}☂',
+  '▄︻┻═┳一 {n}', '「{n}」', '《{n}》', '〖{n}〗', '⟦{n}⟧', '☆{n}☆', '✪ {n} ✪', '♡{n}♡', '❖ {n} ❖', '卍 {n}',
+  '父 {n} 父', '々{n}々', '么{n}ツ', '亗{n}ツ', '彡★{n}★彡', '▓{n}▓', '░{n}░', '◤{n}◥', '⚔ {n} ⚔', '🔥{n}🔥',
+  '👑{n}👑', '💀{n}💀', '☬ {n} ☬', '༺{n}༻', '༄{n}༄', '࿐{n}࿐', '{n}࿐', '꧁☆{n}☆꧂', '✞{n}✞', '♠{n}♠',
+  '♤ {n} ♤', '☯ {n} ☯', '⚜ {n} ⚜', '➳{n}➳', '→{n}←', '»{n}«', '•{n}•', '☾{n}☽', '❄{n}❄', '✧{n}✧',
+  'ツ{n}', '{n}乡', '꧁𓆩{n}𓆪꧂', '𓆩{n}𓆪', '∞{n}∞', '⌁{n}⌁', '▸{n}◂', '❰{n}❱', 'Ꮶ {n}', '✘{n}✘',
+  '⛧{n}⛧', '♜{n}♜',
+];
 
-// كيحاول يعرف التيليفون. ما كيعرفش كاع الموديلات.
-Future<(Sensi?, String)> detectPhone() async {
-  final brand = await prop('ro.product.brand');
-  final model = await prop('ro.product.model');
-  final names = [
-    await prop('ro.product.marketname'),
-    await prop('ro.config.marketing_name'),
-    await prop('ro.vendor.oppo.market.name'),
-    model,
-  ].where((n) => n.isNotEmpty).toList();
-
-  // موديلات Samsung A بحال SM-A145F
-  final m = RegExp(r'^SM-A(\d\d)(\d)').firstMatch(model);
-  if (m != null) {
-    final s = ['037', '047', '057', '217'].contains('${m[1]}${m[2]}') ? 's' : '';
-    names.insert(0, 'A${m[1]}$s');
-  }
-
-  for (final n in names) {
-    for (final p in phones) {
-      final full = squash(p.name);
-      final short = squash(p.name.substring(p.brand.length));
-      final x = squash(n);
-      if (x == full || x == short || squash('$brand $n') == full) return (p, n);
-    }
-  }
-  return (null, '$brand $model'.trim());
-}
+List<String> allStyles(String name, List<String> online) => [
+      for (var i = 0; i < alphabets.length; i++) styled(name, i),
+      for (var i = 0; i < frames.length; i++) frames[i].replaceAll('{n}', styled(name, i % 10)),
+      name.split('').join(' '),
+      name.split('').join('•'),
+      name.split('').map((c) => '$c̲').join(),
+      name.split('').map((c) => '$c̶').join(),
+      for (final f in online) f.replaceAll('{n}', styled(name, 0)),
+    ];
 
 class NameMaker extends StatefulWidget {
   const NameMaker({super.key});
@@ -1493,91 +1661,115 @@ class NameMaker extends StatefulWidget {
 
 class _NameMakerState extends State<NameMaker> {
   String name = 'Player';
+  String lucky = '';
+  bool onlyFavorites = false;
+  List<String> online = [];
+  final favorites = <String>[];
 
-  String shift(String v, int upper, int lower) => String.fromCharCodes(v.runes.map((c) {
-        if (c >= 65 && c <= 90) return upper + c - 65;
-        if (c >= 97 && c <= 122) return lower + c - 97;
-        return c;
-      }));
+  @override
+  void initState() {
+    super.initState();
+    load();
+  }
+
+  List<String> parse(String body) => body
+      .split('\n')
+      .map((l) => l.trim())
+      .where((l) => !l.startsWith('#') && l.contains('{n}'))
+      .toList();
+
+  Future<void> load() async {
+    final p = await SharedPreferences.getInstance();
+    if (!mounted) return;
+    setState(() {
+      favorites.addAll(p.getStringList('fav_names') ?? []);
+      online = parse(p.getString('names') ?? '');
+    });
+    final body = await fetchText(namesUrl);
+    if (body == null) return;
+    await p.setString('names', body);
+    if (mounted) setState(() => online = parse(body));
+  }
+
+  void copy(String s) {
+    Clipboard.setData(ClipboardData(text: s));
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr('copied'))));
+  }
+
+  Future<void> toggle(String s) async {
+    setState(() => favorites.contains(s) ? favorites.remove(s) : favorites.add(s));
+    final p = await SharedPreferences.getInstance();
+    await p.setStringList('fav_names', favorites);
+  }
+
+  void random() {
+    const words = ['Ghost', 'Shadow', 'Killer', 'Sniper', 'Dragon', 'Wolf', 'Joker', 'Venom', 'Ninja', 'Hunter',
+      'Falcon', 'Reaper', 'Storm', 'Toxic', 'Legend', 'Atlas', 'Zoro', 'Blaze', 'Phantom', 'King'];
+    final r = Random();
+    final word = words[r.nextInt(words.length)];
+    HapticFeedback.mediumImpact();
+    setState(() => lucky = frames[r.nextInt(frames.length)].replaceAll('{n}', styled(word, r.nextInt(10))));
+  }
+
+  Widget row(String s) => Padding(
+        padding: const EdgeInsets.only(bottom: 10),
+        child: Press(
+          onTap: () => copy(s),
+          child: Container(
+            padding: const EdgeInsets.all(12),
+            decoration: panel(),
+            child: Row(children: [
+              Expanded(child: Text(s, textDirection: TextDirection.ltr, style: const TextStyle(fontSize: 19))),
+              IconButton(
+                icon: Icon(favorites.contains(s) ? Icons.star : Icons.star_border, color: gold),
+                onPressed: () => toggle(s),
+              ),
+              IconButton.filledTonal(icon: const Icon(Icons.copy, color: orange), onPressed: () => copy(s)),
+            ]),
+          ),
+        ),
+      );
 
   @override
   Widget build(BuildContext context) {
-    final bold = shift(name, 0x1D5D4, 0x1D5EE);
-    final script = shift(name, 0x1D4D0, 0x1D4EA);
-    final gothic = shift(name, 0x1D56C, 0x1D586);
-    final wide = shift(name, 0xFF21, 0xFF41);
-    final styles = [
-      shift(name, 0x1D400, 0x1D41A),
-      script,
-      gothic,
-      bold,
-      shift(name, 0x1D670, 0x1D68A),
-      wide,
-      shift(name, 0x24B6, 0x24D0),
-      shift(name, 0x1D468, 0x1D482),
-      shift(name, 0x1D63C, 0x1D656),
-      shift(name, 0x1D5A0, 0x1D5BA),
-      shift(name.toUpperCase(), 0x1F130, 0x1F130),
-      shift(name.toUpperCase(), 0x1F150, 0x1F150),
-      '꧁$bold꧂',
-      '꧁༒$gothic༒꧂',
-      '★彡$name彡★',
-      '『$name』',
-      '【$wide】',
-      '亗 $bold 亗',
-      '× $bold ツ',
-      '$script ✿',
-      '⚡$bold⚡',
-      '☠ $gothic ☠',
-      '♛ $script ♛',
-      '︻╦╤─ $name',
-      '乂 $bold 乂',
-      '◥꧁$name꧂◤',
-      '۝ $gothic ۝',
-      '么 $wide 么',
-      '✦$script✦',
-      '彡$bold彡',
-    ];
+    final list = onlyFavorites ? favorites : allStyles(name, online);
     return Scaffold(
-      appBar: AppBar(title: Text(tr('names')), backgroundColor: bg),
-      body: ListView(padding: const EdgeInsets.all(16), children: [
-        TextField(
-          maxLength: 12,
-          onChanged: (v) => setState(() => name = v.isEmpty ? 'Player' : v),
-          decoration: InputDecoration(
-            hintText: tr('name_hint'),
-            filled: true,
-            fillColor: card,
-            border: OutlineInputBorder(borderRadius: BorderRadius.circular(18), borderSide: BorderSide.none),
-          ),
+      appBar: AppBar(title: Text(tr('names')), backgroundColor: bg, actions: [
+        IconButton(
+          icon: Icon(onlyFavorites ? Icons.star : Icons.star_border, color: gold),
+          onPressed: () => setState(() => onlyFavorites = !onlyFavorites),
         ),
-        Text(tr('name_note'), style: const TextStyle(color: Colors.white54, fontSize: 12)),
-        const SizedBox(height: 14),
-        for (final s in styles)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 10),
-            child: Press(
-              onTap: () {
-                Clipboard.setData(ClipboardData(text: s));
-                ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr('copied'))));
-              },
-              child: Container(
-                padding: const EdgeInsets.all(18),
-                decoration: panel(),
-                child: Row(children: [
-                  Expanded(child: Text(s, textDirection: TextDirection.ltr, style: const TextStyle(fontSize: 20))),
-                  IconButton.filledTonal(
-                    icon: const Icon(Icons.copy, color: orange),
-                    onPressed: () {
-                      Clipboard.setData(ClipboardData(text: s));
-                      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr('copied'))));
-                    },
-                  ),
-                ]),
+      ]),
+      bottomNavigationBar: const AdBanner(),
+      body: ListView.builder(
+        padding: const EdgeInsets.all(16),
+        itemCount: list.length + 1,
+        itemBuilder: (_, i) {
+          if (i > 0) return row(list[i - 1]);
+          return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            TextFormField(
+              initialValue: name == 'Player' ? '' : name,
+              maxLength: 12,
+              onChanged: (v) => setState(() => name = v.isEmpty ? 'Player' : v),
+              decoration: InputDecoration(
+                hintText: tr('name_hint'),
+                filled: true,
+                fillColor: card,
+                border: OutlineInputBorder(borderRadius: BorderRadius.circular(18), borderSide: BorderSide.none),
               ),
             ),
-          ),
-      ]),
+            Text(tr('name_note'), style: const TextStyle(color: Colors.white54, fontSize: 12)),
+            const SizedBox(height: 12),
+            FireButton(label: tr('random'), onTap: random),
+            const SizedBox(height: 12),
+            if (lucky.isNotEmpty) row(lucky),
+            Text('${tr('styles')}: ${list.length}',
+                style: const TextStyle(color: orange, fontWeight: FontWeight.bold)),
+            const SizedBox(height: 10),
+            if (list.isEmpty) Padding(padding: const EdgeInsets.all(24), child: Text(tr('fav_empty_names'))),
+          ]);
+        },
+      ),
     );
   }
 }
@@ -1650,5 +1842,717 @@ class Guide extends StatelessWidget {
             ]),
           ),
         ]),
+      );
+}
+
+// ===== أدوات الأنترنيت =====
+Future<String?> fetchText(String url) async {
+  final client = HttpClient()..connectionTimeout = const Duration(seconds: 8);
+  try {
+    final request = await client.getUrl(Uri.parse(url));
+    final response = await request.close();
+    if (response.statusCode != 200) return null;
+    return await response.transform(utf8.decoder).join();
+  } catch (_) {
+    return null;
+  } finally {
+    client.close();
+  }
+}
+
+// ===== الإعلانات =====
+class AdBanner extends StatefulWidget {
+  const AdBanner({super.key});
+  @override
+  State<AdBanner> createState() => _AdBannerState();
+}
+
+class _AdBannerState extends State<AdBanner> with AutomaticKeepAliveClientMixin {
+  BannerAd? ad;
+  bool ready = false;
+
+  @override
+  bool get wantKeepAlive => true;
+
+  @override
+  void initState() {
+    super.initState();
+    ad = BannerAd(
+      adUnitId: bannerId,
+      size: AdSize.banner,
+      request: const AdRequest(),
+      listener: BannerAdListener(
+        onAdLoaded: (_) {
+          if (mounted) setState(() => ready = true);
+        },
+        onAdFailedToLoad: (a, _) {
+          a.dispose();
+          ad = null;
+        },
+      ),
+    )..load();
+  }
+
+  @override
+  void dispose() {
+    ad?.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    super.build(context);
+    final a = ad;
+    if (!ready || a == null) return const SizedBox.shrink();
+    return SafeArea(
+      top: false,
+      child: SizedBox(
+        height: a.size.height.toDouble(),
+        child: Center(
+          child: SizedBox(width: a.size.width.toDouble(), height: a.size.height.toDouble(), child: AdWidget(ad: a)),
+        ),
+      ),
+    );
+  }
+}
+
+// إعلان كامل: مرة ف كل 4 ديال فتحات الأدوات
+class Interstitials {
+  static InterstitialAd? ad;
+  static int count = 0;
+
+  static void load() {
+    InterstitialAd.load(
+      adUnitId: interstitialId,
+      request: const AdRequest(),
+      adLoadCallback: InterstitialAdLoadCallback(
+        onAdLoaded: (a) => ad = a,
+        onAdFailedToLoad: (_) => ad = null,
+      ),
+    );
+  }
+
+  static void then(VoidCallback next) {
+    count++;
+    final a = ad;
+    if (count % 4 != 0 || a == null) {
+      if (a == null) load();
+      next();
+      return;
+    }
+    ad = null;
+    a.fullScreenContentCallback = FullScreenContentCallback(
+      onAdDismissedFullScreenContent: (x) {
+        x.dispose();
+        load();
+        next();
+      },
+      onAdFailedToShowFullScreenContent: (x, _) {
+        x.dispose();
+        load();
+        next();
+      },
+    );
+    a.show();
+  }
+}
+
+// ===== نصيحة اليوم =====
+const tips = <List<String>>[
+  ['جرّب الحساسية في ساحة التدريب قبل دخول المباراة.', 'Try your sensitivity in the training ground before a match.', 'Testez la sensibilité à l\'entraînement avant un match.'],
+  ['غيّر القيم قليلًا ثم العب عدة مباريات قبل تغييرها مجددًا.', 'Change values a little, then play a few matches before changing again.', 'Modifiez peu, puis jouez quelques parties avant de rechanger.'],
+  ['أغلق التطبيقات المفتوحة قبل اللعب لتقليل التقطيع.', 'Close background apps before playing to reduce lag.', 'Fermez les applications avant de jouer pour réduire le lag.'],
+  ['لا تلعب والهاتف في الشحن إذا كان يسخن.', 'Avoid playing while charging if the phone gets hot.', 'Évitez de jouer en charge si le téléphone chauffe.'],
+  ['ضع زر الإطلاق في مكان يصل إليه إبهامك بسهولة.', 'Put the fire button where your thumb reaches it easily.', 'Placez le bouton de tir à portée facile du pouce.'],
+  ['استعمل سماعة لتحديد مكان خطوات الأعداء.', 'Use earphones to locate enemy footsteps.', 'Utilisez des écouteurs pour situer les pas ennemis.'],
+  ['خذ استراحة قصيرة بعد عدة مباريات.', 'Take a short break after a few matches.', 'Faites une petite pause après quelques parties.'],
+  ['نظّف الشاشة قبل اللعب لتتحرك أصابعك بسلاسة.', 'Clean the screen so your fingers move smoothly.', 'Nettoyez l\'écran pour que vos doigts glissent bien.'],
+  ['اترك مساحة تخزين فارغة حتى لا يبطؤ الهاتف.', 'Keep free storage so the phone does not slow down.', 'Gardez de l\'espace libre pour éviter les ralentissements.'],
+  ['راقب الخريطة باستمرار ولا تبق في مكان مكشوف.', 'Watch the map and avoid staying in the open.', 'Surveillez la carte et évitez les zones découvertes.'],
+];
+
+Widget tipCard() {
+  final day = DateTime.now().difference(DateTime(2026)).inDays;
+  final text = tips[day.abs() % tips.length][languages.keys.toList().indexOf(lang.value)];
+  return Container(
+    padding: const EdgeInsets.all(16),
+    decoration: panel(gold.withValues(alpha: 0.4)),
+    child: Row(children: [
+      const Icon(Icons.lightbulb, color: gold),
+      const SizedBox(width: 12),
+      Expanded(
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(tr('tip'), style: const TextStyle(color: gold, fontWeight: FontWeight.w900)),
+          const SizedBox(height: 4),
+          Text(text, style: const TextStyle(fontSize: 13)),
+        ]),
+      ),
+    ]),
+  );
+}
+
+// ===== صورة الحساسية للمشاركة =====
+Future<void> shareImage(String title, List<(String, String, Color)> rows, bool rtl) async {
+  const w = 1080.0;
+  final h = 430.0 + rows.length * 105.0;
+  final recorder = ui.PictureRecorder();
+  final canvas = Canvas(recorder);
+  final rect = Rect.fromLTWH(0, 0, w, h);
+  canvas.drawRect(
+      rect,
+      Paint()
+        ..shader = const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Color(0xFF3A0A08), Color(0xFF140A06), bg],
+        ).createShader(rect));
+
+  void write(String text, double y, double size, Color color,
+      {TextAlign align = TextAlign.center, TextDirection direction = TextDirection.ltr}) {
+    final painter = TextPainter(
+      text: TextSpan(
+          text: text, style: TextStyle(fontFamily: 'Cairo', fontSize: size, color: color, fontWeight: FontWeight.w900)),
+      textAlign: align,
+      textDirection: direction,
+    )..layout(minWidth: w - 160, maxWidth: w - 160);
+    painter.paint(canvas, Offset(80, y));
+  }
+
+  write('SENSI PRO', 60, 72, orange);
+  write(title, 180, 48, Colors.white);
+  for (var i = 0; i < rows.length; i++) {
+    final y = 300.0 + i * 105.0;
+    canvas.drawRRect(RRect.fromRectAndRadius(Rect.fromLTWH(50, y, w - 100, 90), const Radius.circular(24)),
+        Paint()..color = card);
+    final direction = rtl ? TextDirection.rtl : TextDirection.ltr;
+    write(rows[i].$1, y + 14, 36, Colors.white70, align: TextAlign.start, direction: direction);
+    write(rows[i].$2, y + 12, 40, rows[i].$3, align: TextAlign.end, direction: direction);
+  }
+  write('🎯 Sensi Pro', h - 100, 36, gold);
+
+  final image = await recorder.endRecording().toImage(w.toInt(), h.toInt());
+  final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
+  if (bytes == null) return;
+  final file = File('${Directory.systemTemp.path}/sensi_pro.png');
+  await file.writeAsBytes(bytes.buffer.asUint8List(bytes.offsetInBytes, bytes.lengthInBytes));
+  await SharePlus.instance.share(ShareParams(files: [XFile(file.path, mimeType: 'image/png')]));
+}
+
+// ===== ميساج التحديث الإجباري =====
+class UpdateDialog extends StatelessWidget {
+  final String message, link;
+  const UpdateDialog(this.message, this.link, {super.key});
+
+  @override
+  Widget build(BuildContext context) => PopScope(
+        canPop: false,
+        child: Dialog(
+          backgroundColor: Colors.transparent,
+          child: TweenAnimationBuilder<double>(
+            tween: Tween(begin: 0.7, end: 1),
+            duration: const Duration(milliseconds: 500),
+            curve: Curves.easeOutBack,
+            builder: (_, v, child) => Transform.scale(scale: v, child: child),
+            child: Container(
+              decoration: BoxDecoration(
+                color: card,
+                borderRadius: BorderRadius.circular(28),
+                border: Border.all(color: orange.withValues(alpha: 0.7), width: 1.5),
+                boxShadow: [BoxShadow(color: orange.withValues(alpha: 0.4), blurRadius: 36)],
+              ),
+              child: SingleChildScrollView(
+                child: Column(mainAxisSize: MainAxisSize.min, children: [
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.all(28),
+                    decoration: const BoxDecoration(
+                      gradient: fire,
+                      borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
+                    ),
+                    child: const Icon(Icons.rocket_launch, size: 64, color: Colors.white),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.all(24),
+                    child: Column(children: [
+                      Text(tr('new_version'),
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w900, color: gold)),
+                      const SizedBox(height: 12),
+                      Text(message, textAlign: TextAlign.center),
+                      const SizedBox(height: 22),
+                      FireButton(label: tr('update_now'), onTap: () => openLink(Uri.parse(link))),
+                    ]),
+                  ),
+                ]),
+              ),
+            ),
+          ),
+        ),
+      );
+}
+
+// ===== اكتشاف التيليفون =====
+const modelsUrl = 'https://raw.githubusercontent.com/qqw740538-bit/sensi-pro/main/models.txt';
+
+// رموز Samsung اللي ما كيتفهموش بالقاعدة العادية
+const codes = <String, String>{
+  'SM-A032': 'A03 Core', 'SM-A107': 'A10s', 'SM-A207': 'A20s', 'SM-A307': 'A30s', 'SM-A507': 'A50s',
+  'SM-A528': 'A52s', 'SM-S901': 'S22', 'SM-S908': 'S22 Ultra', 'SM-S911': 'S23', 'SM-S916': 'S23 Plus',
+  'SM-S918': 'S23 Ultra', 'SM-S711': 'S23 FE', 'SM-S921': 'S24', 'SM-S926': 'S24 Plus', 'SM-S928': 'S24 Ultra',
+  'SM-S721': 'S24 FE', 'SM-S931': 'S25', 'SM-S936': 'S25 Plus', 'SM-S938': 'S25 Ultra', 'SM-G991': 'S21',
+  'SM-G998': 'S21 Ultra', 'SM-G990': 'S21 FE', 'SM-G980': 'S20', 'SM-G981': 'S20', 'SM-G780': 'S20 FE',
+  'SM-G781': 'S20 FE', 'SM-G973': 'S10', 'SM-G975': 'S10 Plus', 'SM-G960': 'S9', 'SM-N960': 'Note 9',
+  'SM-N970': 'Note 10', 'SM-N980': 'Note 20', 'SM-N981': 'Note 20', 'SM-N985': 'Note 20 Ultra',
+  'SM-N986': 'Note 20 Ultra', 'SM-M127': 'M12', 'SM-M135': 'M13', 'SM-M146': 'M14', 'SM-M315': 'M31',
+  'SM-M325': 'M32', 'SM-M336': 'M33', 'SM-M515': 'M51', 'SM-G610': 'J7 Prime', 'SM-G570': 'J5 Prime',
+  'SM-J600': 'J6', 'SM-J730': 'J7 Pro',
+};
+
+Future<String> prop(String name) async {
+  try {
+    final r = await Process.run('getprop', [name]);
+    return r.stdout.toString().trim();
+  } catch (_) {
+    return '';
+  }
+}
+
+String squash(String v) => clean(v).replaceAll('5g', '').replaceAll('4g', '');
+
+Sensi? findPhone(String brand, String name) {
+  final x = squash(name);
+  final b = squash(brand);
+  // الأول: الماركة والموديل بجوج، باش "A50" ديال itel ما تتخلطش مع Samsung
+  for (final p in phones) {
+    final full = squash(p.name);
+    if (x == full || squash('$brand $name') == full) return p;
+  }
+  for (final p in phones) {
+    final maker = squash(p.brand);
+    final same = b.contains(maker) || (maker == 'xiaomi' && (b == 'redmi' || b == 'poco'));
+    if (same && x == squash(p.name.substring(p.brand.length))) return p;
+  }
+  return null;
+}
+
+// كيرجع التيليفون إلى لقاه، ومعاه رمز الموديل
+Future<(Sensi?, String)> detectPhone() async {
+  final brand = await prop('ro.product.brand');
+  final model = await prop('ro.product.model');
+  final prefs = await SharedPreferences.getInstance();
+  final online = await fetchText(modelsUrl);
+  if (online != null) await prefs.setString('models', online);
+
+  final candidates = <(String, String)>[];
+  // models.txt: رمز|الماركة|الموديل
+  for (final line in (online ?? prefs.getString('models') ?? '').split('\n')) {
+    final f = line.split('|').map((v) => v.trim()).toList();
+    if (f.length >= 3 && !line.startsWith('#') && f[0].toLowerCase() == model.toLowerCase()) {
+      candidates.insert(0, (f[1], f[2]));
+    }
+  }
+  for (final key in [
+    'ro.product.marketname',
+    'ro.config.marketing_name',
+    'ro.vendor.oppo.market.name',
+    'ro.vendor.oplus.market.name',
+    'ro.vivo.market.name',
+    'ro.product.odm.marketname',
+    'ro.product.vendor.marketname',
+  ]) {
+    final n = await prop(key);
+    if (n.isNotEmpty) candidates.add((brand, n));
+  }
+  if (model.startsWith('SM-')) {
+    final known = model.length >= 7 ? codes[model.substring(0, 7)] : null;
+    final a = RegExp(r'^SM-A(\d\d)(\d)').firstMatch(model);
+    if (known != null) {
+      candidates.add(('Samsung', known));
+    } else if (a != null) {
+      final s = ['037', '047', '057', '217'].contains('${a[1]}${a[2]}') ? 's' : '';
+      candidates.add(('Samsung', 'A${a[1]}$s'));
+    }
+  }
+  candidates.add((brand, model));
+
+  for (final (b, n) in candidates) {
+    final p = findPhone(b, n);
+    if (p != null) return (p, model);
+  }
+  final saved = prefs.getString('mine');
+  for (final p in phones) {
+    if (p.name == saved) return (p, model);
+  }
+  return (null, '$brand $model'.trim());
+}
+
+// تقدير على حساب الرام وسرعة الشاشة
+Future<Sensi> estimatePhone(String label, double refresh) async {
+  var gb = 4.0;
+  try {
+    final info = await File('/proc/meminfo').readAsString();
+    final m = RegExp(r'MemTotal:\s+(\d+)').firstMatch(info);
+    if (m != null) gb = int.parse(m[1]!) / 1048576;
+  } catch (_) {}
+  final level = gb <= 3.2 ? 1 : (gb <= 4.5 ? 2 : (gb <= 8 ? 3 : 4));
+  final hz = refresh >= 110 ? 'c' : (refresh >= 85 ? 'b' : 'a');
+  return makeSensi('Android', label.isEmpty ? 'Android' : label, level, hz);
+}
+
+// الاختيار اليدوي ديال التيليفون
+class PickPhone extends StatefulWidget {
+  const PickPhone({super.key});
+  @override
+  State<PickPhone> createState() => _PickPhoneState();
+}
+
+class _PickPhoneState extends State<PickPhone> {
+  String query = '';
+
+  @override
+  Widget build(BuildContext context) {
+    final list = phones.where((p) => matches(p, query)).toList();
+    return Scaffold(
+      appBar: AppBar(title: Text(tr('choose')), backgroundColor: bg),
+      body: Column(children: [
+        Padding(
+          padding: const EdgeInsets.all(16),
+          child: TextField(
+            onChanged: (v) => setState(() => query = v),
+            decoration: InputDecoration(
+              hintText: tr('hint'),
+              filled: true,
+              fillColor: card,
+              border: OutlineInputBorder(borderRadius: BorderRadius.circular(18), borderSide: BorderSide.none),
+            ),
+          ),
+        ),
+        Expanded(
+          child: ListView.builder(
+            itemCount: list.length,
+            itemBuilder: (_, i) => ListTile(
+              leading: const Icon(Icons.phone_android, color: orange),
+              title: Text(list[i].name),
+              onTap: () => Navigator.pop(context, list[i]),
+            ),
+          ),
+        ),
+      ]),
+    );
+  }
+}
+
+// ===== شاشة التحكم (غير لمول التطبيق) =====
+// بلا مفتاح GitHub حتى واحد ما يقدر يبدل والو
+const repoApi = 'https://api.github.com/repos/qqw740538-bit/sensi-pro/contents/';
+
+class GitHub {
+  final String token;
+  GitHub(this.token);
+
+  Future<(int, Map<String, dynamic>)> call(String method, String file, [Map<String, dynamic>? body]) async {
+    final client = HttpClient()..connectionTimeout = const Duration(seconds: 10);
+    try {
+      final request = await client.openUrl(method, Uri.parse('$repoApi$file'));
+      request.headers.set('Authorization', 'Bearer $token');
+      request.headers.set('Accept', 'application/vnd.github+json');
+      request.headers.set('Cache-Control', 'no-cache');
+      if (body != null) {
+        request.headers.contentType = ContentType.json;
+        request.add(utf8.encode(jsonEncode(body)));
+      }
+      final response = await request.close();
+      final text = await response.transform(utf8.decoder).join();
+      final data = jsonDecode(text);
+      return (response.statusCode, data is Map<String, dynamic> ? data : <String, dynamic>{});
+    } finally {
+      client.close();
+    }
+  }
+
+  String problem(int status) => switch (status) {
+        401 => 'المفتاح غالط ولا سالا',
+        403 || 404 => 'المفتاح ما عندوش الصلاحية (Contents: Read and write)',
+        409 || 422 => 'الملف تبدل، عاود حاول',
+        _ => 'خطأ $status',
+      };
+
+  // كيرجع محتوى الملف ورقمو (sha). ملف ما كاينش = خاوي
+  Future<(String, String?)> read(String file) async {
+    final (status, data) = await call('GET', file);
+    if (status == 404) return ('', null);
+    if (status != 200) throw problem(status);
+    final content = (data['content'] as String).replaceAll(RegExp(r'\s'), '');
+    return (utf8.decode(base64Decode(content)), data['sha'] as String);
+  }
+
+  Future<void> write(String file, String content, String? sha) async {
+    final (status, _) = await call('PUT', file, {
+      'message': 'Update $file from app',
+      'content': base64Encode(utf8.encode(content)),
+      if (sha != null) 'sha': sha,
+    });
+    if (status != 200 && status != 201) throw problem(status);
+  }
+
+  Future<String> addLine(String file, String line) async {
+    final (old, sha) = await read(file);
+    final next = '${old.trimRight()}\n$line\n';
+    await write(file, next, sha);
+    return next;
+  }
+}
+
+Future<void> openAdmin(BuildContext context) async {
+  final prefs = await SharedPreferences.getInstance();
+  if (!context.mounted) return;
+  final saved = prefs.getString('admin_code') ?? '';
+  var typed = '';
+  final ok = await showDialog<bool>(
+    context: context,
+    builder: (c) => AlertDialog(
+      title: Text(saved.isEmpty ? 'اختار كود سري جديد' : 'دخل الكود السري'),
+      content: TextField(autofocus: true, obscureText: true, onChanged: (v) => typed = v),
+      actions: [TextButton(onPressed: () => Navigator.pop(c, true), child: const Text('دخول'))],
+    ),
+  );
+  if (ok != true || typed.length < 4 || (saved.isNotEmpty && typed != saved)) {
+    if (ok == true && context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(saved.isEmpty ? 'الكود خاصو 4 حروف على الأقل' : 'الكود غالط')));
+    }
+    return;
+  }
+  if (saved.isEmpty) await prefs.setString('admin_code', typed);
+  if (!context.mounted) return;
+  Navigator.push(context, MaterialPageRoute(builder: (_) => const Admin()));
+}
+
+class Admin extends StatefulWidget {
+  const Admin({super.key});
+  @override
+  State<Admin> createState() => _AdminState();
+}
+
+class _AdminState extends State<Admin> {
+  final fields = <String, TextEditingController>{};
+  bool busy = false;
+
+  TextEditingController f(String key) => fields.putIfAbsent(key, TextEditingController.new);
+  String v(String key) => f(key).text.trim().replaceAll('|', ' ');
+  GitHub get github => GitHub(f('token').text.trim());
+
+  @override
+  void initState() {
+    super.initState();
+    SharedPreferences.getInstance().then((p) {
+      if (mounted) setState(() => f('token').text = p.getString('admin_token') ?? '');
+    });
+  }
+
+  @override
+  void dispose() {
+    for (final c in fields.values) {
+      c.dispose();
+    }
+    super.dispose();
+  }
+
+  void say(String text) {
+    if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
+  }
+
+  Future<void> run(Future<void> Function() job, [String done = 'تحفظ ✅ (الناس غيشوفوه من بعد 5 دقايق)']) async {
+    if (busy) return;
+    if (f('token').text.trim().isEmpty) return say('لصق المفتاح أولاً');
+    setState(() => busy = true);
+    try {
+      await job();
+      say(done);
+    } catch (e) {
+      say('$e');
+    }
+    if (mounted) setState(() => busy = false);
+  }
+
+  Future<void> saveToken() => run(() async {
+        await github.read('version.json');
+        final p = await SharedPreferences.getInstance();
+        await p.setString('admin_token', f('token').text.trim());
+      }, 'المفتاح تحفظ ✅');
+
+  Future<void> savePhones(String line) async {
+    final next = await github.addLine('phones.txt', line);
+    final p = await SharedPreferences.getInstance();
+    await p.setString('extra', next);
+    phones = buildPhones(next);
+  }
+
+  Future<void> addPhone() async {
+    if (v('brand').isEmpty || v('model').isEmpty) return say('كتب الماركة والموديل');
+    final level = v('level').isEmpty ? '3' : v('level');
+    final hz = v('hz').isEmpty ? 'b' : v('hz').toLowerCase();
+    if (!['1', '2', '3', '4', '5'].contains(level)) return say('القوة من 1 حتى 5');
+    if (!['a', 'b', 'c'].contains(hz)) return say('الشاشة a ولا b ولا c');
+    await run(() => savePhones('${v('brand')}|${v('model')}|$level|$hz|${v('general')}|${v('dpi')}|${v('button')}'));
+  }
+
+  Future<void> removePhone() async {
+    if (v('brand').isEmpty || v('model').isEmpty) return say('كتب الماركة والموديل');
+    await run(() => savePhones('-${v('brand')}|${v('model')}'));
+  }
+
+  Future<void> pick() async {
+    final p = await Navigator.push<Sensi>(context, MaterialPageRoute(builder: (_) => const PickPhone()));
+    if (p == null || !mounted) return;
+    setState(() {
+      f('brand').text = p.brand;
+      f('model').text = p.name.substring(p.brand.length).trim();
+      f('level').text = p.ram == 'eco' ? '2' : (p.ram == 'mid' ? '3' : '4');
+      f('hz').text = 'b';
+      f('general').text = '${p.general}';
+      f('dpi').text = int.tryParse(p.dpi) != null ? p.dpi : '';
+      f('button').text = '${p.button}';
+    });
+  }
+
+  Future<void> loadVersion() => run(() async {
+        final (text, _) = await github.read('version.json');
+        final data = jsonDecode(text) as Map<String, dynamic>;
+        for (final key in ['version', 'form', 'url', 'ar', 'en', 'fr']) {
+          f('v_$key').text = '${data[key] ?? ''}';
+        }
+      }, 'تقرا الملف ✅');
+
+  Future<void> saveVersion() async {
+    final number = int.tryParse(v('v_version'));
+    if (number == null) return say('برك "قرا الملف" أولاً');
+    if (number > appVersion) {
+      final sure = await showDialog<bool>(
+        context: context,
+        builder: (c) => AlertDialog(
+          title: const Text('رد البال ⚠️'),
+          content: const Text('كلشي اللي عندو نسخة أقدم غيتسد عليه التطبيق حتى يثبت الجديد. '
+              'واش التطبيق الجديد تبنى ✅ والرابط خدام؟'),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('لا')),
+            FilledButton(onPressed: () => Navigator.pop(c, true), child: const Text('أه')),
+          ],
+        ),
+      );
+      if (sure != true) return;
+    }
+    await run(() async {
+      final (_, sha) = await github.read('version.json');
+      final data = <String, dynamic>{'version': number};
+      for (final key in ['form', 'url', 'ar', 'en', 'fr']) {
+        data[key] = f('v_$key').text.trim();
+      }
+      await github.write('version.json', const JsonEncoder.withIndent('  ').convert(data), sha);
+    });
+  }
+
+  Future<void> editFile(String file) => run(() async {
+        final (text, sha) = await github.read(file);
+        if (!mounted) return;
+        final editor = TextEditingController(text: text);
+        final save = await Navigator.push<bool>(
+          context,
+          MaterialPageRoute(
+            builder: (c) => Scaffold(
+              appBar: AppBar(title: Text(file), backgroundColor: bg, actions: [
+                IconButton(icon: const Icon(Icons.save, color: orange), onPressed: () => Navigator.pop(c, true)),
+              ]),
+              body: Padding(
+                padding: const EdgeInsets.all(12),
+                child: TextField(
+                  controller: editor,
+                  expands: true,
+                  maxLines: null,
+                  textDirection: TextDirection.ltr,
+                  textAlignVertical: TextAlignVertical.top,
+                ),
+              ),
+            ),
+          ),
+        );
+        if (save != true) throw 'ما تبدل والو';
+        await github.write(file, editor.text, sha);
+        if (file == 'phones.txt') {
+          final p = await SharedPreferences.getInstance();
+          await p.setString('extra', editor.text);
+          phones = buildPhones(editor.text);
+        }
+      });
+
+  Widget input(String key, String label, {bool secret = false}) => Padding(
+        padding: const EdgeInsets.only(bottom: 10),
+        child: TextField(
+          controller: f(key),
+          obscureText: secret,
+          decoration: InputDecoration(labelText: label, filled: true, fillColor: bg),
+        ),
+      );
+
+  Widget section(String title, List<Widget> children) => Container(
+        margin: const EdgeInsets.only(bottom: 16),
+        padding: const EdgeInsets.all(14),
+        decoration: panel(orange.withValues(alpha: 0.3)),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Text(title, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w900, color: gold)),
+          const SizedBox(height: 10),
+          ...children,
+        ]),
+      );
+
+  Widget action(String label, VoidCallback onTap) =>
+      Padding(padding: const EdgeInsets.only(top: 6), child: FilledButton(onPressed: onTap, child: Text(label)));
+
+  @override
+  Widget build(BuildContext context) => Directionality(
+        textDirection: TextDirection.rtl,
+        child: Scaffold(
+          appBar: AppBar(title: const Text('شاشة التحكم'), backgroundColor: bg),
+          body: SingleChildScrollView(
+            padding: const EdgeInsets.all(14),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              if (busy) const LinearProgressIndicator(color: orange),
+              section('1. المفتاح (مرة وحدة)', [
+                input('token', 'github_pat_...', secret: true),
+                action('جرب واحفظ المفتاح', saveToken),
+              ]),
+              section('2. التيليفونات', [
+                action('اختار تيليفون كاين باش تبدلو', pick),
+                const SizedBox(height: 10),
+                input('brand', 'الماركة (Samsung)'),
+                input('model', 'الموديل (A18)'),
+                input('level', 'القوة من 1 حتى 5'),
+                input('hz', 'الشاشة: a=60 b=90 c=120'),
+                input('general', 'General (اختياري)'),
+                input('dpi', 'DPI (اختياري)'),
+                input('button', 'زر الضرب % (اختياري)'),
+                action('زيد / بدل', addPhone),
+                action('حيد هاد التيليفون', removePhone),
+                action('شوف وصلح phones.txt', () => editFile('phones.txt')),
+              ]),
+              section('3. التحديث والاستمارة', [
+                action('قرا الملف', loadVersion),
+                const SizedBox(height: 10),
+                input('v_version', 'رقم النسخة (هاد التطبيق: $appVersion)'),
+                input('v_form', 'رابط الاستمارة'),
+                input('v_url', 'رابط التحميل'),
+                input('v_ar', 'الميساج بالعربية'),
+                input('v_en', 'Message (English)'),
+                input('v_fr', 'Message (français)'),
+                action('احفظ', saveVersion),
+              ]),
+              section('4. حاجات أخرى', [
+                const Text('names.txt: كل سطر زخرفة فيها {n}\nmodels.txt: رمز|الماركة|الموديل'),
+                action('الزخارف (names.txt)', () => editFile('names.txt')),
+                action('رموز الموديلات (models.txt)', () => editFile('models.txt')),
+              ]),
+            ]),
+          ),
+        ),
       );
 }
