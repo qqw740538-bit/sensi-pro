@@ -40,7 +40,7 @@ jobs:
           rm -rf app/test
           for d in app/android/app/src/main/res/mipmap-*; do cp icon.png "$d/ic_launcher.png"; done
           cd app
-          flutter pub add google_mobile_ads google_fonts shared_preferences url_launcher share_plus
+          flutter pub add google_mobile_ads google_fonts shared_preferences url_launcher share_plus flutter_local_notifications:19.5.0
           # الخط وسط التطبيق باش يخدم بلا أنترنيت
           mkdir -p fonts
           curl -fsSL "https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900" | grep -o 'https://[^)]*\.ttf' > fonts.list
@@ -62,12 +62,26 @@ jobs:
               }
           }
           EOF
+          # تفعيل desugaring باش تخدم الإشعارات
+          cat >> android/app/build.gradle.kts <<'EOF'
+
+          android {
+              compileOptions {
+                  isCoreLibraryDesugaringEnabled = true
+              }
+          }
+
+          dependencies {
+              coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
+          }
+          EOF
           printf '\nandroid {\n    lint {\n        checkReleaseBuilds = false\n    }\n    buildTypes {\n        getByName("release") {\n            isMinifyEnabled = false\n            isShrinkResources = false\n        }\n    }\n}\n' >> android/app/build.gradle.kts
           # AdMob test App ID
-          sed -i 's#android:label="sensi_pro"#android:label="Sensi Pro"#' android/app/src/main/AndroidManifest.xml
+          sed -i 's#android:label="sensi_pro"#android:label="Sensi X"#' android/app/src/main/AndroidManifest.xml
+          sed -i 's#<application#<uses-permission android:name="android.permission.POST_NOTIFICATIONS"/><application#' android/app/src/main/AndroidManifest.xml
           sed -i 's#</application>#<meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="ca-app-pub-3940256099942544~3347511713"/></application>#' android/app/src/main/AndroidManifest.xml
       - name: Build
-        run: cd app && flutter build apk --release --build-number=$GITHUB_RUN_NUMBER --build-name=3.0.0
+        run: cd app && flutter build apk --release --target-platform android-arm,android-arm64 --split-debug-info=build/symbols --build-number=$GITHUB_RUN_NUMBER --build-name=4.0.0
       - name: Check signature
         run: |
           APKSIGNER=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
@@ -80,4 +94,4 @@ jobs:
       - name: Publish download link
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "build-$GITHUB_RUN_NUMBER" app/build/app/outputs/flutter-apk/app-release.apk --title "Sensi Pro $GITHUB_RUN_NUMBER" --notes "APK" --latest
+        run: gh release create "build-$GITHUB_RUN_NUMBER" app/build/app/outputs/flutter-apk/app-release.apk --title "Sensi X $GITHUB_RUN_NUMBER" --notes "APK" --latest
