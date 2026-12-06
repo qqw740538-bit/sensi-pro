@@ -26,6 +26,13 @@ jobs:
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
+      - name: Signing key
+        env:
+          SIGNING_KEY: ${{ secrets.SIGNING_KEY }}
+        run: |
+          if [ -z "$SIGNING_KEY" ]; then echo "::error::SIGNING_KEY secret is missing"; exit 1; fi
+          echo "$SIGNING_KEY" | tr -d ' \r\n' | base64 -d > "$RUNNER_TEMP/sensi.p12"
+          echo "KS_PATH=$RUNNER_TEMP/sensi.p12" >> "$GITHUB_ENV"
       - name: Create project
         run: |
           flutter create --platforms=android --org com.bddelsmitek --project-name sensi_pro app
@@ -33,13 +40,39 @@ jobs:
           rm -rf app/test
           for d in app/android/app/src/main/res/mipmap-*; do cp icon.png "$d/ic_launcher.png"; done
           cd app
-          flutter pub add google_mobile_ads google_fonts shared_preferences url_launcher
+          flutter pub add google_mobile_ads google_fonts shared_preferences url_launcher share_plus
+          # الخط وسط التطبيق باش يخدم بلا أنترنيت
+          mkdir -p fonts
+          curl -fsSL "https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900" | grep -o 'https://[^)]*\.ttf' > fonts.list
+          test "$(wc -l < fonts.list)" -eq 3
+          i=0; for u in $(cat fonts.list); do i=$((i+1)); curl -fsSL "$u" -o "fonts/cairo$i.ttf"; done
+          sed -i 's#^  uses-material-design: true#  uses-material-design: true\n  fonts:\n    - family: Cairo\n      fonts:\n        - asset: fonts/cairo1.ttf\n        - asset: fonts/cairo2.ttf\n          weight: 700\n        - asset: fonts/cairo3.ttf\n          weight: 900#' pubspec.yaml
+          grep -q 'family: Cairo' pubspec.yaml
+          # توقيع ثابت
+          cat >> android/app/build.gradle.kts <<'EOF'
+
+          android {
+              signingConfigs {
+                  getByName("debug") {
+                      storeFile = file(System.getenv("KS_PATH"))
+                      storePassword = "sensipro"
+                      keyAlias = "sensipro"
+                      keyPassword = "sensipro"
+                  }
+              }
+          }
+          EOF
           printf '\nandroid {\n    lint {\n        checkReleaseBuilds = false\n    }\n    buildTypes {\n        getByName("release") {\n            isMinifyEnabled = false\n            isShrinkResources = false\n        }\n    }\n}\n' >> android/app/build.gradle.kts
           # AdMob test App ID
           sed -i 's#android:label="sensi_pro"#android:label="Sensi Pro"#' android/app/src/main/AndroidManifest.xml
           sed -i 's#</application>#<meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="ca-app-pub-3940256099942544~3347511713"/></application>#' android/app/src/main/AndroidManifest.xml
       - name: Build
-        run: cd app && flutter build apk --release
+        run: cd app && flutter build apk --release --build-number=$GITHUB_RUN_NUMBER --build-name=3.0.0
+      - name: Check signature
+        run: |
+          APKSIGNER=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
+          "$APKSIGNER" verify --print-certs app/build/app/outputs/flutter-apk/app-release.apk | tee cert.txt
+          grep -qi '8248339ad8eb21471e7555503aba1a997b9cb8e83e61dc623ef602e6cac154f5' cert.txt
       - uses: actions/upload-artifact@v4
         with:
           name: sensi-pro-apk
