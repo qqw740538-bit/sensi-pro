@@ -76,35 +76,83 @@ jobs:
           }
           EOF
           printf '\nandroid {\n    lint {\n        checkReleaseBuilds = false\n    }\n    buildTypes {\n        getByName("release") {\n            isMinifyEnabled = false\n            isShrinkResources = false\n        }\n    }\n}\n' >> android/app/build.gradle.kts
-          # قراءة البطارية والحرارة من النظام
+          # قراءة البطارية والحرارة + اهتزاز وأصوات قوية
           mkdir -p android/app/src/main/kotlin/com/bddelsmitek/sensi_pro
           cat > android/app/src/main/kotlin/com/bddelsmitek/sensi_pro/MainActivity.kt <<'EOF'
           package com.bddelsmitek.sensi_pro
 
+          import android.content.Context
           import android.content.Intent
           import android.content.IntentFilter
+          import android.media.AudioManager
+          import android.media.ToneGenerator
           import android.os.BatteryManager
+          import android.os.Build
+          import android.os.Handler
+          import android.os.Looper
+          import android.os.VibrationEffect
+          import android.os.Vibrator
+          import android.os.VibratorManager
           import io.flutter.embedding.android.FlutterActivity
           import io.flutter.embedding.engine.FlutterEngine
           import io.flutter.plugin.common.MethodChannel
 
           class MainActivity : FlutterActivity() {
+              @Suppress("DEPRECATION")
+              private fun vib(ms: Long) {
+                  try {
+                      val v: Vibrator = if (Build.VERSION.SDK_INT >= 31) {
+                          (getSystemService(Context.VIBRATOR_MANAGER_SERVICE) as VibratorManager).defaultVibrator
+                      } else {
+                          getSystemService(Context.VIBRATOR_SERVICE) as Vibrator
+                      }
+                      if (Build.VERSION.SDK_INT >= 26) {
+                          v.vibrate(VibrationEffect.createOneShot(ms, VibrationEffect.DEFAULT_AMPLITUDE))
+                      } else {
+                          v.vibrate(ms)
+                      }
+                  } catch (e: Exception) {
+                  }
+              }
+
+              private fun tone(kind: Int) {
+                  try {
+                      val g = ToneGenerator(AudioManager.STREAM_MUSIC, 70)
+                      when (kind) {
+                          0 -> g.startTone(ToneGenerator.TONE_PROP_BEEP, 60)
+                          1 -> g.startTone(ToneGenerator.TONE_PROP_ACK, 160)
+                          else -> g.startTone(ToneGenerator.TONE_PROP_NACK, 200)
+                      }
+                      Handler(Looper.getMainLooper()).postDelayed({ g.release() }, 500)
+                  } catch (e: Exception) {
+                  }
+              }
+
               override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
                   super.configureFlutterEngine(flutterEngine)
                   MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "sensix/battery").setMethodCallHandler { call, result ->
-                      if (call.method == "get") {
-                          val i = registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
-                          if (i == null) {
-                              result.success(null)
-                          } else {
-                              val level = i.getIntExtra(BatteryManager.EXTRA_LEVEL, -1)
-                              val scale = i.getIntExtra(BatteryManager.EXTRA_SCALE, 100)
-                              val temp = i.getIntExtra(BatteryManager.EXTRA_TEMPERATURE, -1)
-                              val pct = if (level >= 0 && scale > 0) level * 100 / scale else -1
-                              result.success(mapOf("level" to pct, "temp" to temp))
+                      when (call.method) {
+                          "get" -> {
+                              val i = registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
+                              if (i == null) {
+                                  result.success(null)
+                              } else {
+                                  val level = i.getIntExtra(BatteryManager.EXTRA_LEVEL, -1)
+                                  val scale = i.getIntExtra(BatteryManager.EXTRA_SCALE, 100)
+                                  val temp = i.getIntExtra(BatteryManager.EXTRA_TEMPERATURE, -1)
+                                  val pct = if (level >= 0 && scale > 0) level * 100 / scale else -1
+                                  result.success(mapOf("level" to pct, "temp" to temp))
+                              }
                           }
-                      } else {
-                          result.notImplemented()
+                          "vibe" -> {
+                              vib((call.argument<Int>("ms") ?: 30).toLong())
+                              result.success(null)
+                          }
+                          "tone" -> {
+                              tone(call.argument<Int>("kind") ?: 0)
+                              result.success(null)
+                          }
+                          else -> result.notImplemented()
                       }
                   }
               }
@@ -112,10 +160,10 @@ jobs:
           EOF
           # AdMob test App ID
           sed -i 's#android:label="sensi_pro"#android:label="Sensi X"#' android/app/src/main/AndroidManifest.xml
-          sed -i 's#<application#<uses-permission android:name="android.permission.POST_NOTIFICATIONS"/><application#' android/app/src/main/AndroidManifest.xml
+          sed -i 's#<application#<uses-permission android:name="android.permission.POST_NOTIFICATIONS"/><uses-permission android:name="android.permission.VIBRATE"/><application#' android/app/src/main/AndroidManifest.xml
           sed -i 's#</application>#<meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="ca-app-pub-3940256099942544~3347511713"/></application>#' android/app/src/main/AndroidManifest.xml
       - name: Build
-        run: cd app && flutter build apk --release --target-platform android-arm,android-arm64 --split-debug-info=build/symbols --build-number=$GITHUB_RUN_NUMBER --build-name=4.0.0
+        run: cd app && flutter build apk --release --target-platform android-arm,android-arm64 --split-debug-info=build/symbols --build-number=$GITHUB_RUN_NUMBER --build-name=4.0.1
       - name: Check signature
         run: |
           APKSIGNER=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
