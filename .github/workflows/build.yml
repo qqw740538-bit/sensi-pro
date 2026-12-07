@@ -176,4 +176,7 @@ jobs:
       - name: Publish download link
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "build-$GITHUB_RUN_NUMBER" app/build/app/outputs/flutter-apk/app-release.apk --title "Sensi X $GITHUB_RUN_NUMBER" --notes "APK" --latest
+        run: |
+          OUT=app/build/app/outputs/flutter-apk
+          (cd "$OUT" && zip -9 app-release.zip app-release.apk && unzip -tq app-release.zip && sha256sum app-release.apk > app-release.sha256.txt)
+          gh release create "build-$GITHUB_RUN_NUMBER" "$OUT/app-release.apk" "$OUT/app-release.zip" "$OUT/app-release.sha256.txt" --title "Sensi X $GITHUB_RUN_NUMBER" --notes "APK" --latest
