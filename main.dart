@@ -4741,9 +4741,20 @@ class _CheckPageState extends State<CheckPage> {
         if (kb != null) storageGb = kb / 1048576;
       }
     } catch (_) {}
-    battery = int.tryParse(await read('/sys/class/power_supply/battery/capacity'));
-    final rawTemp = int.tryParse(await read('/sys/class/power_supply/battery/temp'));
-    if (rawTemp != null) temp = rawTemp / 10;
+    try {
+      final b = await const MethodChannel('sensix/battery').invokeMethod<Map>('get');
+      if (b != null) {
+        final lv = b['level'] as int?;
+        final tp = b['temp'] as int?;
+        if (lv != null && lv >= 0) battery = lv;
+        if (tp != null && tp > 0) temp = tp / 10;
+      }
+    } catch (_) {}
+    battery ??= int.tryParse(await read('/sys/class/power_supply/battery/capacity'));
+    if (temp == null) {
+      final rawTemp = int.tryParse(await read('/sys/class/power_supply/battery/temp'));
+      if (rawTemp != null) temp = rawTemp / 10;
+    }
     final android = await prop('ro.build.version.release');
     String gb(double? v) => v == null ? na : '${v.toStringAsFixed(1)} GB';
     rows
@@ -4776,7 +4787,7 @@ class _CheckPageState extends State<CheckPage> {
                         Icon(r.$1, color: orange),
                         const SizedBox(width: 14),
                         Expanded(child: Text(r.$2)),
-                        Text(r.$3, style: const TextStyle(fontWeight: FontWeight.w900, color: gold)),
+                        Text(r.$3, textDirection: TextDirection.ltr, style: const TextStyle(fontWeight: FontWeight.w900, color: gold)),
                       ]),
                     ),
                   ),
