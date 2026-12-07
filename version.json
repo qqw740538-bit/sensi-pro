@@ -4,5 +4,7 @@
   "url": "https://github.com/qqw740538-bit/sensi-pro/releases/latest/download/app-release.apk",
   "ar": "يتوفر تحديث جديد. حمّل النسخة الجديدة، ثم احذف التطبيق القديم، ثم ثبّت الملف من التنزيلات.",
   "en": "A new update is available. Download it, uninstall the old app, then install the file from Downloads.",
-  "fr": "Mise à jour disponible. Téléchargez-la, désinstallez l'ancienne application, puis installez le fichier depuis Téléchargements."
+  "fr": "Mise à jour disponible. Téléchargez-la, désinstallez l'ancienne application, puis installez le fichier depuis Téléchargements.",
+  "fb_key": "AIzaSyD9Ta9BZhjt4tvYPjArciP06XywbwSWKcQ",
+  "fb_project": "sensix-2db8c"
 }
