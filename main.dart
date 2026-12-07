@@ -134,6 +134,14 @@ const texts = <String, List<String>>{
   'adm_views': ['مشاهدات', 'Views', 'Vues'],
   'adm_votes': ['تقييمات', 'Votes', 'Votes'],
   'adm_no_data': ['لا توجد بيانات بعد', 'No data yet', 'Pas encore de données'],
+  'st_views': ['المشاهدات', 'Views', 'Vues'],
+  'st_yes': ['يناسبني', 'Suits me', 'Me convient'],
+  'st_no': ['لا يناسبني', 'Not for me', 'Pas pour moi'],
+  'st_phones': ['هواتف', 'Phones', 'Téléphones'],
+  'st_rate': ['نسبة الرضا', 'Satisfaction', 'Satisfaction'],
+  'st_none': ['لا تقييمات بعد', 'No ratings yet', 'Pas encore de notes'],
+  'notif_new': ['رسالة جديدة', 'New message', 'Nouveau message'],
+  'adm_preview': ['عرض الإعدادات المحسوبة', 'Preview computed settings', 'Aperçu des réglages'],
   'adm_reply': ['اكتب ردك...', 'Write your reply...', 'Écrivez votre réponse...'],
   'tip': ['نصيحة اليوم', 'Tip of the day', 'Astuce du jour'],
   'random': ['اسم عشوائي 🎲', 'Random name 🎲', 'Pseudo au hasard 🎲'],
@@ -1408,6 +1416,45 @@ String fullName(String brand, String model) => '$brand $model';
 // extra: سطور من phones.txt ف GitHub
 //   Brand|Model|القوة|الشاشة|General|DPI|الزر   (التلاتة اللخرين اختياريين)
 //   -Brand|Model   باش تحيد تيليفون
+const fresh = <String, String>{
+  'Samsung': 'A06 5G:2b,S22 Plus:5c,S21 Plus:5c,S20 Plus:4c,S20 Ultra:5c,Z Flip4:5c,Z Flip3:4c,Z Fold4:5c,Z Fold3:5c,F23:3c,F22:2b,A80:3a,A90 5G:4a,Note 10 Plus:4a,M30s:2a,M40:3a,F62:3b',
+  'Xiaomi': 'Redmi Note 11 Pro Plus:3c,Redmi Note 12 Pro Plus:4c,Redmi Note 12S:3c,Redmi Note 12 5G:3c,Redmi Note 10 5G:3b,Redmi Note 14 5G:3c,Redmi Note 13R:3b,Redmi 11 Prime:2b,Redmi 10 Prime:2b,Redmi K40:5c,Redmi K50:5c,Redmi K60:5c,Redmi K70:5c,Redmi K80:5c,Mi 11 Lite:3b,Mi 11:5c,Mi 11 Ultra:5c,Mi 10T:5c,Mi 10T Pro:5c,Poco M4 5G:2b,Poco F3 GT:5c,Poco X2:3c,13 Lite:3c,13 Pro:5c,12 Lite:3c,12 Pro:5c,12X:4c,14 Civi:4c,Poco F4 GT:5c,Poco C3:1a',
+  'Infinix': 'Hot 20 5G:2b,Hot 30 5G:2b,Hot 20S:2b,Hot 10S:2b,Note 10 Pro:3b,Note 11 Pro:3b,Note 11S:2b,Note 12 5G:3c,Note 12 VIP:3c,Note 12i:2b,Note 12 Turbo:3b,Note 30 5G:3c,Note 30 VIP:3c,Note 30i:2b,Note 40 5G:3c,Note 40x:2c,Note 40S:3c,Zero 30 5G:3c,Zero X Pro:3b,Zero 20:2b,GT 30:4c',
+  'Tecno': 'Spark 10 5G:2b,Camon 19 Pro:3c,Camon 20 Premier:4c,Camon 20 Pro 5G:3c,Camon 17 Pro:3b,Camon 18 Premier:3b,Pova Neo 3:2b,Pova 4 Pro:3b,Phantom X:4c,Phantom X2 Pro:4c,Phantom V Fold:4c,Phantom V Flip:4c',
+  'Oppo': 'A56 5G:2b,A55:2b,A74 5G:2b,A97:3c,Reno 6 Pro:4c,Reno 7 Pro:4c,Reno 8 Pro:4c,Reno 15:4c,Reno 15 Pro:4c,F23:3c,F25 Pro:3c,F27:3c,F27 Pro Plus:3c,K10:3c,K11:3c,Find X3 Pro:5c,Find X5:5c,Find X5 Pro:5c,Find X7:5c,Find X7 Ultra:5c,Find N3:5c,Find N3 Flip:4c',
+  'Realme': '6 Pro:3b,8 5G:2b,9 5G:2b,9 5G Speed:3c,10 Pro:3c,10 Pro Plus:3c,8i:2b,Narzo 30:2b,Narzo 30 Pro:3b,Narzo 50 Pro:3b,Narzo 60x:2b,Narzo 60 Pro:3c,Narzo 70 Pro:3c,Narzo 70 Turbo:4c,Narzo 80 Pro:4c,Narzo 80x:2c,Narzo N53:1b,Narzo N55:2b,Narzo N61:1b,Narzo N65:2c,GT Neo 2:5c,GT Neo 3:5c,GT Neo 6:5c,GT Neo 6 SE:5c,GT 5:5c,GT 5 Pro:5c,GT 2 Pro:5c,GT 3:5c,GT Master:4c,X2 Pro:4c,X3:4c,X7 Pro:4c,X50 Pro:4c,12 Pro:4c,12x:2c,15T:3c,15x:3c',
+  'Vivo': 'Y33T:2b,Y72:2b,Y76:2b,Y77:2b,Y78:3c,Y100A:3c,Y200e:3c,Y300:3c,Y28s:2b,Y29s:2c,Y58:3c,V25 Pro:3c,V27 Pro:3c,V29 Pro:4c,V29 Lite:3b,V30 Pro:4c,V40e:3c,X60:4c,X70 Pro:5c,X80:5c,X80 Pro:5c,X90 Pro:5c,X100 Pro:5c,X200 FE:5c,X Fold3:5c,T1:3c,T1 5G:3c,T2:3c,T2 Pro:3c,T3 Pro:4c,T3 Lite:2b,T4:4c,T4 Pro:4c,iQOO 7:5c,iQOO 9:5c,iQOO 11:5c,iQOO 12:5c,iQOO 13:5c,iQOO Neo 7:5c,iQOO Neo 9 Pro:5c,iQOO Neo 6:5c,iQOO Z7:3c,iQOO Z7x:3c,iQOO Z9x:3c,iQOO Z10:4c,iQOO Z9s:4c',
+  'OnePlus': '10 Pro:5c,10T:5c,10R:4c,9:5c,9 Pro:5c,9R:4c,8:4b,8 Pro:5c,8T:5c,7T:4b,7 Pro:4b,Nord:4b,Nord 2:4b,Nord 2T:4b,Nord 3:5c,Nord CE 2:3b,Nord CE 2 Lite:2b,Nord CE 3 Lite:2b,Nord N10:3b,Nord N30:2b,Ace 3:5c,Ace 3 Pro:5c,15:5c,15R:5c',
+  'Huawei': 'P60 Pro:5c,P50:4c,P40 Pro:4b,Mate 50:5c,Mate 60 Pro:5c,Nova 9:3c,Nova 10:3c,Nova 11:3c,Nova 12:3c,Nova Y70:2a,Nova Y90:2a,Y9s:2a',
+  'Honor': '50:4c,60:4c,60 SE:3c,70 Lite:2c,80:4c,90:4c,100:4c,Magic4:5c,Magic4 Pro:5c,Magic5:5c,Magic5 Pro:5c,Magic6:5c,Magic6 Lite:3c,Magic7:5c,Magic V2:5c,Magic V5:5c,X5 Plus:1b,X6:1b,X7:2b,X8:2b,X8 5G:2c,X9 5G:3c,X7d:2c,X9d:3c,400 Smart:2c',
+  'Motorola': 'Moto G30:2b,Moto G32:2b,Moto G53:2b,Moto G60:2b,Moto G62:2b,Moto G72:2b,Moto G73:2c,Moto G100:4c,Moto G200:4c,Moto G23:2b,Moto G24 Power:2b,Moto G45:2b,Moto G75:3c,Moto G Stylus 5G:2b,Edge 20:3c,Edge 20 Pro:4c,Edge 20 Fusion:3c,Edge 30:3c,Edge 30 Pro:5c,Edge 30 Fusion:4c,Edge 30 Neo:3c,Edge 40 Pro:5c,Edge 50 Fusion:3c,Edge 50 Ultra:5c,Edge 50 Neo:3c,Edge 60 Fusion:3c,Edge 60 Stylus:3c,Razr 40:4c,Razr 40 Ultra:5c,Razr 50 Ultra:5c,Razr 60:4c,Razr 60 Ultra:5c',
+  'Nothing': 'Phone 1:4c,Phone 2:5c,Phone 3:5c,CMF Phone 2 Pro:3c,Phone 3a Lite:3c',
+  'Google': 'Pixel 4:4b,Pixel 4 XL:4b,Pixel 6:4b,Pixel 6 Pro:5c,Pixel 6a:4a,Pixel 5:3a,Pixel Fold:5c,Pixel 9 Pro Fold:5c,Pixel 10 Pro Fold:5c',
+  'Nokia': 'G60:3c',
+  'Asus': 'ROG Phone 5:5c,ROG Phone 6:5c,ROG Phone 7:5c,ROG Phone 8:5c,ROG Phone 9:5c,ROG Phone 9 Pro:5c,Zenfone 8:5c,Zenfone 9:5c,Zenfone 10:5c,Zenfone 11 Ultra:5c',
+  'Nubia': 'RedMagic 6:5c,RedMagic 7:5c,RedMagic 8 Pro:5c,RedMagic 9 Pro:5c,RedMagic 10 Pro:5c',
+  'Sony': 'Xperia 1 IV:5c,Xperia 1 V:5c,Xperia 1 VI:5c,Xperia 5 V:5c,Xperia 10 V:3a,Xperia 10 VI:3a',
+};
+
+const freshOld = <String, String>{
+  'Samsung': 'S7:2a,S8:2a,S8 Plus:2a,S9 Plus:3a,Note 8:3a,A6:1a,A7 2018:2a,A8 2018:2a,A9 2018:2a,A60:2a,M01:1a,M02:1a,M10:1a,M20:2a,M30:2a,J2 Core:1a,J4 Plus:1a,J6 Plus:1a,J8:1a',
+  'Xiaomi': 'Redmi Go:1a,Redmi 8:1a,Redmi 8A:1a,Redmi 7:1a,Redmi 7A:1a,Redmi 6:1a,Redmi 6A:1a,Redmi 5:1a,Redmi Note 7:2a,Redmi Note 7 Pro:2a,Redmi Note 6 Pro:1a,Redmi Note 5:1a,Redmi Note 5 Pro:1a,Redmi Note 4:1a,Redmi 9 Power:2a,Redmi 9 Prime:2a,Redmi 10 Power:2a,Mi 8:3a,Mi 9:3a,Mi 9T:3a,Mi 10:5c,Mi A2:1a,Mi A3:2a,Poco F1:3a,Poco F2 Pro:4a,Poco C31:1a,Poco C50:1a,Poco M2:2a,Poco M2 Pro:2a',
+  'Infinix': 'Hot 8:1a,Hot 9 Pro:1a,Hot 10T:2a,Hot 10i:1a,Hot 11 Play:1a,Hot 12 Play:1a,Hot 12i:1a,Hot 20i:1a,Hot 20 Play:1a,Note 7:2a,Note 8:2a,Smart 4:1a,Smart 5 Pro:1a,Smart 6 HD:1a,Smart 6 Plus:1a,Zero 8:3b',
+  'Tecno': 'Spark 4:1a,Spark 5:1a,Spark 6:1a,Spark 6 Go:1a,Spark 7 Pro:2a,Spark 7P:2a,Spark 8C:1a,Spark 8T:1a,Spark 8P:2a,Spark 9T:1a,Spark Go 2022:1a,Spark Go 2023:1a,Spark Go 2024:1a,Camon 15:2a,Camon 16:2a,Camon 17:2a,Camon 19 Neo:2a,Pova:2a,Pova Neo:2a,Pova Neo 2:2a,Pova 3:2a,Pop 5:1a,Pop 6:1a,Pop 5 LTE:1a',
+  'itel': 'A56:1a,A48:1a,A33:1a,A27:1a,A26:1a,A25:1a,P36:1a,P37:1a,S15:1a,S16:1a,S17:1a,S18:1a,Vision 1:1a,Vision 1 Pro:1a',
+  'Oppo': 'A1k:1a,A3s:1a,A5 2020:1a,A7:1a,A9:1a,A9 2020:2a,A11k:1a,A15s:1a,A16k:1a,A16s:1a,A32:2a,A33:1a,A35:1a,A52:2a,A72:2a,A73:2a,A92:2a,A93:3a,A94:3a,A95:2a,F9:1a,F11:2a,F17:2a,F19:2a,F21 Pro:3a,Reno 2:3a,Reno 3:3a,Reno 4:3a,Reno 4 Pro:4a,Reno 5 Pro:4a',
+  'Realme': '5:1a,5i:1a,5 Pro:2a,6i:2a,7 Pro:3a,7i:2a,8 Pro:3a,10s:2a,C2:1a,C3:1a,C12:1a,C17:1a,C20:1a,C20A:1a,C25Y:1a,C30s:1a,C11 2021:1a,Narzo 20:2a,Narzo 20 Pro:2a,Narzo 30A:1a,Narzo 50A:1a,Narzo 50i:1a',
+  'Vivo': 'Y1s:1a,Y3:1a,Y12:1a,Y12i:1a,Y15:1a,Y20i:1a,Y21s:1a,Y30:1a,Y31:2a,Y35:2a,Y51:2a,Y53s:2a,Y55:2a,Y73:2a,Y75:2a,Y02s:1a,Y02t:1a,Y03:1a,Y18i:1a,V5:1a,V9:2a,V11:2a,V11 Pro:2a,V15:2a,V15 Pro:3a,V17:3a,V17 Pro:3a,V19:3a,V20:3a,V20 SE:2a,V20 Pro:3a,T1x:2a',
+  'OnePlus': '7:3a,6T:3a,6:3a,5T:3a,Nord N20:3a,Nord N200:2a',
+  'Huawei': 'P20:3a,P20 Lite:2a,P20 Pro:3a,P30 Pro:4a,P40:4a,P40 Lite:2a,Mate 20:4a,Mate 20 Pro:4a,Mate 30:4a,Mate 40:4a,Nova 3i:1a,Nova 7i:2a,Nova 11i:2a,Nova Y61:1a,Y6p:1a,Y6s:1a,Y7a:1a,Y7p:1a',
+  'Honor': '8X:2a,9X:2a,10:3a,10 Lite:2a,20:3a,20 Lite:2a,20 Pro:4a,50 SE:3a,X5:1a',
+  'Motorola': 'Moto G7:1a,Moto G8:1a,Moto G8 Power:2a,Moto G9 Play:1a,Moto G9 Power:2a,Moto G10:1a,Moto G20:1a,Moto G31:2a,Moto G41:2a,Moto G42:2a,Moto G51:2b,Moto G52:2a,Moto G71:3a,Moto G13:1a,Moto G04:1a,Moto G Power:2a,Moto E7:1a,Moto E7 Power:1a,Moto E20:1a,Moto E22:1a,Moto E32:1a,Moto E40:1a,Moto E6:1a,One Fusion:2a,One Vision:2a',
+  'Google': 'Pixel 3:3a,Pixel 3a:2a,Pixel 4a:3a,Pixel 4a 5G:3a,Pixel 5a:3a',
+  'Nokia': 'C01 Plus:1a,C10:1a,C12:1a,C20:1a,C22:1a,C30:1a,C31:1a,G10:1a,G11:1a,G20:1a,G22:1a,G50:2a,X10:2a,X20:2a,2.4:1a,3.4:1a,5.3:1a,5.4:2a,7.2:2a,8.3:3a,6.1 Plus:2a,7 Plus:2a,8:3a',
+  'Asus': 'Zenfone 6:4a,Zenfone Max Pro M1:1a,Zenfone Max M2:1a',
+  'Sony': 'Xperia XZ:2a,Xperia XZ2:3a,Xperia XA2:1a',
+};
+
 List<Sensi> buildPhones([String extra = '']) {
   final all = <String, Sensi>{};
   catalog.forEach((brand, list) {
@@ -1422,6 +1469,20 @@ List<Sensi> buildPhones([String extra = '']) {
       final parts = item.split(':');
       final name = fullName(brand, parts[0]);
       all[name] = makeSensi(brand, name, int.parse(parts[1][0]), parts[1][1]);
+    }
+  });
+  fresh.forEach((brand, list) {
+    for (final item in list.split(',')) {
+      final parts = item.split(':');
+      final name = fullName(brand, parts[0]);
+      all[name] = makeSensi(brand, name, int.parse(parts[1][0]), parts[1][1]);
+    }
+  });
+  freshOld.forEach((brand, list) {
+    for (final item in list.split(',')) {
+      final parts = item.split(':');
+      final name = fullName(brand, parts[0]);
+      all[name] = makeSensi(brand, name, int.parse(parts[1][0]), parts[1][1], old: true);
     }
   });
   classics.forEach((brand, list) {
@@ -1628,6 +1689,7 @@ class _HomeState extends State<Home> with SingleTickerProviderStateMixin {
     super.initState();
     loadRewarded();
     Interstitials.load();
+    startMsgWatch();
     searchNode.addListener(() {
       if (searchNode.hasFocus) justFocused = true;
     });
@@ -1887,7 +1949,7 @@ class _HomeState extends State<Home> with SingleTickerProviderStateMixin {
                   child: GestureDetector(
                     behavior: HitTestBehavior.opaque,
                     onTap: () {
-                      if (hapticOn) HapticFeedback.selectionClick();
+                      buzz();
                       setState(() => tab = i);
                     },
                     child: Center(
@@ -2088,10 +2150,8 @@ class _HomeState extends State<Home> with SingleTickerProviderStateMixin {
     ];
   }
 
-  Widget phoneCard(Sensi p, int i) => Entrance(
-        key: ValueKey(p.name),
-        index: i,
-        child: Padding(
+  Widget phoneCard(Sensi p, int i, {bool animate = true}) {
+    final body = Padding(
           padding: const EdgeInsets.only(bottom: 14),
           child: Press(
             onTap: () => gate(p),
@@ -2121,15 +2181,18 @@ class _HomeState extends State<Home> with SingleTickerProviderStateMixin {
               ]),
             ),
           ),
-        ),
-      );
+        );
+    return animate
+        ? Entrance(key: ValueKey(p.name), index: i, child: body)
+        : KeyedSubtree(key: ValueKey('fav_${p.name}'), child: body);
+  }
 
   List<Widget> favoriteList() {
     final list = phones.where((p) => favorites.contains(p.name)).toList();
     return [
       if (list.isEmpty)
         Padding(padding: const EdgeInsets.all(30), child: Text(tr('fav_empty'), textAlign: TextAlign.center)),
-      for (var i = 0; i < list.length; i++) phoneCard(list[i], i),
+      for (var i = 0; i < list.length; i++) phoneCard(list[i], i, animate: false),
     ];
   }
 
@@ -2892,8 +2955,8 @@ class LogoPainter extends CustomPainter {
 }
 
 // ===== الأدوات =====
-const appVersion = 6;
-const versionName = '4.0.0';
+const appVersion = 7;
+const versionName = '4.0.1';
 // رابط Google Form، كيجي من version.json
 String requestForm = '';
 // رابط تحميل التطبيق، كيجي من version.json
@@ -3772,6 +3835,38 @@ class _AdminState extends State<Admin> {
     await run(() => savePhones('${v('brand')}|${v('model')}|$level|$hz|${v('general')}|${v('dpi')}|${v('button')}'));
   }
 
+  void preview() {
+    if (v('brand').isEmpty || v('model').isEmpty) return say('${tr('adm_brand')} / ${tr('adm_model')}');
+    final level = int.tryParse(v('level')) ?? 3;
+    final hz = v('hz').isEmpty ? 'b' : v('hz').toLowerCase();
+    final s = makeSensi(v('brand'), fullName(v('brand'), v('model')), level, hz,
+        general: int.tryParse(v('general')), dpi: v('dpi').isEmpty ? null : v('dpi'), button: int.tryParse(v('button')));
+    final lines = [
+      'General: ${s.general}',
+      'Red Dot: ${s.redDot}',
+      '2x: ${s.x2}',
+      '4x: ${s.x4}',
+      'Sniper: ${s.sniper}',
+      'Free Look: ${s.look}',
+      'DPI: ${s.dpi}',
+      'Button: ${s.button}',
+    ];
+    showDialog(
+      context: context,
+      builder: (c) => AlertDialog(
+        title: Text(s.name, textDirection: TextDirection.ltr),
+        content: Directionality(
+          textDirection: TextDirection.ltr,
+          child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+            for (final l in lines)
+              Padding(padding: const EdgeInsets.symmetric(vertical: 3), child: Text(l, style: const TextStyle(fontSize: 16))),
+          ]),
+        ),
+        actions: [TextButton(onPressed: () => Navigator.pop(c), child: const Text('OK'))],
+      ),
+    );
+  }
+
   Future<void> removePhone() async {
     if (v('brand').isEmpty || v('model').isEmpty) return say('${tr('adm_brand')} / ${tr('adm_model')}');
     await run(() => savePhones('-${v('brand')}|${v('model')}'));
@@ -3938,6 +4033,7 @@ class _AdminState extends State<Admin> {
             input('general', tr('adm_general')),
             input('dpi', tr('adm_dpi')),
             input('button', tr('adm_btn')),
+            action(tr('adm_preview'), preview, primary: false),
             action(tr('adm_add'), addPhone),
             action(tr('adm_remove'), removePhone, primary: false),
             action('${tr('adm_edit_file')} (phones.txt)', () => editFile('phones.txt'), primary: false),
@@ -4073,6 +4169,22 @@ class _StatsPageState extends State<StatsPage> {
     });
   }
 
+  Widget tile(IconData icon, String label, String value, Color color) => Container(
+        width: (MediaQuery.of(context).size.width - 32 - 10) / 2,
+        padding: const EdgeInsets.all(14),
+        decoration: panel(color.withValues(alpha: 0.5)),
+        child: Row(children: [
+          Icon(icon, color: color, size: 26),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(value, style: TextStyle(fontSize: 20, fontWeight: FontWeight.w900, color: color)),
+              Text(label, style: const TextStyle(fontSize: 12, color: Colors.white60)),
+            ]),
+          ),
+        ]),
+      );
+
   @override
   Widget build(BuildContext context) {
     final list = rows;
@@ -4082,20 +4194,84 @@ class _StatsPageState extends State<StatsPage> {
           ? Center(child: failed ? Text(tr('chat_off')) : const CircularProgressIndicator(color: orange))
           : list.isEmpty
               ? Center(child: Text(tr('adm_no_data')))
-              : ListView(padding: const EdgeInsets.all(16), children: [
-                  for (final (i, r) in list.indexed)
-                    Container(
-                      margin: const EdgeInsets.only(bottom: 10),
-                      padding: const EdgeInsets.all(14),
-                      decoration: panel(),
-                      child: Row(children: [
-                        SizedBox(width: 30, child: Text('${i + 1}', style: const TextStyle(color: orange, fontWeight: FontWeight.w900))),
-                        Expanded(child: Text(r.$1, textDirection: TextDirection.ltr)),
-                        Text('👁 ${r.$2}  👍 ${r.$3}  👎 ${r.$4}', style: const TextStyle(color: gold, fontSize: 12)),
-                      ]),
-                    ),
-                ]),
+              : buildBody(list),
     );
+  }
+
+  Widget buildBody(List<(String, int, int, int)> list) {
+    var views = 0, yes = 0, no = 0;
+    for (final r in list) {
+      views += r.$2;
+      yes += r.$3;
+      no += r.$4;
+    }
+    final votes = yes + no;
+    final rate = votes == 0 ? '-' : '${(yes * 100 / votes).round()}%';
+    final top = list.isEmpty ? 1 : max(1, list.first.$2);
+    const medals = ['🥇', '🥈', '🥉'];
+    return ListView(padding: const EdgeInsets.all(16), children: [
+      Wrap(spacing: 10, runSpacing: 10, children: [
+        tile(Icons.visibility, tr('st_views'), '$views', orange),
+        tile(Icons.phone_android, tr('st_phones'), '${list.length}', gold),
+        tile(Icons.thumb_up, tr('st_yes'), '$yes', Colors.greenAccent),
+        tile(Icons.thumb_down, tr('st_no'), '$no', Colors.redAccent),
+      ]),
+      const SizedBox(height: 10),
+      tile(Icons.favorite, tr('st_rate'), rate, Colors.pinkAccent),
+      const SizedBox(height: 18),
+      for (final (i, r) in list.indexed)
+        Entrance(
+          index: i,
+          child: Container(
+            margin: const EdgeInsets.only(bottom: 10),
+            padding: const EdgeInsets.all(14),
+            decoration: panel(),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Row(children: [
+                SizedBox(
+                  width: 34,
+                  child: Text(i < 3 ? medals[i] : '${i + 1}',
+                      style: TextStyle(fontSize: i < 3 ? 20 : 14, color: orange, fontWeight: FontWeight.w900)),
+                ),
+                Expanded(
+                    child: Text(r.$1,
+                        textDirection: TextDirection.ltr, style: const TextStyle(fontWeight: FontWeight.bold))),
+                const Icon(Icons.visibility, size: 15, color: Colors.white54),
+                const SizedBox(width: 4),
+                Text('${r.$2}', style: const TextStyle(color: gold, fontWeight: FontWeight.w900)),
+              ]),
+              const SizedBox(height: 10),
+              ClipRRect(
+                borderRadius: BorderRadius.circular(8),
+                child: LinearProgressIndicator(
+                    value: r.$2 / top, minHeight: 6, backgroundColor: Colors.white10, color: orange),
+              ),
+              const SizedBox(height: 10),
+              if (r.$3 + r.$4 == 0)
+                Text(tr('st_none'), style: const TextStyle(fontSize: 12, color: Colors.white38))
+              else ...[
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(8),
+                  child: SizedBox(
+                    height: 8,
+                    child: Row(children: [
+                      if (r.$3 > 0) Expanded(flex: r.$3, child: Container(color: Colors.greenAccent)),
+                      if (r.$4 > 0) Expanded(flex: r.$4, child: Container(color: Colors.redAccent)),
+                    ]),
+                  ),
+                ),
+                const SizedBox(height: 6),
+                Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+                  Text('👍 ${r.$3}', style: const TextStyle(color: Colors.greenAccent, fontSize: 12)),
+                  Text('${(r.$3 * 100 / (r.$3 + r.$4)).round()}%',
+                      style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 12)),
+                  Text('👎 ${r.$4}', style: const TextStyle(color: Colors.redAccent, fontSize: 12)),
+                ]),
+              ],
+            ]),
+          ),
+        ),
+    ]);
   }
 }
 
@@ -4310,12 +4486,14 @@ class _ChatPageState extends State<ChatPage> {
   void initState() {
     super.initState();
     input.text = widget.initial;
+    chatOpen = true;
     refresh();
     timer = Timer.periodic(const Duration(seconds: 4), (_) => refresh());
   }
 
   @override
   void dispose() {
+    chatOpen = false;
     timer?.cancel();
     input.dispose();
     scroll.dispose();
@@ -4430,9 +4608,80 @@ class _ChatPageState extends State<ChatPage> {
 // ===== الإعدادات العامة =====
 bool soundOn = true, hapticOn = true;
 
+const nativeChannel = MethodChannel('sensix/battery');
+
 void buzz([bool strong = false]) {
-  if (hapticOn) strong ? HapticFeedback.mediumImpact() : HapticFeedback.lightImpact();
-  if (soundOn) SystemSound.play(SystemSoundType.click);
+  if (hapticOn) {
+    nativeChannel.invokeMethod('vibe', {'ms': strong ? 70 : 28}).catchError((_) {
+      strong ? HapticFeedback.mediumImpact() : HapticFeedback.lightImpact();
+      return null;
+    });
+  }
+  if (soundOn) {
+    nativeChannel.invokeMethod('tone', {'kind': strong ? 1 : 0}).catchError((_) {
+      SystemSound.play(SystemSoundType.click);
+      return null;
+    });
+  }
+}
+
+// ===== إشعار ملي كتوصل رسالة جديدة (كيخدم والتطبيق مفتوح) =====
+bool chatOpen = false;
+Timer? watchTimer;
+
+void startMsgWatch() {
+  watchTimer?.cancel();
+  watchTimer = Timer.periodic(const Duration(seconds: 25), (_) => checkMessages());
+  Future.delayed(const Duration(seconds: 6), checkMessages);
+}
+
+Future<void> checkMessages() async {
+  try {
+    if (!Fb.ready || !await Fb.login()) return;
+    final p = await SharedPreferences.getInstance();
+    final admin = (p.getString('admin_code') ?? '').isNotEmpty && (p.getString('admin_token') ?? '').isNotEmpty;
+    var newest = 0;
+    var last = '';
+    if (admin) {
+      final list = await Fb.chats();
+      if (list == null) return;
+      for (final c in list) {
+        if (c.$4 == 'user' && c.$1 != Fb.uidValue && c.$5 > newest) {
+          newest = c.$5;
+          last = c.$3;
+        }
+      }
+    } else {
+      final list = await Fb.messages(Fb.uidValue!);
+      if (list == null) return;
+      for (final msg in list) {
+        if (msg.$2 == 'admin' && msg.$3 > newest) {
+          newest = msg.$3;
+          last = msg.$1;
+        }
+      }
+    }
+    final key = admin ? 'seen_admin' : 'seen_user';
+    final seen = p.getInt(key);
+    if (seen == null) {
+      await p.setInt(key, newest);
+      return;
+    }
+    if (newest <= seen) return;
+    await p.setInt(key, newest);
+    if (chatOpen) return;
+    final android = notifications.resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>();
+    await android?.requestNotificationsPermission();
+    await notifications.show(
+      2,
+      tr('notif_new'),
+      last,
+      const NotificationDetails(
+          android: AndroidNotificationDetails('chat', 'Messages',
+              importance: Importance.high, priority: Priority.high)),
+    );
+    buzz(true);
+  } catch (_) {}
 }
 
 final notifications = FlutterLocalNotificationsPlugin();
