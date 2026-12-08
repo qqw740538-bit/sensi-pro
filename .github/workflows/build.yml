@@ -76,6 +76,40 @@ jobs:
           }
           EOF
           printf '\nandroid {\n    lint {\n        checkReleaseBuilds = false\n    }\n    buildTypes {\n        getByName("release") {\n            isMinifyEnabled = false\n            isShrinkResources = false\n        }\n    }\n}\n' >> android/app/build.gradle.kts
+          # المرحلة 1: قراءة البطارية والحرارة فقط (بدون صلاحيات جديدة)
+          mkdir -p android/app/src/main/kotlin/com/bddelsmitek/sensi_pro
+          cat > android/app/src/main/kotlin/com/bddelsmitek/sensi_pro/MainActivity.kt <<'EOF'
+          package com.bddelsmitek.sensi_pro
+
+          import android.content.Intent
+          import android.content.IntentFilter
+          import android.os.BatteryManager
+          import io.flutter.embedding.android.FlutterActivity
+          import io.flutter.embedding.engine.FlutterEngine
+          import io.flutter.plugin.common.MethodChannel
+
+          class MainActivity : FlutterActivity() {
+              override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
+                  super.configureFlutterEngine(flutterEngine)
+                  MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "sensix/battery").setMethodCallHandler { call, result ->
+                      if (call.method == "get") {
+                          val i = registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
+                          if (i == null) {
+                              result.success(null)
+                          } else {
+                              val level = i.getIntExtra(BatteryManager.EXTRA_LEVEL, -1)
+                              val scale = i.getIntExtra(BatteryManager.EXTRA_SCALE, 100)
+                              val temp = i.getIntExtra(BatteryManager.EXTRA_TEMPERATURE, -1)
+                              val pct = if (level >= 0 && scale > 0) level * 100 / scale else -1
+                              result.success(mapOf("level" to pct, "temp" to temp))
+                          }
+                      } else {
+                          result.notImplemented()
+                      }
+                  }
+              }
+          }
+          EOF
           # AdMob test App ID
           sed -i 's#android:label="sensi_pro"#android:label="Sensi X"#' android/app/src/main/AndroidManifest.xml
           sed -i 's#<application#<uses-permission android:name="android.permission.POST_NOTIFICATIONS"/><application#' android/app/src/main/AndroidManifest.xml
