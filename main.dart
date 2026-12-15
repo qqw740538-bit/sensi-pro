@@ -141,6 +141,31 @@ const texts = <String, List<String>>{
   'st_rate': ['نسبة الرضا', 'Satisfaction', 'Satisfaction'],
   'st_none': ['لا تقييمات بعد', 'No ratings yet', 'Pas encore de notes'],
   'notif_new': ['رسالة جديدة', 'New message', 'Nouveau message'],
+  'compare': ['مقارنة هاتفين', 'Compare two phones', 'Comparer deux téléphones'],
+  'compare_pick': ['اختر هاتفاً', 'Choose a phone', 'Choisir un téléphone'],
+  'compare_hint': ['اختر هاتفين لترى الفرق بينهما.', 'Choose two phones to see the difference.', 'Choisissez deux téléphones pour voir la différence.'],
+  'nc_title': ['لا يوجد اتصال بالإنترنت', 'No internet connection', 'Pas de connexion internet'],
+  'nc_hint': ['تحقق من الشبكة ثم أعد فتح الصفحة.', 'Check your network, then reopen this page.', 'Vérifiez le réseau puis rouvrez la page.'],
+  'adv_title': ['إعدادات متقدمة حسب أسلوب اللعب', 'Advanced settings by play style', 'Réglages avancés selon le style'],
+  'adv_balanced': ['متوازن', 'Balanced', 'Équilibré'],
+  'adv_close': ['قتال قريب', 'Close combat', 'Combat rapproché'],
+  'adv_sniper': ['قنص بعيد', 'Long range', 'Longue portée'],
+  'adv_unlock': ['شاهد إعلاناً لفتحها', 'Watch an ad to unlock', 'Regardez une pub pour débloquer'],
+  'adv_open': ['مفتوحة لمدة 30 دقيقة', 'Unlocked for 30 minutes', 'Débloqué pour 30 minutes'],
+  'w1_t': ['اختر هاتفك', 'Pick your phone', 'Choisissez votre téléphone'],
+  'w1_d': ['ابحث عن هاتفك بين أكثر من 1200 هاتف.', 'Find your phone among more than 1200 models.', 'Trouvez votre téléphone parmi plus de 1200 modèles.'],
+  'w2_t': ['انسخ الحساسية', 'Copy the sensitivity', 'Copiez la sensibilité'],
+  'w2_d': ['ضع القيم في إعدادات Free Fire وعدّلها حسب لعبك.', 'Enter the values in Free Fire settings and adjust them to your play.', 'Saisissez les valeurs dans Free Fire et ajustez-les à votre jeu.'],
+  'w3_t': ['قيّم وشارك', 'Rate and share', 'Notez et partagez'],
+  'w3_d': ['قيّم النتيجة وراسلنا وشارك التطبيق مع أصدقائك.', 'Rate the result, chat with us and share the app with friends.', 'Notez le résultat, écrivez-nous et partagez l\'application.'],
+  'w_next': ['التالي', 'Next', 'Suivant'],
+  'w_skip': ['تخطي', 'Skip', 'Passer'],
+  'w_start': ['أوافق وأبدأ', 'I agree, start', 'J\'accepte, commencer'],
+  'w_note': ['بالضغط على الزر فإنك توافق على الشروط وسياسة الخصوصية.', 'By tapping the button you agree to the Terms and the Privacy Policy.', 'En appuyant sur le bouton, vous acceptez les conditions et la politique de confidentialité.'],
+  'w_terms': ['شروط الاستخدام', 'Terms of Use', 'Conditions d\'utilisation'],
+  'w_privacy': ['سياسة الخصوصية', 'Privacy Policy', 'Politique de confidentialité'],
+  'legal_terms': ['شروط الاستخدام\n\n1. Sensi X تطبيق مستقل غير رسمي، وليس تابعاً لشركة Garena ولا لـ Free Fire. Free Fire علامة تجارية لأصحابها.\n2. القيم المعروضة اقتراحات للبداية، والنتيجة تختلف من لاعب لآخر ومن هاتف لآخر. استعمالها على مسؤوليتك.\n3. يعرض التطبيق إعلانات. بعض الميزات تُفتح بمشاهدة إعلان اختيارياً.\n4. لا تسئ استعمال المحادثة (لا إزعاج ولا محتوى مسيء).\n5. قد نغيّر الميزات أو نوقفها في أي وقت، ولا نضمن عمل التطبيق دون انقطاع.\n6. باستمرارك في الاستعمال فأنت توافق على هذه الشروط وعلى سياسة الخصوصية.', 'Terms of Use\n\n1. Sensi X is an independent, unofficial app. It is not affiliated with Garena or Free Fire. Free Fire is a trademark of its owners.\n2. The values shown are starting suggestions. Results vary between players and phones. You use them at your own risk.\n3. The app shows ads. Some features can be unlocked by optionally watching an ad.\n4. Do not abuse the chat (no harassment or offensive content).\n5. We may change or remove features at any time, and we do not guarantee uninterrupted service.\n6. By continuing to use the app you agree to these terms and to the Privacy Policy.', 'Conditions d\'utilisation\n\n1. Sensi X est une application indépendante et non officielle. Elle n\'est liée ni à Garena ni à Free Fire. Free Fire est une marque de ses propriétaires.\n2. Les valeurs affichées sont des suggestions de départ. Les résultats varient selon les joueurs et les téléphones. Vous les utilisez à vos risques.\n3. L\'application affiche des publicités. Certaines fonctions se débloquent en regardant une publicité, de façon facultative.\n4. N\'abusez pas du chat (ni harcèlement ni contenu offensant).\n5. Nous pouvons modifier ou retirer des fonctions à tout moment et ne garantissons pas un service sans interruption.\n6. En continuant à utiliser l\'application, vous acceptez ces conditions et la politique de confidentialité.'],
+  'legal_privacy': ['سياسة الخصوصية\n\nما الذي نجمعه\n• معرّف مجهول يُنشأ عبر Firebase عند استعمال المحادثة أو التقييم. لا نطلب اسمك ولا بريدك ولا رقم هاتفك.\n• الرسائل التي ترسلها في المحادثة، وطراز هاتفك إن أرسلته في طلب.\n• تقييماتك (يناسبني / لا يناسبني) وعدد مشاهدات الهواتف، دون ربطها بهويتك.\n• الإعلانات: قد تستعمل Google AdMob معرّف الإعلانات في جهازك لعرض الإعلانات، وقد تكون مخصصة حسب إعدادات جهازك ومنطقتك.\n\nما يبقى في جهازك فقط\nاللغة والمفضلة والإعدادات ورمز النسخ الاحتياطي.\n\nالمشاركة\nلا نبيع بياناتك. تعالج Google (Firebase وAdMob) البيانات وفق سياساتها الخاصة.\n\nالأطفال\nالتطبيق غير موجه للأطفال دون 13 سنة.\n\nالحذف والتواصل\nلطلب حذف بيانات محادثتك أو لأي سؤال، راسلنا من داخل التطبيق: الأدوات ثم تواصل معنا.\n\nالتغييرات\nقد نحدّث هذه السياسة، وتظهر النسخة الأحدث داخل التطبيق.', 'Privacy Policy\n\nWhat we collect\n• An anonymous ID created through Firebase when you use chat or ratings. We do not ask for your name, email or phone number.\n• Messages you send in the chat, and your phone model if you include it in a request.\n• Your ratings (suits me / not for me) and phone view counts, not linked to your identity.\n• Ads: Google AdMob may use your device advertising ID to show ads, which may be personalized depending on your device settings and region.\n\nWhat stays on your device only\nLanguage, favorites, settings and your backup code.\n\nSharing\nWe do not sell your data. Google (Firebase and AdMob) processes data under its own policies.\n\nChildren\nThe app is not directed to children under 13.\n\nDeletion and contact\nTo ask for deletion of your chat data, or for any question, message us inside the app: Tools, then Contact us.\n\nChanges\nWe may update this policy. The latest version is always shown inside the app.', 'Politique de confidentialité\n\nCe que nous collectons\n• Un identifiant anonyme créé via Firebase lorsque vous utilisez le chat ou les notes. Nous ne demandons ni votre nom, ni votre e-mail, ni votre numéro.\n• Les messages envoyés dans le chat, et le modèle de votre téléphone si vous l\'indiquez dans une demande.\n• Vos notes (me convient / pas pour moi) et le nombre de vues des téléphones, sans lien avec votre identité.\n• Publicités : Google AdMob peut utiliser l\'identifiant publicitaire de votre appareil, éventuellement pour des annonces personnalisées selon vos réglages et votre région.\n\nCe qui reste uniquement sur votre appareil\nLa langue, les favoris, les réglages et votre code de sauvegarde.\n\nPartage\nNous ne vendons pas vos données. Google (Firebase et AdMob) traite les données selon ses propres politiques.\n\nEnfants\nL\'application ne s\'adresse pas aux enfants de moins de 13 ans.\n\nSuppression et contact\nPour demander la suppression de vos données de chat ou pour toute question, écrivez-nous dans l\'application : Outils, puis Nous contacter.\n\nModifications\nNous pouvons mettre à jour cette politique. La dernière version est toujours affichée dans l\'application.'],
   'adm_preview': ['عرض الإعدادات المحسوبة', 'Preview computed settings', 'Aperçu des réglages'],
   'adm_reply': ['اكتب ردك...', 'Write your reply...', 'Écrivez votre réponse...'],
   'tip': ['نصيحة اليوم', 'Tip of the day', 'Astuce du jour'],
@@ -1689,6 +1714,7 @@ class _HomeState extends State<Home> with SingleTickerProviderStateMixin {
     super.initState();
     loadRewarded();
     Interstitials.load();
+    Rewards.load();
     startMsgWatch();
     searchNode.addListener(() {
       if (searchNode.hasFocus) justFocused = true;
@@ -1805,7 +1831,7 @@ class _HomeState extends State<Home> with SingleTickerProviderStateMixin {
               child: child),
         ),
       ),
-    );
+    ).then((_) => Interstitials.afterPhone());
   }
 
   Future<void> gate(Sensi s) async {
@@ -2225,6 +2251,7 @@ class _HomeState extends State<Home> with SingleTickerProviderStateMixin {
       tool(4, Icons.share, 'share_app', shareApp),
       tool(5, Icons.wifi_tethering, 'ping', () => open(const PingPage())),
       tool(6, Icons.health_and_safety, 'check', () => open(const CheckPage())),
+      tool(9, Icons.compare_arrows, 'compare', () => open(const ComparePage())),
       tool(7, Icons.backup, 'backup', () => open(const BackupPage())),
       tool(8, Icons.settings, 'settings', () => open(const SettingsPage())),
       const SizedBox(height: 8),
@@ -2334,7 +2361,8 @@ class _ResultState extends State<Result> with TickerProviderStateMixin {
   late final AnimationController burst =
       AnimationController(vsync: this, duration: const Duration(milliseconds: 1600))..forward();
   // التعديل ديال المستعمل: كل درجة = 3 نقط
-  int adj = 0, yes = 0, no = 0;
+  int adj = 0, yes = 0, no = 0, advUntil = 0;
+  String style = 'balanced';
   bool rateReady = false;
   String? voted;
 
@@ -2346,7 +2374,12 @@ class _ResultState extends State<Result> with TickerProviderStateMixin {
     super.initState();
     buzz(true);
     SharedPreferences.getInstance().then((p) {
-      if (mounted) setState(() => adj = p.getInt(adjKey) ?? 0);
+      if (mounted) {
+        setState(() {
+          adj = p.getInt(adjKey) ?? 0;
+          advUntil = p.getInt('adv_until') ?? 0;
+        });
+      }
     });
     Fb.ensure().then((ok) async {
       if (!ok || !mounted) return;
@@ -2433,6 +2466,73 @@ class _ResultState extends State<Result> with TickerProviderStateMixin {
 
   int fix(int v) => (v + adj * 3).clamp(0, 200).toInt();
 
+  bool get unlocked => DateTime.now().millisecondsSinceEpoch < advUntil;
+
+  static const styleOffsets = <String, List<int>>{
+    'balanced': [0, 0, 0, 0, 0, 0],
+    'close': [6, 6, 3, 0, 0, 5],
+    'sniper': [-4, -3, -4, -6, -8, -3],
+  };
+
+  int fixAt(int i, int v) {
+    final extra = unlocked ? styleOffsets[style]![i] : 0;
+    return (v + adj * 3 + extra).clamp(0, 200).toInt();
+  }
+
+  void unlock() {
+    Rewards.show(() async {
+      final p = await SharedPreferences.getInstance();
+      advUntil = DateTime.now().millisecondsSinceEpoch + 30 * 60 * 1000;
+      await p.setInt('adv_until', advUntil);
+      if (mounted) setState(() {});
+    });
+  }
+
+  Widget styleCard() {
+    final open = unlocked;
+    Widget chip(String id, String label) => Expanded(
+          child: Press(
+            onTap: () => setState(() => style = id),
+            child: Container(
+              margin: const EdgeInsets.symmetric(horizontal: 3),
+              padding: const EdgeInsets.symmetric(vertical: 12),
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                gradient: LinearGradient(colors: style == id ? const [red, orange] : const [bg, bg]),
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(color: style == id ? Colors.transparent : Colors.white24),
+              ),
+              child: Text(label, textAlign: TextAlign.center, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
+            ),
+          ),
+        );
+    return Container(
+      margin: const EdgeInsets.only(bottom: 18),
+      padding: const EdgeInsets.all(16),
+      decoration: panel(open ? orange.withValues(alpha: 0.5) : Colors.white24),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(children: [
+          const Icon(Icons.tune, color: orange),
+          const SizedBox(width: 10),
+          Expanded(child: Text(tr('adv_title'), style: const TextStyle(fontWeight: FontWeight.w900))),
+          if (!open) const Icon(Icons.lock_outline, color: gold),
+        ]),
+        const SizedBox(height: 12),
+        if (!open)
+          FireButton(label: tr('adv_unlock'), onTap: unlock)
+        else ...[
+          Row(children: [
+            chip('balanced', tr('adv_balanced')),
+            chip('close', tr('adv_close')),
+            chip('sniper', tr('adv_sniper')),
+          ]),
+          const SizedBox(height: 8),
+          Text(tr('adv_open'), style: const TextStyle(color: Colors.white54, fontSize: 12)),
+        ],
+      ]),
+    );
+  }
+
   List<(String, String)> graphics() => switch (s.ram) {
         'eco' => [(tr('gfx_q'), 'Smooth'), (tr('gfx_fps'), 'High'), (tr('gfx_shadow'), tr('gfx_off'))],
         'mid' => [(tr('gfx_q'), 'Standard'), (tr('gfx_fps'), 'High'), (tr('gfx_shadow'), tr('gfx_off'))],
@@ -2442,12 +2542,12 @@ class _ResultState extends State<Result> with TickerProviderStateMixin {
   @override
   Widget build(BuildContext context) {
     final bars = <(String, int, Color)>[
-      (tr('general'), fix(s.general), red),
-      (tr('reddot'), fix(s.redDot), orange),
-      (tr('x2'), fix(s.x2), gold),
-      (tr('x4'), fix(s.x4), const Color(0xFFFF5C7A)),
-      (tr('sniper'), fix(s.sniper), const Color(0xFFB45CFF)),
-      (tr('look'), fix(s.look), const Color(0xFF2EC5FF)),
+      (tr('general'), fixAt(0, s.general), red),
+      (tr('reddot'), fixAt(1, s.redDot), orange),
+      (tr('x2'), fixAt(2, s.x2), gold),
+      (tr('x4'), fixAt(3, s.x4), const Color(0xFFFF5C7A)),
+      (tr('sniper'), fixAt(4, s.sniper), const Color(0xFFB45CFF)),
+      (tr('look'), fixAt(5, s.look), const Color(0xFF2EC5FF)),
     ];
     String summary() => '${s.name}\n${bars.map((b) => '${b.$1}: ${b.$2}').join('\n')}\n'
         'DPI: ${tr(s.dpi)}\nFire button: ${s.button}%\n'
@@ -2463,6 +2563,7 @@ class _ResultState extends State<Result> with TickerProviderStateMixin {
             const SizedBox(height: 14),
             for (var i = 1; i < bars.length; i++) Entrance(index: i, child: bar(bars[i])),
             Entrance(index: 2, child: adjustCard()),
+            Entrance(index: 3, child: styleCard()),
             if (rateReady) Entrance(index: 3, child: rateCard()),
             Row(children: [
               Expanded(
@@ -2857,13 +2958,15 @@ class _SplashState extends State<Splash> with SingleTickerProviderStateMixin {
   @override
   void initState() {
     super.initState();
-    c.forward().whenComplete(() {
+    c.forward().whenComplete(() async {
+      final prefs = await SharedPreferences.getInstance();
+      final accepted = prefs.getBool('accepted') ?? false;
       if (!mounted) return;
       Navigator.pushReplacement(
         context,
         PageRouteBuilder(
           transitionDuration: const Duration(milliseconds: 500),
-          pageBuilder: (_, __, ___) => const Home(),
+          pageBuilder: (_, __, ___) => accepted ? const Home() : const Welcome(),
           transitionsBuilder: (_, a, __, child) => FadeTransition(opacity: a, child: child),
         ),
       );
@@ -3360,6 +3463,30 @@ class Interstitials {
         onAdFailedToLoad: (_) => ad = null,
       ),
     );
+  }
+
+  static int phoneViews = 0;
+
+  // كيطلع إعلان فيديو كل 3 تيليفونات كيتشافو (بعد ما كيرجع المستعمل)
+  static void afterPhone() {
+    phoneViews++;
+    final a = ad;
+    if (phoneViews % 3 != 0 || a == null) {
+      if (a == null) load();
+      return;
+    }
+    ad = null;
+    a.fullScreenContentCallback = FullScreenContentCallback(
+      onAdDismissedFullScreenContent: (x) {
+        x.dispose();
+        load();
+      },
+      onAdFailedToShowFullScreenContent: (x, _) {
+        x.dispose();
+        load();
+      },
+    );
+    a.show();
   }
 
   static void then(VoidCallback next) {
@@ -4108,7 +4235,7 @@ class _AdminInboxState extends State<AdminInbox> {
     return Scaffold(
       appBar: AppBar(title: Text(tr('adm_inbox')), backgroundColor: bg),
       body: list == null
-          ? Center(child: failed ? Text(tr('chat_off')) : const CircularProgressIndicator(color: orange))
+          ? (failed ? const NoConnection() : const Center(child: CircularProgressIndicator(color: orange)))
           : list.isEmpty
               ? Center(child: Text(tr('adm_no_data')))
               : ListView(padding: const EdgeInsets.all(16), children: [
@@ -4191,7 +4318,7 @@ class _StatsPageState extends State<StatsPage> {
     return Scaffold(
       appBar: AppBar(title: Text(tr('adm_stats')), backgroundColor: bg),
       body: list == null
-          ? Center(child: failed ? Text(tr('chat_off')) : const CircularProgressIndicator(color: orange))
+          ? (failed ? const NoConnection() : const Center(child: CircularProgressIndicator(color: orange)))
           : list.isEmpty
               ? Center(child: Text(tr('adm_no_data')))
               : buildBody(list),
@@ -4561,7 +4688,7 @@ class _ChatPageState extends State<ChatPage> {
         body: Column(children: [
           Expanded(
             child: !loaded
-                ? Center(child: failed ? Text(tr('chat_off')) : const CircularProgressIndicator(color: orange))
+                ? (failed ? const NoConnection() : const Center(child: CircularProgressIndicator(color: orange)))
                 : items.isEmpty
                     ? Center(
                         child: Padding(
@@ -4756,6 +4883,16 @@ class _SettingsPageState extends State<SettingsPage> {
   Widget build(BuildContext context) => Scaffold(
         appBar: AppBar(title: Text(tr('settings')), backgroundColor: bg),
         body: ListView(padding: const EdgeInsets.all(16), children: [
+          ListTile(
+            leading: const Icon(Icons.description_outlined, color: orange),
+            title: Text(tr('w_terms')),
+            onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const LegalPage(terms: true))),
+          ),
+          ListTile(
+            leading: const Icon(Icons.privacy_tip_outlined, color: orange),
+            title: Text(tr('w_privacy')),
+            onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const LegalPage(terms: false))),
+          ),
           row(Icons.volume_up, tr('sound'), soundOn, (v) {
             setState(() => soundOn = v);
             save('sound', v);
@@ -5093,5 +5230,368 @@ class Rewards {
       },
     );
     a.show(onUserEarnedReward: (_, __) => earned = true);
+  }
+}
+
+
+// ===== شاشة الترحيب والموافقة على الشروط (كتبان غير مرة وحدة) =====
+class Welcome extends StatefulWidget {
+  const Welcome({super.key});
+  @override
+  State<Welcome> createState() => _WelcomeState();
+}
+
+class _WelcomeState extends State<Welcome> {
+  final controller = PageController();
+  int page = 0;
+
+  static const icons = [Icons.phone_android, Icons.copy_all, Icons.forum];
+
+  Future<void> accept() async {
+    final p = await SharedPreferences.getInstance();
+    await p.setBool('accepted', true);
+    if (!mounted) return;
+    Navigator.pushReplacement(
+      context,
+      PageRouteBuilder(
+        transitionDuration: const Duration(milliseconds: 500),
+        pageBuilder: (_, __, ___) => const Home(),
+        transitionsBuilder: (_, a, __, child) => FadeTransition(opacity: a, child: child),
+      ),
+    );
+  }
+
+  void next() {
+    buzz();
+    if (page < 2) {
+      controller.nextPage(duration: const Duration(milliseconds: 420), curve: Curves.easeInOutCubic);
+    }
+  }
+
+  Widget intro(int i) => Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 32),
+        child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+          TweenAnimationBuilder<double>(
+            key: ValueKey('wi$i$page'),
+            tween: Tween(begin: 0.6, end: 1),
+            duration: const Duration(milliseconds: 600),
+            curve: Curves.easeOutBack,
+            builder: (_, v, c) => Transform.scale(scale: v, child: c),
+            child: Container(
+              width: 130,
+              height: 130,
+              decoration: BoxDecoration(gradient: fire, shape: BoxShape.circle, boxShadow: [
+                BoxShadow(color: orange.withValues(alpha: 0.5), blurRadius: 40),
+              ]),
+              child: Icon(icons[i], size: 62, color: Colors.white),
+            ),
+          ),
+          const SizedBox(height: 36),
+          Text(tr('w${i + 1}_t'),
+              textAlign: TextAlign.center, style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w900, color: orange)),
+          const SizedBox(height: 14),
+          Text(tr('w${i + 1}_d'), textAlign: TextAlign.center, style: const TextStyle(fontSize: 16, height: 1.6)),
+        ]),
+      );
+
+  Widget legalLink(String label, bool terms, IconData icon) => Padding(
+        padding: const EdgeInsets.only(bottom: 10),
+        child: Press(
+          onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => LegalPage(terms: terms))),
+          child: Container(
+            padding: const EdgeInsets.all(14),
+            decoration: panel(legalAccent.withValues(alpha: 0.6)),
+            child: Row(children: [
+              Icon(icon, color: legalAccent),
+              const SizedBox(width: 12),
+              Expanded(child: Text(label, style: const TextStyle(fontWeight: FontWeight.bold))),
+              const Icon(Icons.chevron_right, color: legalAccent),
+            ]),
+          ),
+        ),
+      );
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+        body: Embers(
+          child: SafeArea(
+            child: Column(children: [
+              Align(
+                alignment: AlignmentDirectional.centerEnd,
+                child: TextButton(
+                  onPressed: () => controller.animateToPage(2,
+                      duration: const Duration(milliseconds: 500), curve: Curves.easeInOutCubic),
+                  child: Opacity(opacity: page < 2 ? 1 : 0, child: Text(tr('w_skip'))),
+                ),
+              ),
+              Expanded(
+                child: PageView(
+                  controller: controller,
+                  onPageChanged: (v) => setState(() => page = v),
+                  children: [
+                    intro(0),
+                    intro(1),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 24),
+                      child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+                        const Icon(Icons.verified_user, size: 70, color: orange),
+                        const SizedBox(height: 20),
+                        Text(tr('w3_t'),
+                            textAlign: TextAlign.center,
+                            style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w900, color: orange)),
+                        const SizedBox(height: 10),
+                        Text(tr('w3_d'), textAlign: TextAlign.center, style: const TextStyle(fontSize: 15, height: 1.6)),
+                        const SizedBox(height: 28),
+                        legalLink(tr('w_terms'), true, Icons.description_outlined),
+                        legalLink(tr('w_privacy'), false, Icons.privacy_tip_outlined),
+                        const SizedBox(height: 6),
+                        Text(tr('w_note'),
+                            textAlign: TextAlign.center, style: const TextStyle(color: Colors.white54, fontSize: 12)),
+                      ]),
+                    ),
+                  ],
+                ),
+              ),
+              Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                for (var i = 0; i < 3; i++)
+                  AnimatedContainer(
+                    duration: const Duration(milliseconds: 300),
+                    margin: const EdgeInsets.all(4),
+                    width: page == i ? 26 : 8,
+                    height: 8,
+                    decoration: BoxDecoration(
+                        color: page == i ? orange : Colors.white24, borderRadius: BorderRadius.circular(8)),
+                  ),
+              ]),
+              Padding(
+                padding: const EdgeInsets.all(24),
+                child: FireButton(label: page < 2 ? tr('w_next') : tr('w_start'), onTap: page < 2 ? next : accept),
+              ),
+            ]),
+          ),
+        ),
+      );
+}
+
+// صفحة الشروط والخصوصية: بلون أزرق مختلف على باقي التطبيق
+const legalBg = Color(0xFF0A1A2E);
+const legalAccent = Color(0xFF2EC5FF);
+
+class LegalPage extends StatelessWidget {
+  final bool terms;
+  const LegalPage({super.key, required this.terms});
+
+  @override
+  Widget build(BuildContext context) {
+    final text = tr(terms ? 'legal_terms' : 'legal_privacy');
+    final lines = text.split('\n');
+    return Scaffold(
+      backgroundColor: legalBg,
+      appBar: AppBar(
+        backgroundColor: legalBg,
+        foregroundColor: legalAccent,
+        title: Text(tr(terms ? 'w_terms' : 'w_privacy')),
+      ),
+      body: ListView(padding: const EdgeInsets.all(20), children: [
+        Container(
+          padding: const EdgeInsets.all(18),
+          decoration: BoxDecoration(
+            color: const Color(0xFF10263F),
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(color: legalAccent.withValues(alpha: 0.4)),
+          ),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            for (var i = 0; i < lines.length; i++)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 4),
+                child: Text(lines[i],
+                    style: TextStyle(
+                        height: 1.7,
+                        fontSize: i == 0 ? 22 : 15,
+                        fontWeight: i == 0 ? FontWeight.w900 : FontWeight.normal,
+                        color: i == 0 ? legalAccent : Colors.white.withValues(alpha: 0.9))),
+              ),
+          ]),
+        ),
+      ]),
+    );
+  }
+}
+
+// ===== أيقونة واي فاي كتخوى وكيبان العالم (ملي ما كايناش الكونيكسيون) =====
+class NoConnection extends StatefulWidget {
+  const NoConnection({super.key});
+  @override
+  State<NoConnection> createState() => _NoConnectionState();
+}
+
+class _NoConnectionState extends State<NoConnection> with SingleTickerProviderStateMixin {
+  late final AnimationController c =
+      AnimationController(vsync: this, duration: const Duration(milliseconds: 3600))..repeat();
+
+  @override
+  void dispose() {
+    c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => Center(
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          SizedBox(
+            width: 150,
+            height: 150,
+            child: AnimatedBuilder(
+              animation: c,
+              builder: (_, __) => CustomPaint(painter: WifiGlobePainter(c.value)),
+            ),
+          ),
+          const SizedBox(height: 20),
+          Text(tr('nc_title'), style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900, color: orange)),
+          const SizedBox(height: 6),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 32),
+            child: Text(tr('nc_hint'), textAlign: TextAlign.center, style: const TextStyle(color: Colors.white60)),
+          ),
+        ]),
+      );
+}
+
+class WifiGlobePainter extends CustomPainter {
+  final double t;
+  WifiGlobePainter(this.t);
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final center = Offset(size.width / 2, size.height / 2);
+    // 0 - 0.45: الواي فاي كيتخوى | 0.45 - 0.9: العالم كيبان | آخر: كيتمحا
+    final fadeOut = (t / 0.45).clamp(0.0, 1.0);
+    final globeIn = Curves.easeOutBack.transform(((t - 0.45) / 0.35).clamp(0.0, 1.0));
+    final end = t > 0.9 ? 1 - (t - 0.9) / 0.1 : 1.0;
+
+    final wifiBase = Offset(size.width / 2, size.height * 0.72);
+    if (t < 0.5) {
+      for (var i = 0; i < 3; i++) {
+        final life = (1 - (fadeOut * 3 - (2 - i)).clamp(0.0, 1.0));
+        final paint = Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeCap = StrokeCap.round
+          ..strokeWidth = 9
+          ..color = orange.withValues(alpha: life);
+        final r = size.height * (0.22 + i * 0.17);
+        canvas.drawArc(Rect.fromCircle(center: wifiBase, radius: r), -pi * 0.8, pi * 0.6, false, paint);
+      }
+      canvas.drawCircle(wifiBase, 7, Paint()..color = orange.withValues(alpha: 1 - fadeOut * 0.6));
+    }
+    if (globeIn > 0) {
+      final scale = globeIn;
+      final r = size.width * 0.34 * scale;
+      final line = Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 3
+        ..color = legalAccent.withValues(alpha: end);
+      canvas.drawCircle(center, r, line);
+      canvas.drawOval(Rect.fromCenter(center: center, width: r * 2 * (0.35 + 0.35 * cos(t * 2 * pi * 2).abs()), height: r * 2), line);
+      canvas.drawLine(Offset(center.dx - r, center.dy), Offset(center.dx + r, center.dy), line);
+      canvas.drawArc(Rect.fromCenter(center: center, width: r * 2, height: r * 1.0), 0, pi, false, line);
+      canvas.drawArc(Rect.fromCenter(center: center, width: r * 2, height: r * 1.0), pi, pi, false, line);
+    }
+  }
+
+  @override
+  bool shouldRepaint(WifiGlobePainter old) => old.t != t;
+}
+
+// ===== مقارنة تيليفونين =====
+class ComparePage extends StatefulWidget {
+  const ComparePage({super.key});
+  @override
+  State<ComparePage> createState() => _ComparePageState();
+}
+
+class _ComparePageState extends State<ComparePage> {
+  Sensi? a, b;
+
+  Future<void> pick(bool first) async {
+    final p = await Navigator.push<Sensi>(context, MaterialPageRoute(builder: (_) => const PickPhone()));
+    if (p == null || !mounted) return;
+    setState(() => first ? a = p : b = p);
+  }
+
+  Widget slot(Sensi? s, bool first) => Expanded(
+        child: Press(
+          onTap: () => pick(first),
+          child: Container(
+            height: 120,
+            padding: const EdgeInsets.all(12),
+            decoration: panel(s == null ? Colors.white24 : orange.withValues(alpha: 0.5)),
+            child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+              Icon(s == null ? Icons.add_circle_outline : Icons.phone_android, color: orange, size: 34),
+              const SizedBox(height: 8),
+              Text(s?.name ?? tr('compare_pick'),
+                  textAlign: TextAlign.center,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(fontWeight: FontWeight.bold)),
+            ]),
+          ),
+        ),
+      );
+
+  Widget line(String label, Object x, Object y) {
+    final nx = x is int ? x : null, ny = y is int ? y : null;
+    final diff = (nx != null && ny != null && nx != ny) ? nx - ny : 0;
+    Color colorFor(int? v, int? other) => v != null && other != null && v > other ? gold : Colors.white;
+    return Container(
+      margin: const EdgeInsets.only(bottom: 8),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      decoration: panel(),
+      child: Row(children: [
+        Expanded(
+            child: Text('$x',
+                textAlign: TextAlign.center,
+                style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900, color: colorFor(nx, ny)))),
+        Expanded(
+          flex: 2,
+          child: Column(children: [
+            Text(label, textAlign: TextAlign.center, style: const TextStyle(color: orange, fontWeight: FontWeight.bold)),
+            if (diff != 0)
+              Text('${diff > 0 ? '+' : ''}$diff',
+                  textDirection: TextDirection.ltr, style: const TextStyle(color: Colors.white54, fontSize: 12)),
+          ]),
+        ),
+        Expanded(
+            child: Text('$y',
+                textAlign: TextAlign.center,
+                style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900, color: colorFor(ny, nx)))),
+      ]),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final x = a, y = b;
+    return Scaffold(
+      appBar: AppBar(title: Text(tr('compare')), backgroundColor: bg),
+      body: ListView(padding: const EdgeInsets.all(16), children: [
+        Row(children: [slot(x, true), const SizedBox(width: 12), slot(y, false)]),
+        const SizedBox(height: 18),
+        if (x == null || y == null)
+          Padding(
+            padding: const EdgeInsets.all(24),
+            child: Text(tr('compare_hint'), textAlign: TextAlign.center, style: const TextStyle(color: Colors.white60)),
+          )
+        else ...[
+          line(tr('general'), x.general, y.general),
+          line(tr('reddot'), x.redDot, y.redDot),
+          line(tr('x2'), x.x2, y.x2),
+          line(tr('x4'), x.x4, y.x4),
+          line(tr('sniper'), x.sniper, y.sniper),
+          line(tr('look'), x.look, y.look),
+          line('DPI', tr(x.dpi), tr(y.dpi)),
+          line('Fire button', x.button, y.button),
+        ],
+      ]),
+    );
   }
 }
