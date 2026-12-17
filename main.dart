@@ -141,6 +141,11 @@ const texts = <String, List<String>>{
   'st_rate': ['نسبة الرضا', 'Satisfaction', 'Satisfaction'],
   'st_none': ['لا تقييمات بعد', 'No ratings yet', 'Pas encore de notes'],
   'notif_new': ['رسالة جديدة', 'New message', 'Nouveau message'],
+  'notif_title': ['فعّل الإشعارات', 'Enable notifications', 'Activez les notifications'],
+  'notif_body': ['الإشعارات مطفأة. فعّلها لتصلك الرسائل والنصائح.', 'Notifications are off. Turn them on to receive messages and tips.', 'Les notifications sont désactivées. Activez-les pour recevoir messages et conseils.'],
+  'notif_open': ['فتح الإعدادات', 'Open settings', 'Ouvrir les réglages'],
+  'names_lock': ['شاهد إعلاناً طويلاً لفتح أكثر من 200 زخرفة', 'Watch a long ad to unlock 200+ styles', 'Regardez une longue pub pour débloquer 200+ styles'],
+  'st_review': ['هواتف تحتاج مراجعة', 'Phones to review', 'Téléphones à revoir'],
   'compare': ['مقارنة هاتفين', 'Compare two phones', 'Comparer deux téléphones'],
   'compare_pick': ['اختر هاتفاً', 'Choose a phone', 'Choisir un téléphone'],
   'compare_hint': ['اختر هاتفين لترى الفرق بينهما.', 'Choose two phones to see the difference.', 'Choisissez deux téléphones pour voir la différence.'],
@@ -1410,7 +1415,12 @@ Sensi makeSensi(String brand, String name, int level, String hz, {int? general, 
   final l = level.clamp(1, 5).toInt();
   final ios = brand == 'iPhone';
   final screen = {'a': 0, 'b': 2, 'c': 4}[hz] ?? 0;
-  final base = ios ? [162, 156, 150, 142, 134][l - 1] : [196, 188, 178, 168, 160][l - 1];
+  // ضبط جديد حسب آخر تحديثات اللعبة: الهواتف الضعيفة كتزيد شوية، والقوية كتنقص شوية
+  final base = ios ? [164, 156, 150, 140, 132][l - 1] : [198, 188, 178, 166, 158][l - 1];
+  // فرق صغير ثابت لكل هاتف باش ما يكونوش كولهم نفس الأرقام
+  final h = name.codeUnits.fold<int>(7, (a, c) => (a * 31 + c) & 0x7fffffff);
+  final jitter = h % 5 - 2;
+  final buttonJitter = (h ~/ 7) % 3 - 1;
   // الشاشة الكبيرة والصغيرة كتبدل شوية، والتيليفون القديم كيحتاج حساسية طالعة
   final words = name.split(' ');
   bool has(List<String> list) => list.any(words.contains);
@@ -1420,20 +1430,20 @@ Sensi makeSensi(String brand, String name, int level, String hz, {int? general, 
       (brand == 'Samsung' && has(['Plus', 'Ultra']));
   final small = ['mini', 'SE', '6s', '7', '8'].any(words.contains) && ios && !large;
   final size = large ? -3 : (small ? 3 : 0);
-  final g = (general ?? base - screen + size + (old ? 3 : 0)).clamp(0, 200).toInt();
+  final g = (general ?? base - screen + size + jitter + (old ? 3 : 0)).clamp(0, 200).toInt();
   int less(int v) => max(0, g - v);
   return Sensi(
       brand,
       name,
       l <= 2 ? 'eco' : (l == 3 ? 'mid' : 'high'),
       g,
-      less(8),
-      less(16),
+      less(7),
+      less(15),
+      less(23),
+      less(68),
       less(24),
-      less(70),
-      less(25),
       dpi ?? (ios ? 'noDpi' : ['411', '430', '450', '470', '490'][l - 1]),
-      button ?? [52, 49, 46, 43, 41][l - 1] + (large ? -2 : (small ? 2 : 0)));
+      button ?? [52, 49, 46, 43, 41][l - 1] + (large ? -2 : (small ? 2 : 0)) + buttonJitter);
 }
 
 String fullName(String brand, String model) => '$brand $model';
@@ -1716,6 +1726,9 @@ class _HomeState extends State<Home> with SingleTickerProviderStateMixin {
     Interstitials.load();
     Rewards.load();
     startMsgWatch();
+    Future.delayed(const Duration(seconds: 3), () {
+      if (mounted) ensureNotifications(context);
+    });
     searchNode.addListener(() {
       if (searchNode.hasFocus) justFocused = true;
     });
@@ -1815,6 +1828,40 @@ class _HomeState extends State<Home> with SingleTickerProviderStateMixin {
   }
 
   void open(Widget page) => Navigator.push(context, MaterialPageRoute(builder: (_) => page));
+
+  Future<void> openCompare() async {
+    final p = await SharedPreferences.getInstance();
+    final until = p.getInt('cmp_until') ?? 0;
+    if (until > DateTime.now().millisecondsSinceEpoch) {
+      if (mounted) open(const ComparePage());
+      return;
+    }
+    if (!mounted) return;
+    final ok = await showModalBottomSheet<bool>(
+      context: context,
+      backgroundColor: card,
+      builder: (c) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            const Icon(Icons.compare_arrows, size: 60, color: orange),
+            const SizedBox(height: 12),
+            Text(tr('compare'), style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
+            const SizedBox(height: 8),
+            Text(tr('adv_open'), textAlign: TextAlign.center, style: const TextStyle(color: Colors.white70)),
+            const SizedBox(height: 20),
+            FireButton(label: tr('adv_unlock'), onTap: () => Navigator.pop(c, true)),
+            TextButton(onPressed: () => Navigator.pop(c, false), child: Text(tr('later'))),
+          ]),
+        ),
+      ),
+    );
+    if (ok != true || !mounted) return;
+    Rewards.show(() async {
+      await p.setInt('cmp_until', DateTime.now().add(const Duration(minutes: 30)).millisecondsSinceEpoch);
+      if (mounted) open(const ComparePage());
+    });
+  }
 
   void reveal(Sensi s) {
     if (!mounted) return;
@@ -2251,7 +2298,7 @@ class _HomeState extends State<Home> with SingleTickerProviderStateMixin {
       tool(4, Icons.share, 'share_app', shareApp),
       tool(5, Icons.wifi_tethering, 'ping', () => open(const PingPage())),
       tool(6, Icons.health_and_safety, 'check', () => open(const CheckPage())),
-      tool(9, Icons.compare_arrows, 'compare', () => open(const ComparePage())),
+      tool(9, Icons.compare_arrows, 'compare', openCompare),
       tool(7, Icons.backup, 'backup', () => open(const BackupPage())),
       tool(8, Icons.settings, 'settings', () => open(const SettingsPage())),
       const SizedBox(height: 8),
@@ -3058,8 +3105,8 @@ class LogoPainter extends CustomPainter {
 }
 
 // ===== الأدوات =====
-const appVersion = 7;
-const versionName = '4.0.1';
+const appVersion = 8;
+const versionName = '4.0.2';
 // رابط Google Form، كيجي من version.json
 String requestForm = '';
 // رابط تحميل التطبيق، كيجي من version.json
@@ -3151,6 +3198,12 @@ const premiumFrames = <String>[
 List<String> premiumStyles(String name) =>
     [for (var i = 0; i < premiumFrames.length; i++) premiumFrames[i].replaceAll('{n}', styled(name, i % 10))];
 
+// أكثر من 200 زخرفة إضافية (كتتفتح بإعلان)
+List<String> moreStyles(String name) => [
+      for (var a = 0; a < alphabets.length; a++)
+        for (var f = 0; f < 14; f++) frames[(a * 5 + f * 5) % frames.length].replaceAll('{n}', styled(name, a)),
+    ];
+
 List<String> allStyles(String name, List<String> online) => [
       for (var i = 0; i < alphabets.length; i++) styled(name, i),
       for (var i = 0; i < frames.length; i++) frames[i].replaceAll('{n}', styled(name, i % 10)),
@@ -3215,7 +3268,7 @@ class _NameMakerState extends State<NameMaker> {
   void unlock() {
     Rewards.show(() async {
       final p = await SharedPreferences.getInstance();
-      await p.setInt('premium_until', DateTime.now().add(const Duration(hours: 24)).millisecondsSinceEpoch);
+      await p.setInt('premium_until', DateTime.now().add(const Duration(hours: 1)).millisecondsSinceEpoch);
       if (mounted) setState(() => unlocked = true);
     });
   }
@@ -3250,7 +3303,12 @@ class _NameMakerState extends State<NameMaker> {
 
   @override
   Widget build(BuildContext context) {
-    final list = onlyFavorites ? favorites : [if (unlocked) ...premiumStyles(name), ...allStyles(name, online)];
+    final everything = <String>{
+      if (unlocked) ...premiumStyles(name),
+      ...allStyles(name, online),
+      if (unlocked) ...moreStyles(name),
+    }.toList();
+    final list = onlyFavorites ? favorites : (unlocked ? everything : everything.take(10).toList());
     return Scaffold(
       appBar: AppBar(title: Text(tr('names')), backgroundColor: bg, actions: [
         IconButton(
@@ -3290,7 +3348,7 @@ class _NameMakerState extends State<NameMaker> {
                   Row(children: [
                     const Icon(Icons.lock, color: gold),
                     const SizedBox(width: 10),
-                    Expanded(child: Text(tr('premium'), style: const TextStyle(fontWeight: FontWeight.w900, color: gold))),
+                    Expanded(child: Text(tr('names_lock'), style: const TextStyle(fontWeight: FontWeight.w900, color: gold))),
                   ]),
                   const SizedBox(height: 10),
                   FireButton(label: tr('unlock'), onTap: unlock),
@@ -4345,7 +4403,32 @@ class _StatsPageState extends State<StatsPage> {
       ]),
       const SizedBox(height: 10),
       tile(Icons.favorite, tr('st_rate'), rate, Colors.pinkAccent),
-      const SizedBox(height: 18),
+      Builder(builder: (_) {
+        final bad = [for (final r in list) if (r.$4 >= 2 && r.$4 > r.$3) r];
+        bad.sort((a, b) => b.$4.compareTo(a.$4));
+        if (bad.isEmpty) return const SizedBox(height: 18);
+        return Container(
+          margin: const EdgeInsets.only(top: 14, bottom: 18),
+          padding: const EdgeInsets.all(14),
+          decoration: panel(Colors.redAccent.withValues(alpha: 0.6)),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Row(children: [
+              const Icon(Icons.rule, color: Colors.redAccent),
+              const SizedBox(width: 8),
+              Text(tr('st_review'), style: const TextStyle(fontWeight: FontWeight.w900, color: Colors.redAccent)),
+            ]),
+            const SizedBox(height: 8),
+            for (final r in bad.take(8))
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 3),
+                child: Row(children: [
+                  Expanded(child: Text(r.$1, textDirection: TextDirection.ltr)),
+                  Text('👍 ${r.$3}   👎 ${r.$4}', style: const TextStyle(fontSize: 12, color: Colors.white70)),
+                ]),
+              ),
+          ]),
+        );
+      }),
       for (final (i, r) in list.indexed)
         Entrance(
           index: i,
@@ -4682,9 +4765,76 @@ class _ChatPageState extends State<ChatPage> {
     );
   }
 
+  Future<void> addPhoneDialog() async {
+    final p = await SharedPreferences.getInstance();
+    final token = p.getString('admin_token') ?? '';
+    if (!mounted) return;
+    if (token.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr('adm_need_token'))));
+      return;
+    }
+    final lastUser = items.reversed.where((m) => m.$2 == 'user').map((m) => m.$1).firstOrNull ?? '';
+    final brand = TextEditingController();
+    final model = TextEditingController(text: lastUser.length > 40 ? '' : lastUser);
+    final level = TextEditingController(text: '3');
+    final hz = TextEditingController(text: 'b');
+    Widget field(TextEditingController c, String label) => Padding(
+          padding: const EdgeInsets.only(bottom: 8),
+          child: TextField(
+            controller: c,
+            textDirection: TextDirection.ltr,
+            decoration: InputDecoration(labelText: label, isDense: true),
+          ),
+        );
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (c) => AlertDialog(
+        title: Text(tr('adm_add')),
+        content: SingleChildScrollView(
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            field(brand, tr('adm_brand')),
+            field(model, tr('adm_model')),
+            field(level, '${tr('adm_level')} (1-5)'),
+            field(hz, '${tr('adm_hz')} (a / b / c)'),
+          ]),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(c, false), child: Text(tr('later'))),
+          FilledButton(onPressed: () => Navigator.pop(c, true), child: Text(tr('adm_add'))),
+        ],
+      ),
+    );
+    final b = brand.text.trim().replaceAll('|', ' '), mo = model.text.trim().replaceAll('|', ' ');
+    final lv = level.text.trim(), h = hz.text.trim().toLowerCase();
+    brand.dispose();
+    model.dispose();
+    level.dispose();
+    hz.dispose();
+    if (ok != true || !mounted) return;
+    if (b.isEmpty || mo.isEmpty || !['1', '2', '3', '4', '5'].contains(lv) || !['a', 'b', 'c'].contains(h)) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('${tr('adm_brand')} / ${tr('adm_model')} / ${tr('adm_level')} / ${tr('adm_hz')}')));
+      return;
+    }
+    try {
+      final next = await GitHub(token).addLine('phones.txt', '$b|$mo|$lv|$h|||');
+      await p.setString('extra', next);
+      phones = buildPhones(next);
+      final s = makeSensi(b, fullName(b, mo), int.parse(lv), h);
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+            content: Text('${s.name}: ${s.general} / ${s.redDot} / ${s.x2} / ${s.x4} / ${s.sniper} / ${s.look}',
+                textDirection: TextDirection.ltr)));
+      }
+    } catch (e) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('$e')));
+    }
+  }
+
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: Text(widget.title.isEmpty ? tr('contact') : widget.title), backgroundColor: bg),
+        appBar: AppBar(title: Text(widget.title.isEmpty ? tr('contact') : widget.title), backgroundColor: bg, actions: [
+          if (widget.admin) IconButton(icon: const Icon(Icons.add_to_home_screen, color: orange), onPressed: addPhoneDialog),
+        ]),
         body: Column(children: [
           Expanded(
             child: !loaded
@@ -4812,6 +4962,34 @@ Future<void> checkMessages() async {
 }
 
 final notifications = FlutterLocalNotificationsPlugin();
+
+bool notifAsked = false;
+
+Future<void> ensureNotifications(BuildContext context) async {
+  if (notifAsked) return;
+  notifAsked = true;
+  try {
+    final android = notifications.resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>();
+    await android?.createNotificationChannel(
+        const AndroidNotificationChannel('chat', 'Messages', importance: Importance.high));
+    await android?.createNotificationChannel(const AndroidNotificationChannel('tips', 'Daily tip'));
+    await android?.requestNotificationsPermission();
+    final enabled = await android?.areNotificationsEnabled() ?? true;
+    if (enabled || !context.mounted) return;
+    final go = await showDialog<bool>(
+      context: context,
+      builder: (c) => AlertDialog(
+        title: Text(tr('notif_title')),
+        content: Text(tr('notif_body')),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(c, false), child: Text(tr('later'))),
+          FilledButton(onPressed: () => Navigator.pop(c, true), child: Text(tr('notif_open'))),
+        ],
+      ),
+    );
+    if (go == true) await nativeChannel.invokeMethod('notifSettings');
+  } catch (_) {}
+}
 
 Future<void> initNotifications() async {
   try {
