@@ -8,3 +8,4 @@
 itel|S665L|2|b
 redmi|HOT 8|3|a|||
 -redmi|HOT 8
+Asus|ROG Phone 5|5|b|||
