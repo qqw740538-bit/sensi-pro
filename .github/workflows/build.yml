@@ -183,7 +183,7 @@ jobs:
           sed -i 's#<application#<uses-permission android:name="android.permission.POST_NOTIFICATIONS"/><uses-permission android:name="android.permission.VIBRATE"/><application#' android/app/src/main/AndroidManifest.xml
           sed -i 's#</application>#<meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="ca-app-pub-3940256099942544~3347511713"/></application>#' android/app/src/main/AndroidManifest.xml
       - name: Build
-        run: cd app && flutter build apk --release --target-platform android-arm,android-arm64 --split-debug-info=build/symbols --build-number=$GITHUB_RUN_NUMBER --build-name=4.0.2
+        run: cd app && flutter build apk --release --target-platform android-arm,android-arm64 --split-debug-info=build/symbols --build-number=$GITHUB_RUN_NUMBER --build-name=4.0.3
       - name: Check signature
         run: |
           APKSIGNER=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
