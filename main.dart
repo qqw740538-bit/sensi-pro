@@ -258,6 +258,34 @@ const texts = <String, List<String>>{
   'copy': ['نسخ الإعدادات', 'Copy settings', 'Copier les réglages'],
   'copied': ['تم النسخ ✅', 'Copied ✅', 'Copié ✅'],
   'note': ['قيم مقترحة كبداية، عدّلها حسب أسلوب لعبك.', 'Suggested starting values. Adjust them to your play style.', 'Valeurs de départ suggérées. Ajustez-les à votre jeu.'],
+  'sub_noname': ['(بلا اسم، يراه المدير فقط)', '(no name, only you can see it)', '(sans nom, visible par vous seul)'],
+  'sub_active': ['اشتراكك مفعّل ✅', 'Your subscription is active ✅', 'Abonnement actif ✅'],
+  'sub_until': ['ينتهي في', 'Ends on', 'Se termine le'],
+  'sub_want': ['اشتراك / دفعت', 'Subscribe / I paid', 'S\'abonner / J\'ai payé'],
+  'sub_msg': ['أريد الاشتراك. هذا إثبات الدفع:', 'I want to subscribe. Proof of payment:', 'Je veux m\'abonner. Preuve de paiement :'],
+  'sub_code': ['أدخل الكود', 'Enter your code', 'Entrez votre code'],
+  'sub_activate': ['تفعيل', 'Activate', 'Activer'],
+  'sub_ok': ['تم التفعيل ✅', 'Activated ✅', 'Activé ✅'],
+  'sub_bad': ['الكود غير صحيح', 'Wrong code', 'Code incorrect'],
+  'sub_used': ['هذا الكود مستعمل من قبل', 'This code was already used', 'Ce code a déjà été utilisé'],
+  'sub_expired': ['انتهت صلاحية الكود', 'This code has expired', 'Ce code a expiré'],
+  'sub_price': ['السعر', 'Price', 'Prix'],
+  'sub_copy': ['نسخ', 'Copy', 'Copier'],
+  'sub_preview': ['معاينة', 'Preview', 'Aperçu'],
+  'adm_sub': ['⭐ الاشتراك (الاسم والصفحة والسعر)', '⭐ Subscription (name, page, price)', '⭐ Abonnement (nom, page, prix)'],
+  'adm_sub_open': ['فتح محرر الاشتراك', 'Open subscription editor', 'Ouvrir l\'éditeur d\'abonnement'],
+  'adm_sub_title': ['اسم الزر (فارغ = مخفي عن الناس)', 'Button name (empty = hidden from users)', 'Nom du bouton (vide = masqué)'],
+  'adm_sub_days': ['عدد أيام الاشتراك', 'Subscription days', 'Jours d\'abonnement'],
+  'adm_sub_prefix': ['بداية الكود (مثل SX)', 'Code prefix (e.g. SX)', 'Début du code (ex. SX)'],
+  'adm_sub_color': ['لون الزر (مثل FF7A00)', 'Button color (e.g. FF7A00)', 'Couleur du bouton (ex. FF7A00)'],
+  'adm_sub_prices': ['الأسعار: سطر لكل بلد مثل MA=50 درهم، وسطر default=\$5', 'Prices: one line per country like MA=50 MAD, plus a line default=\$5', 'Prix : une ligne par pays comme MA=50 MAD, plus une ligne default=\$5'],
+  'adm_sub_add': ['إضافة:', 'Add:', 'Ajouter :'],
+  'adm_sub_h': ['عنوان', 'Heading', 'Titre'],
+  'adm_sub_t': ['نص', 'Text', 'Texte'],
+  'adm_sub_l': ['زر رابط', 'Link button', 'Bouton lien'],
+  'adm_sub_label': ['النص على الزر', 'Button label', 'Texte du bouton'],
+  'adm_gen_code': ['إنشاء كود اشتراك', 'Create subscription code', 'Créer un code d\'abonnement'],
+  'adm_code_fail': ['تعذر إنشاء الكود. حدّث قواعد Firestore ثم أعد المحاولة.', 'Could not create the code. Update the Firestore rules and retry.', 'Impossible de créer le code. Mettez à jour les règles Firestore.'],
 };
 
 const more = <String, Map<String, String>>{
@@ -1349,6 +1377,12 @@ Future<void> main() async {
   hapticOn = prefs.getBool('haptic') ?? true;
   fbKey = prefs.getString('fb_key') ?? '';
   fbProject = prefs.getString('fb_project') ?? '';
+  isAdminDevice = (prefs.getString('admin_code') ?? '').isNotEmpty && (prefs.getString('admin_token') ?? '').isNotEmpty;
+  subUntil = prefs.getInt('sub_until') ?? 0;
+  try {
+    final saved = jsonDecode(prefs.getString('cfg') ?? '{}');
+    if (saved is Map<String, dynamic>) cfg = saved;
+  } catch (_) {}
   await initNotifications();
   MobileAds.instance.initialize();
   runApp(const App());
@@ -1725,6 +1759,7 @@ class _HomeState extends State<Home> with SingleTickerProviderStateMixin {
     loadRewarded();
     Interstitials.load();
     Rewards.load();
+    loadConfig();
     startMsgWatch();
     Future.delayed(const Duration(seconds: 3), () {
       if (mounted) ensureNotifications(context);
@@ -2269,6 +2304,33 @@ class _HomeState extends State<Home> with SingleTickerProviderStateMixin {
     ];
   }
 
+  Widget subTile() => ValueListenableBuilder<int>(
+        valueListenable: configTick,
+        builder: (_, __, ___) {
+          final title = subTitle();
+          if (title.isEmpty && !isAdminDevice) return const SizedBox.shrink();
+          final c = subColor();
+          return Padding(
+            padding: const EdgeInsets.only(bottom: 14),
+            child: Press(
+              onTap: () => open(const SubPage()),
+              child: Container(
+                padding: const EdgeInsets.all(20),
+                decoration: panel(c.withValues(alpha: 0.6)),
+                child: Row(children: [
+                  Icon(subActive() ? Icons.verified : Icons.workspace_premium, color: c, size: 30),
+                  const SizedBox(width: 16),
+                  Expanded(
+                      child: Text(title.isEmpty ? tr('sub_noname') : title,
+                          style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold))),
+                  const Icon(Icons.chevron_right),
+                ]),
+              ),
+            ),
+          );
+        },
+      );
+
   List<Widget> toolList() {
     Widget tool(int i, IconData icon, String key, VoidCallback onTap) => Entrance(
           key: ValueKey('tool$i'),
@@ -2291,6 +2353,7 @@ class _HomeState extends State<Home> with SingleTickerProviderStateMixin {
           ),
         );
     return [
+      subTile(),
       tool(0, Icons.phonelink_setup, 'detect', detect),
       tool(1, Icons.menu_book, 'guide', () => Interstitials.then(() => open(const Guide()))),
       tool(2, Icons.text_fields, 'names', () => Interstitials.then(() => open(const NameMaker()))),
@@ -3105,8 +3168,8 @@ class LogoPainter extends CustomPainter {
 }
 
 // ===== الأدوات =====
-const appVersion = 8;
-const versionName = '4.0.2';
+const appVersion = 9;
+const versionName = '4.0.3';
 // رابط Google Form، كيجي من version.json
 String requestForm = '';
 // رابط تحميل التطبيق، كيجي من version.json
@@ -3860,6 +3923,429 @@ class _PickPhoneState extends State<PickPhone> {
   }
 }
 
+// ===== إعدادات عن بعد (config.json) + الاشتراك بالأكواد =====
+const configUrl = 'https://raw.githubusercontent.com/qqw740538-bit/sensi-pro/main/config.json';
+Map<String, dynamic> cfg = {};
+int subUntil = 0;
+bool isAdminDevice = false;
+final configTick = ValueNotifier<int>(0);
+final codePattern = RegExp(r'\b[A-Z0-9]{2,8}-[A-Z0-9]{6}\b');
+
+Map<String, dynamic> subCfg() {
+  final v = cfg['sub'];
+  return v is Map ? Map<String, dynamic>.from(v) : <String, dynamic>{};
+}
+
+String subTitle() => '${subCfg()['title'] ?? ''}'.trim();
+bool subActive() => subUntil > DateTime.now().millisecondsSinceEpoch;
+
+Color subColor() {
+  final h = '${subCfg()['color'] ?? ''}'.replaceAll('#', '').trim();
+  final n = int.tryParse(h.length == 6 ? 'FF$h' : h, radix: 16);
+  return n == null ? orange : Color(n);
+}
+
+// السعر حسب بلد الهاتف: سطر لكل بلد (MA=50 درهم) وسطر default
+String subPrice() {
+  final country = (WidgetsBinding.instance.platformDispatcher.locale.countryCode ?? '').toUpperCase();
+  var fallback = '';
+  for (final line in '${subCfg()['prices'] ?? ''}'.split('\n')) {
+    final eq = line.indexOf('=');
+    if (eq < 1) continue;
+    final k = line.substring(0, eq).trim().toUpperCase();
+    final v = line.substring(eq + 1).trim();
+    if (k == country) return v;
+    if (k == 'DEFAULT') fallback = v;
+  }
+  return fallback;
+}
+
+Future<void> loadConfig() async {
+  final text = await fetchText('$configUrl?t=${DateTime.now().millisecondsSinceEpoch}');
+  if (text == null) return;
+  try {
+    final data = jsonDecode(text);
+    if (data is Map<String, dynamic>) {
+      cfg = data;
+      final p = await SharedPreferences.getInstance();
+      await p.setString('cfg', text);
+      configTick.value++;
+    }
+  } catch (_) {}
+}
+
+String makeCode(String prefix) {
+  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  final r = Random.secure();
+  final p = prefix.trim().toUpperCase().replaceAll(RegExp(r'[^A-Z0-9]'), '');
+  return '${p.isEmpty ? 'SX' : p}-${List.generate(6, (_) => chars[r.nextInt(chars.length)]).join()}';
+}
+
+Future<String> activateCode(String raw) async {
+  final (res, until) = await Fb.redeem(raw);
+  if (res == 'ok') {
+    if (until <= DateTime.now().millisecondsSinceEpoch) return tr('sub_expired');
+    final p = await SharedPreferences.getInstance();
+    await p.setInt('sub_until', until);
+    subUntil = until;
+    configTick.value++;
+    return tr('sub_ok');
+  }
+  return switch (res) {
+    'used' => tr('sub_used'),
+    'offline' => tr('chat_off'),
+    _ => tr('sub_bad'),
+  };
+}
+
+class SubPage extends StatefulWidget {
+  const SubPage({super.key});
+  @override
+  State<SubPage> createState() => _SubPageState();
+}
+
+class _SubPageState extends State<SubPage> {
+  final code = TextEditingController();
+  bool busy = false;
+
+  @override
+  void dispose() {
+    code.dispose();
+    super.dispose();
+  }
+
+  Future<void> activate() async {
+    if (busy) return;
+    setState(() => busy = true);
+    final msg = await activateCode(code.text);
+    if (!mounted) return;
+    setState(() => busy = false);
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
+  }
+
+  Widget block(Map b, Color color) {
+    final t = '${b['t']}', v = '${b['v'] ?? ''}';
+    if (t == 'heading') {
+      return Padding(
+        padding: const EdgeInsets.only(top: 8, bottom: 10),
+        child: Text(v, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w900, color: gold)),
+      );
+    }
+    if (t == 'link') {
+      return Padding(
+        padding: const EdgeInsets.only(bottom: 10),
+        child: FilledButton.icon(
+          style: FilledButton.styleFrom(backgroundColor: color, minimumSize: const Size.fromHeight(48)),
+          icon: const Icon(Icons.open_in_new),
+          label: Text(v),
+          onPressed: () {
+            final u = Uri.tryParse('${b['u'] ?? ''}'.trim());
+            if (u != null && u.hasScheme) openLink(u);
+          },
+        ),
+      );
+    }
+    return Padding(padding: const EdgeInsets.only(bottom: 12), child: Text(v, style: const TextStyle(fontSize: 15, height: 1.6)));
+  }
+
+  String dateText(int ms) {
+    final d = DateTime.fromMillisecondsSinceEpoch(ms);
+    return '${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
+  }
+
+  @override
+  Widget build(BuildContext context) => ValueListenableBuilder<int>(
+        valueListenable: configTick,
+        builder: (_, __, ___) {
+          final title = subTitle();
+          final color = subColor();
+          final price = subPrice();
+          final list = (subCfg()['blocks'] as List?) ?? const [];
+          return Scaffold(
+            appBar: AppBar(title: Text(title.isEmpty ? tr('sub_noname') : title), backgroundColor: bg),
+            body: ListView(padding: const EdgeInsets.all(20), children: [
+              if (subActive())
+                Container(
+                  margin: const EdgeInsets.only(bottom: 16),
+                  padding: const EdgeInsets.all(16),
+                  decoration: panel(Colors.greenAccent.withValues(alpha: 0.6)),
+                  child: Column(children: [
+                    Text(tr('sub_active'), style: const TextStyle(fontSize: 17, fontWeight: FontWeight.bold)),
+                    const SizedBox(height: 4),
+                    Text('${tr('sub_until')} ${dateText(subUntil)}', style: const TextStyle(color: Colors.white70)),
+                  ]),
+                ),
+              if (price.isNotEmpty)
+                Container(
+                  margin: const EdgeInsets.only(bottom: 16),
+                  padding: const EdgeInsets.all(16),
+                  decoration: panel(color.withValues(alpha: 0.6)),
+                  child: Column(children: [
+                    Text(tr('sub_price'), style: const TextStyle(color: Colors.white70)),
+                    const SizedBox(height: 4),
+                    Text(price, style: TextStyle(fontSize: 30, fontWeight: FontWeight.w900, color: color)),
+                  ]),
+                ),
+              for (final b in list)
+                if (b is Map) block(b, color),
+              const SizedBox(height: 10),
+              FireButton(
+                label: tr('sub_want'),
+                onTap: () => openChat(context, initial: '${tr('sub_msg')} $title $price\n'),
+              ),
+              const SizedBox(height: 24),
+              Text(tr('sub_code'), style: const TextStyle(fontWeight: FontWeight.bold)),
+              const SizedBox(height: 8),
+              TextField(
+                controller: code,
+                textCapitalization: TextCapitalization.characters,
+                textDirection: TextDirection.ltr,
+                textAlign: TextAlign.center,
+                style: const TextStyle(fontSize: 20, letterSpacing: 2),
+                decoration: InputDecoration(
+                  hintText: 'XX-XXXXXX',
+                  filled: true,
+                  fillColor: card,
+                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: BorderSide.none),
+                ),
+              ),
+              const SizedBox(height: 10),
+              FilledButton(
+                style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(50)),
+                onPressed: activate,
+                child: busy
+                    ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
+                    : Text(tr('sub_activate')),
+              ),
+            ]),
+          );
+        },
+      );
+}
+
+// محرر الاشتراك (للمدير فقط): كيكتب config.json ف GitHub
+class SubEditor extends StatefulWidget {
+  final String token;
+  const SubEditor({super.key, required this.token});
+  @override
+  State<SubEditor> createState() => _SubEditorState();
+}
+
+class _SubEditorState extends State<SubEditor> {
+  final title = TextEditingController();
+  final days = TextEditingController(text: '30');
+  final prefix = TextEditingController(text: 'SX');
+  final color = TextEditingController();
+  final prices = TextEditingController();
+  List<Map<String, String>> blocks = [];
+  Map<String, dynamic> full = {};
+  bool busy = true, loaded = false;
+
+  GitHub get gh => GitHub(widget.token);
+
+  @override
+  void initState() {
+    super.initState();
+    load();
+  }
+
+  @override
+  void dispose() {
+    for (final c in [title, days, prefix, color, prices]) {
+      c.dispose();
+    }
+    super.dispose();
+  }
+
+  void say(String text) {
+    if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
+  }
+
+  Future<void> load() async {
+    if (mounted) setState(() => busy = true);
+    try {
+      final (text, _) = await gh.read('config.json');
+      if (text.trim().isNotEmpty) {
+        final d = jsonDecode(text);
+        if (d is Map<String, dynamic>) full = d;
+      }
+      final sub = full['sub'] is Map ? Map<String, dynamic>.from(full['sub'] as Map) : <String, dynamic>{};
+      title.text = '${sub['title'] ?? ''}';
+      days.text = '${sub['days'] ?? 30}';
+      prefix.text = '${sub['prefix'] ?? 'SX'}';
+      color.text = '${sub['color'] ?? ''}';
+      prices.text = '${sub['prices'] ?? ''}';
+      blocks = [];
+      for (final b in (sub['blocks'] as List? ?? [])) {
+        if (b is Map) blocks.add({for (final e in b.entries) '${e.key}': '${e.value}'});
+      }
+      loaded = true;
+    } catch (e) {
+      say('$e');
+    }
+    if (mounted) setState(() => busy = false);
+  }
+
+  Map<String, dynamic> draft() => {
+        'title': title.text.trim(),
+        'days': int.tryParse(days.text.trim()) ?? 30,
+        'prefix': prefix.text.trim().toUpperCase().replaceAll(RegExp(r'[^A-Z0-9]'), ''),
+        'color': color.text.trim(),
+        'prices': prices.text.trim(),
+        'blocks': blocks,
+      };
+
+  Future<void> save() async {
+    if (!loaded || busy) return;
+    final n = int.tryParse(days.text.trim());
+    if (n == null || n < 1) return say(tr('adm_sub_days'));
+    setState(() => busy = true);
+    try {
+      final (_, sha) = await gh.read('config.json');
+      final next = Map<String, dynamic>.from(full)..['sub'] = draft();
+      await gh.write('config.json', const JsonEncoder.withIndent('  ').convert(next), sha);
+      full = next;
+      cfg = next;
+      final p = await SharedPreferences.getInstance();
+      await p.setString('cfg', jsonEncode(next));
+      configTick.value++;
+      say(tr('adm_saved'));
+    } catch (e) {
+      say('$e');
+    }
+    if (mounted) setState(() => busy = false);
+  }
+
+  Future<void> preview() async {
+    final backup = cfg;
+    cfg = {...full, 'sub': draft()};
+    configTick.value++;
+    await Navigator.push(context, MaterialPageRoute(builder: (_) => const SubPage()));
+    cfg = backup;
+    configTick.value++;
+  }
+
+  Future<void> editBlock(int? index, String type) async {
+    final old = index == null ? <String, String>{'t': type} : blocks[index];
+    final t = old['t'] ?? type;
+    final v = TextEditingController(text: old['v'] ?? '');
+    final u = TextEditingController(text: old['u'] ?? '');
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (c) => AlertDialog(
+        title: Text(tr(t == 'link' ? 'adm_sub_l' : (t == 'heading' ? 'adm_sub_h' : 'adm_sub_t'))),
+        content: SingleChildScrollView(
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            TextField(
+              controller: v,
+              minLines: 1,
+              maxLines: 8,
+              decoration: InputDecoration(labelText: t == 'link' ? tr('adm_sub_label') : null),
+            ),
+            if (t == 'link')
+              TextField(
+                controller: u,
+                textDirection: TextDirection.ltr,
+                decoration: const InputDecoration(labelText: 'https://...'),
+              ),
+          ]),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(c, false), child: Text(tr('later'))),
+          FilledButton(onPressed: () => Navigator.pop(c, true), child: Text(tr('adm_save'))),
+        ],
+      ),
+    );
+    if (ok != true || !mounted) return;
+    final block = <String, String>{'t': t, 'v': v.text.trim(), if (t == 'link') 'u': u.text.trim()};
+    setState(() {
+      if (index == null) {
+        blocks.add(block);
+      } else {
+        blocks[index] = block;
+      }
+    });
+  }
+
+  Widget fld(TextEditingController c, String label, {int lines = 1, bool ltr = false}) => Padding(
+        padding: const EdgeInsets.only(bottom: 10),
+        child: TextField(
+          controller: c,
+          minLines: lines,
+          maxLines: lines == 1 ? 1 : 8,
+          textDirection: ltr ? TextDirection.ltr : null,
+          decoration: InputDecoration(
+            labelText: label,
+            filled: true,
+            fillColor: card,
+            border: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide.none),
+          ),
+        ),
+      );
+
+  Widget ib(IconData icon, VoidCallback? onTap) =>
+      IconButton(icon: Icon(icon, size: 20), onPressed: onTap, visualDensity: VisualDensity.compact);
+
+  Widget blockRow(int i) {
+    final b = blocks[i];
+    final t = b['t'] ?? 'text';
+    return Container(
+      margin: const EdgeInsets.only(bottom: 8),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      decoration: panel(null),
+      child: Row(children: [
+        Icon(t == 'link' ? Icons.link : (t == 'heading' ? Icons.title : Icons.notes), color: orange),
+        const SizedBox(width: 8),
+        Expanded(child: Text(b['v'] ?? '', maxLines: 2, overflow: TextOverflow.ellipsis)),
+        ib(Icons.arrow_upward, i == 0 ? null : () => setState(() => blocks.insert(i - 1, blocks.removeAt(i)))),
+        ib(Icons.arrow_downward,
+            i == blocks.length - 1 ? null : () => setState(() => blocks.insert(i + 1, blocks.removeAt(i)))),
+        ib(Icons.edit, () => editBlock(i, t)),
+        ib(Icons.delete_outline, () => setState(() => blocks.removeAt(i))),
+      ]),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+        appBar: AppBar(title: Text(tr('adm_sub')), backgroundColor: bg, actions: [
+          IconButton(icon: const Icon(Icons.visibility, color: orange), tooltip: tr('sub_preview'), onPressed: loaded ? preview : null),
+          IconButton(icon: const Icon(Icons.save, color: orange), onPressed: save),
+        ]),
+        body: !loaded
+            ? Center(
+                child: busy
+                    ? const CircularProgressIndicator(color: orange)
+                    : FilledButton(onPressed: load, child: Text(tr('adm_read'))))
+            : ListView(padding: const EdgeInsets.all(16), children: [
+                if (busy) const Padding(padding: EdgeInsets.only(bottom: 12), child: LinearProgressIndicator(color: orange)),
+                fld(title, tr('adm_sub_title')),
+                fld(days, tr('adm_sub_days'), ltr: true),
+                fld(prefix, tr('adm_sub_prefix'), ltr: true),
+                fld(color, tr('adm_sub_color'), ltr: true),
+                fld(prices, tr('adm_sub_prices'), lines: 4, ltr: true),
+                const SizedBox(height: 6),
+                for (var i = 0; i < blocks.length; i++) blockRow(i),
+                Text(tr('adm_sub_add'), style: const TextStyle(color: Colors.white70)),
+                const SizedBox(height: 6),
+                Wrap(spacing: 8, runSpacing: 8, children: [
+                  OutlinedButton.icon(
+                      icon: const Icon(Icons.title), label: Text(tr('adm_sub_h')), onPressed: () => editBlock(null, 'heading')),
+                  OutlinedButton.icon(
+                      icon: const Icon(Icons.notes), label: Text(tr('adm_sub_t')), onPressed: () => editBlock(null, 'text')),
+                  OutlinedButton.icon(
+                      icon: const Icon(Icons.link), label: Text(tr('adm_sub_l')), onPressed: () => editBlock(null, 'link')),
+                ]),
+                const SizedBox(height: 20),
+                FilledButton(
+                  style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(50)),
+                  onPressed: save,
+                  child: Text(tr('adm_save')),
+                ),
+              ]),
+      );
+}
+
 // ===== شاشة التحكم (داخل التطبيق فقط) =====
 // بلا مفتاح GitHub حتى واحد ما يقدر يبدل والو
 const repoApi = 'https://api.github.com/repos/qqw740538-bit/sensi-pro/contents/';
@@ -4002,6 +4488,8 @@ class _AdminState extends State<Admin> {
         await github.read('version.json');
         final p = await SharedPreferences.getInstance();
         await p.setString('admin_token', f('token').text.trim());
+        isAdminDevice = true;
+        configTick.value++;
       }, tr('adm_saved'));
 
   Future<void> savePhones(String line) async {
@@ -4235,6 +4723,13 @@ class _AdminState extends State<Admin> {
             input('v_fb_key', tr('adm_fb_key')),
             input('v_fb_project', tr('adm_fb_project')),
             action(tr('adm_save'), saveVersion),
+          ]),
+          section(Icons.workspace_premium, tr('adm_sub'), [
+            action(tr('adm_sub_open'), () {
+              final t = f('token').text.trim();
+              if (t.isEmpty) return say(tr('adm_need_token'));
+              Navigator.push(context, MaterialPageRoute(builder: (_) => SubEditor(token: t)));
+            }),
           ]),
           section(Icons.cloud, tr('adm_firebase'), [
             Text('${tr('adm_uid')}:', style: const TextStyle(color: Colors.white70)),
@@ -4606,6 +5101,43 @@ class Fb {
     return list;
   }
 
+  // كيرجع (النتيجة، نهاية الاشتراك): ok / used / bad / offline
+  static Future<(String, int)> redeem(String raw) async {
+    final code = raw.trim().toUpperCase().replaceAll(RegExp(r'[^A-Z0-9\-]'), '');
+    if (code.length < 5) return ('bad', 0);
+    if (!await ensure()) return ('offline', 0);
+    final r = await call('GET', '$base/codes/$code');
+    if (r == null) return ('bad', 0);
+    final f = r['fields'] as Map? ?? {};
+    final used = text(f, 'used');
+    final days = number(f, 'days');
+    if (used.isNotEmpty) {
+      return used == uidValue ? ('ok', number(f, 'until')) : ('used', 0);
+    }
+    if (days < 1) return ('bad', 0);
+    final until = DateTime.now().millisecondsSinceEpoch + days * 86400000;
+    final stamp = Uri.encodeQueryComponent('${r['updateTime'] ?? ''}');
+    final done = await call('PATCH',
+        '$base/codes/$code?updateMask.fieldPaths=used&updateMask.fieldPaths=until&currentDocument.updateTime=$stamp',
+        body: {
+          'fields': {'used': s(uidValue ?? ''), 'until': i(until)}
+        });
+    return done == null ? ('bad', 0) : ('ok', until);
+  }
+
+  static Future<bool> createCode(String code, int days) async {
+    if (!await login()) return false;
+    final r = await call('POST', '$base/codes?documentId=$code', body: {
+      'fields': {
+        'days': i(days),
+        'used': s(''),
+        'until': i(0),
+        't': i(DateTime.now().millisecondsSinceEpoch),
+      }
+    });
+    return r != null;
+  }
+
   // (ناسبتني، ما ناسبتنيش)
   static Future<(int, int)?> rating(String name) async {
     if (!await login()) return null;
@@ -4659,6 +5191,15 @@ service cloud.firestore {
     }
     match /phones/{id} {
       allow read, write: if request.auth != null;
+    }
+    match /codes/{code} {
+      allow get: if request.auth != null;
+      allow list, create, delete: if isAdmin();
+      allow update: if request.auth != null
+        && resource.data.used == ''
+        && request.resource.data.used == request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['used', 'until'])
+        && request.resource.data.until <= request.time.toMillis() + resource.data.days * 86400000 + 86400000;
     }
   }
 }
@@ -4749,6 +5290,7 @@ class _ChatPageState extends State<ChatPage> {
 
   Widget bubble((String, String, int) m) {
     final mine = widget.admin ? m.$2 == 'admin' : m.$2 == 'user';
+    final String? found = (!widget.admin && m.$2 == 'admin') ? codePattern.firstMatch(m.$1)?.group(0) : null;
     return Align(
       alignment: mine ? AlignmentDirectional.centerEnd : AlignmentDirectional.centerStart,
       child: Container(
@@ -4760,9 +5302,62 @@ class _ChatPageState extends State<ChatPage> {
           color: mine ? null : card,
           borderRadius: BorderRadius.circular(18),
         ),
-        child: Text(m.$1),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+          Text(m.$1),
+          if (found != null)
+            Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: Wrap(spacing: 8, runSpacing: 4, children: [
+                OutlinedButton.icon(
+                  icon: const Icon(Icons.copy, size: 16),
+                  label: Text(tr('sub_copy')),
+                  onPressed: () {
+                    Clipboard.setData(ClipboardData(text: found));
+                    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr('copied'))));
+                  },
+                ),
+                FilledButton.icon(
+                  icon: const Icon(Icons.verified, size: 16),
+                  label: Text(tr('sub_activate')),
+                  onPressed: () async {
+                    final msg = await activateCode(found);
+                    if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
+                  },
+                ),
+              ]),
+            ),
+        ]),
       ),
     );
+  }
+
+  Future<void> giveCode() async {
+    final days = TextEditingController(text: '${int.tryParse('${subCfg()['days'] ?? 30}') ?? 30}');
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (c) => AlertDialog(
+        title: Text(tr('adm_gen_code')),
+        content: TextField(
+            controller: days,
+            keyboardType: TextInputType.number,
+            decoration: InputDecoration(labelText: tr('adm_sub_days'))),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(c, false), child: Text(tr('later'))),
+          FilledButton(onPressed: () => Navigator.pop(c, true), child: Text(tr('adm_gen_code'))),
+        ],
+      ),
+    );
+    final d = int.tryParse(days.text.trim()) ?? 0;
+    if (ok != true || !mounted) return;
+    void say(String t) => ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(t)));
+    if (d < 1 || d > 3650) return say(tr('adm_sub_days'));
+    final code = makeCode('${subCfg()['prefix'] ?? 'SX'}');
+    if (!await Fb.createCode(code, d)) return say(tr('adm_code_fail'));
+    final title = subTitle();
+    final sent = await Fb.send(widget.uid, '${title.isEmpty ? '' : '$title\n'}🔑 $code\n⏳ ${d}d', 'admin');
+    if (!mounted) return;
+    say(sent ? '$code ✅' : tr('chat_off'));
+    await refresh();
   }
 
   Future<void> addPhoneDialog() async {
@@ -4833,6 +5428,7 @@ class _ChatPageState extends State<ChatPage> {
   @override
   Widget build(BuildContext context) => Scaffold(
         appBar: AppBar(title: Text(widget.title.isEmpty ? tr('contact') : widget.title), backgroundColor: bg, actions: [
+          if (widget.admin) IconButton(icon: const Icon(Icons.card_giftcard, color: orange), onPressed: giveCode),
           if (widget.admin) IconButton(icon: const Icon(Icons.add_to_home_screen, color: orange), onPressed: addPhoneDialog),
         ]),
         body: Column(children: [
