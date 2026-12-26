@@ -45,6 +45,12 @@
         "v": "Pay $6 - 30 days",
         "u": "https://paypal.me/MohamedElouaddar/6USD"
       }
+    ],
+    "active_blocks": [
+      {
+        "t": "heading",
+        "v": "test"
+      }
     ]
   }
 }
