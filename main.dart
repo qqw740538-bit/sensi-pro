@@ -258,6 +258,50 @@ const texts = <String, List<String>>{
   'copy': ['نسخ الإعدادات', 'Copy settings', 'Copier les réglages'],
   'copied': ['تم النسخ ✅', 'Copied ✅', 'Copié ✅'],
   'note': ['قيم مقترحة كبداية، عدّلها حسب أسلوب لعبك.', 'Suggested starting values. Adjust them to your play style.', 'Valeurs de départ suggérées. Ajustez-les à votre jeu.'],
+  'need_net': ['هذه الميزة تحتاج اتصالاً بالإنترنت. شغّل الإنترنت وحاول مرة أخرى.', 'This feature needs an internet connection. Turn it on and try again.', 'Cette fonction nécessite une connexion Internet. Activez-la et réessayez.'],
+  'pick_color': ['اختر اللون', 'Pick a color', 'Choisir une couleur'],
+  'color_default': ['الافتراضي', 'Default', 'Par défaut'],
+  'sub_pay': ['ادفع', 'Pay', 'Payer'],
+  'al_s': ['البداية', 'Start', 'Début'],
+  'al_c': ['الوسط', 'Center', 'Centre'],
+  'al_e': ['النهاية', 'End', 'Fin'],
+  'f_title': ['العنوان', 'Title', 'Titre'],
+  'f_text': ['النص', 'Text', 'Texte'],
+  'f_color': ['اللون', 'Color', 'Couleur'],
+  'f_size': ['الحجم', 'Size', 'Taille'],
+  'f_height': ['الارتفاع', 'Height', 'Hauteur'],
+  'f_badge': ['شارة (مثل: الأوفر)', 'Badge (e.g. Best value)', 'Badge (ex. Le plus avantageux)'],
+  'f_plan_name': ['اسم الخطة (مثل: 7 أيام)', 'Plan name (e.g. 7 days)', 'Nom de l\'offre (ex. 7 jours)'],
+  'f_end': ['ينتهي العرض', 'Offer ends', 'Fin de l\'offre'],
+  'f_pick_end': ['اختر التاريخ والوقت', 'Pick date and time', 'Choisir la date et l\'heure'],
+  'f_img': ['رابط الصورة', 'Image link', 'Lien de l\'image'],
+  'blk_heading': ['عنوان', 'Heading', 'Titre'],
+  'blk_text': ['نص', 'Text', 'Texte'],
+  'blk_link': ['زر رابط', 'Link button', 'Bouton lien'],
+  'blk_card': ['بطاقة', 'Card', 'Carte'],
+  'blk_banner': ['بانر ملوّن', 'Color banner', 'Bannière'],
+  'blk_plan': ['خطة اشتراك', 'Subscription plan', 'Offre d\'abonnement'],
+  'blk_offer': ['عرض بعدّاد تنازلي', 'Countdown offer', 'Offre à compte à rebours'],
+  'blk_image': ['صورة', 'Image', 'Image'],
+  'blk_space': ['مسافة فارغة', 'Empty space', 'Espace vide'],
+  'blk_d_heading': ['عنوان كبير بلون وحجم تختارهما', 'Big title with your color and size', 'Grand titre'],
+  'blk_d_text': ['فقرة نص عادية', 'Plain paragraph', 'Paragraphe simple'],
+  'blk_d_link': ['زر يفتح رابطاً', 'Button that opens a link', 'Bouton qui ouvre un lien'],
+  'blk_d_card': ['بطاقة بإطار ملوّن وعنوان ونص', 'Bordered card with title and text', 'Carte avec cadre coloré'],
+  'blk_d_banner': ['شريط ملوّن لإعلان مهم', 'Colored bar for an announcement', 'Bandeau coloré'],
+  'blk_d_plan': ['بطاقة خطة بالاسم والسعر وزر الدفع', 'Plan card with name, price and pay button', 'Carte d\'offre avec prix et bouton'],
+  'blk_d_offer': ['عرض محدود الوقت بعدّاد حي', 'Limited-time offer with live countdown', 'Offre limitée avec compte à rebours'],
+  'blk_d_image': ['صورة من رابط', 'Image from a link', 'Image depuis un lien'],
+  'blk_d_space': ['فراغ بين القطع', 'Space between pieces', 'Espace entre les éléments'],
+  'adm_add_piece': ['إضافة قطعة', 'Add a piece', 'Ajouter un élément'],
+  'adm_publish': ['نشر للجميع', 'Publish to everyone', 'Publier pour tous'],
+  'adm_draft_btn': ['حفظ مسودة', 'Save draft', 'Enregistrer le brouillon'],
+  'adm_draft_saved': ['تم حفظ المسودة ✅', 'Draft saved ✅', 'Brouillon enregistré ✅'],
+  'adm_draft_ask': ['لديك مسودة غير منشورة. هل تسترجعها؟', 'You have an unpublished draft. Restore it?', 'Vous avez un brouillon non publié. Le restaurer ?'],
+  'adm_history': ['النسخ السابقة', 'Previous versions', 'Versions précédentes'],
+  'adm_restore_q': ['العودة لهذه النسخة؟ (سيتم نشرها للجميع)', 'Go back to this version? (it will be published to everyone)', 'Revenir à cette version ? (elle sera publiée pour tous)'],
+  'adm_no_history': ['لا توجد نسخ سابقة بعد', 'No previous versions yet', 'Pas encore de versions précédentes'],
+  'adm_restored': ['تمت العودة للنسخة السابقة ✅', 'Restored ✅', 'Version restaurée ✅'],
   'adm_page_visitor': ['صفحة الزوار (قبل الاشتراك)', 'Visitors page (before subscribing)', 'Page visiteurs (avant abonnement)'],
   'adm_page_active': ['صفحة المشتركين', 'Subscribers page', 'Page abonnés'],
   'adm_page_hint': ['إن تُركت فارغة يرى المشترك الصفحة العادية.', 'If left empty, subscribers see the normal page.', 'Si vide, les abonnés voient la page normale.'],
@@ -280,7 +324,7 @@ const texts = <String, List<String>>{
   'adm_sub_title': ['اسم الزر (فارغ = مخفي عن الناس)', 'Button name (empty = hidden from users)', 'Nom du bouton (vide = masqué)'],
   'adm_sub_days': ['عدد أيام الاشتراك', 'Subscription days', 'Jours d\'abonnement'],
   'adm_sub_prefix': ['بداية الكود (مثل SX)', 'Code prefix (e.g. SX)', 'Début du code (ex. SX)'],
-  'adm_sub_color': ['لون الزر (مثل FF7A00)', 'Button color (e.g. FF7A00)', 'Couleur du bouton (ex. FF7A00)'],
+  'adm_sub_color': ['لون الزر', 'Button color', 'Couleur du bouton'],
   'adm_sub_prices': ['الأسعار: سطر لكل بلد مثل MA=50 درهم، وسطر default=\$5', 'Prices: one line per country like MA=50 MAD, plus a line default=\$5', 'Prix : une ligne par pays comme MA=50 MAD, plus une ligne default=\$5'],
   'adm_sub_add': ['إضافة:', 'Add:', 'Ajouter :'],
   'adm_sub_h': ['عنوان', 'Heading', 'Titre'],
@@ -1617,6 +1661,7 @@ class App extends StatelessWidget {
   @override
   Widget build(BuildContext context) => MaterialApp(
         title: 'Sensi X',
+        scaffoldMessengerKey: messengerKey,
         debugShowCheckedModeBanner: false,
         theme: ThemeData(
           brightness: Brightness.dark,
@@ -1943,6 +1988,10 @@ class _HomeState extends State<Home> with SingleTickerProviderStateMixin {
     );
     busy = false;
     if (ok != true || !mounted) return;
+    if (!await hasInternet()) {
+      toast(tr('need_net'));
+      return;
+    }
 
     final ad = rewarded;
     rewarded = null;
@@ -1989,32 +2038,7 @@ class _HomeState extends State<Home> with SingleTickerProviderStateMixin {
                 child: TextButton.icon(
                   icon: const Icon(Icons.info_outline, size: 18),
                   label: Text(tr('about')),
-                  onPressed: () => showDialog(
-                    context: context,
-                    builder: (c) => AlertDialog(
-                      title: const Text('Sensi X', textAlign: TextAlign.center),
-                      content: Column(mainAxisSize: MainAxisSize.min, children: [
-                        const Icon(Icons.gps_fixed, size: 56, color: orange),
-                        const SizedBox(height: 16),
-                        GestureDetector(
-                          behavior: HitTestBehavior.opaque,
-                          onTap: () {
-                            if (++secretTaps < 7) return;
-                            secretTaps = 0;
-                            Navigator.pop(c);
-                            openAdmin(context);
-                          },
-                          child: Padding(
-                            padding: const EdgeInsets.all(8),
-                            child: Text('${tr('version')}: $versionName'),
-                          ),
-                        ),
-                        Text('${tr('phones_total')}: ${phones.length}'),
-                        Text('${tr('langs')}: ${languages.length}', textAlign: TextAlign.center),
-                      ]),
-                      actions: [TextButton(onPressed: () => Navigator.pop(c), child: Text(tr('ok')))],
-                    ),
-                  ),
+                  onPressed: openAbout,
                 ),
               ),
               ],
@@ -2028,6 +2052,71 @@ class _HomeState extends State<Home> with SingleTickerProviderStateMixin {
                       width: banner!.size.width.toDouble(), child: AdWidget(ad: banner!)))))
             : null,
       );
+
+  Widget aboutRow(BuildContext c, IconData icon, String label, VoidCallback onTap) => Container(
+        margin: const EdgeInsets.only(bottom: 8),
+        decoration: panel(),
+        child: ListTile(
+          leading: Icon(icon, color: orange),
+          title: Text(label),
+          trailing: const Icon(Icons.chevron_right),
+          onTap: () {
+            Navigator.pop(c);
+            onTap();
+          },
+        ),
+      );
+
+  void openAbout() {
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: card,
+      isScrollControlled: true,
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(28))),
+      builder: (c) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(24, 12, 24, 24),
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            Container(
+              width: 44,
+              height: 5,
+              decoration: BoxDecoration(color: Colors.white24, borderRadius: BorderRadius.circular(3)),
+            ),
+            const SizedBox(height: 22),
+            Container(
+              width: 84,
+              height: 84,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                gradient: fire,
+                boxShadow: [BoxShadow(color: red.withValues(alpha: 0.4), blurRadius: 24)],
+              ),
+              child: const Icon(Icons.gps_fixed, size: 44, color: Colors.white),
+            ),
+            const SizedBox(height: 14),
+            const Text('Sensi X', style: TextStyle(fontSize: 24, fontWeight: FontWeight.w900)),
+            GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: () {
+                if (++secretTaps < 7) return;
+                secretTaps = 0;
+                Navigator.pop(c);
+                openAdmin(context);
+              },
+              child: Padding(
+                padding: const EdgeInsets.all(10),
+                child: Text('${tr('version')} $versionName', style: const TextStyle(color: Colors.white60)),
+              ),
+            ),
+            const SizedBox(height: 6),
+            aboutRow(c, Icons.description_outlined, tr('w_terms'), () => open(const LegalPage(terms: true))),
+            aboutRow(c, Icons.privacy_tip_outlined, tr('w_privacy'), () => open(const LegalPage(terms: false))),
+            aboutRow(c, Icons.support_agent, tr('contact'), requestPhone),
+          ]),
+        ),
+      ),
+    );
+  }
 
   // الخط البرتقالي كينزلق بنعومة بين التبويبات
   Widget tabs() => Container(
@@ -3171,8 +3260,8 @@ class LogoPainter extends CustomPainter {
 }
 
 // ===== الأدوات =====
-const appVersion = 10;
-const versionName = '4.0.4';
+const appVersion = 11;
+const versionName = '4.0.5';
 // رابط Google Form، كيجي من version.json
 String requestForm = '';
 // رابط تحميل التطبيق، كيجي من version.json
@@ -4027,41 +4116,7 @@ class _SubPageState extends State<SubPage> {
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
   }
 
-  Widget block(Map b, Color color) {
-    final t = '${b['t']}', v = '${b['v'] ?? ''}';
-    final latin = RegExp(r'[A-Za-z]').hasMatch(v) && !RegExp(r'[\u0600-\u06FF]').hasMatch(v);
-    final dir = latin ? TextDirection.ltr : null;
-    if (t == 'heading') {
-      return Padding(
-        padding: const EdgeInsets.only(top: 8, bottom: 10),
-        child: Text(v,
-            textDirection: dir,
-            textAlign: latin ? TextAlign.left : null,
-            style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w900, color: gold)),
-      );
-    }
-    if (t == 'link') {
-      return Padding(
-        padding: const EdgeInsets.only(bottom: 10),
-        child: FilledButton.icon(
-          style: FilledButton.styleFrom(backgroundColor: color, minimumSize: const Size.fromHeight(48)),
-          icon: const Icon(Icons.open_in_new),
-          label: Text(v, textDirection: dir),
-          onPressed: () {
-            final u = Uri.tryParse('${b['u'] ?? ''}'.trim());
-            if (u != null && u.hasScheme) openLink(u);
-          },
-        ),
-      );
-    }
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
-      child: Text(v,
-          textDirection: dir,
-          textAlign: latin ? TextAlign.left : null,
-          style: const TextStyle(fontSize: 15, height: 1.6)),
-    );
-  }
+  Widget block(Map b, Color color) => blockWidget(b, color);
 
   String dateText(int ms) {
     final d = DateTime.fromMillisecondsSinceEpoch(ms);
@@ -4145,7 +4200,499 @@ class _SubPageState extends State<SubPage> {
       );
 }
 
-// محرر الاشتراك (للمدير فقط): كيكتب config.json ف GitHub
+// ===== أدوات مشتركة: الألوان، الإنترنت، التنبيه =====
+final messengerKey = GlobalKey<ScaffoldMessengerState>();
+
+void toast(String text) => messengerKey.currentState?.showSnackBar(SnackBar(content: Text(text)));
+
+Future<bool> hasInternet() async {
+  for (final host in const ['google.com', 'cloudflare.com']) {
+    try {
+      final r = await InternetAddress.lookup(host).timeout(const Duration(seconds: 3));
+      if (r.isNotEmpty && r.first.rawAddress.isNotEmpty) return true;
+    } catch (_) {}
+  }
+  return false;
+}
+
+List<int>? parseRgb(String h) {
+  final x = h.replaceAll('#', '').trim();
+  if (x.length != 6) return null;
+  final n = int.tryParse(x, radix: 16);
+  if (n == null) return null;
+  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+}
+
+Color? parseHex(String h) {
+  final r = parseRgb(h);
+  return r == null ? null : Color.fromARGB(255, r[0], r[1], r[2]);
+}
+
+String toHex(int r, int g, int b) => [r, g, b].map((v) => v.toRadixString(16).padLeft(2, '0')).join().toUpperCase();
+
+Color onColor(Color c) => c.computeLuminance() > 0.6 ? Colors.black : Colors.white;
+
+const palette = <int>[
+  0xFFFF3B30, 0xFFFF7A00, 0xFFFF9F0A, 0xFFFFC400, 0xFFFFD60A, 0xFF34C759, 0xFF30D158, 0xFF00C7BE, 0xFF64D2FF, 0xFF32ADE6,
+  0xFF007AFF, 0xFF0A84FF, 0xFF5856D6, 0xFFAF52DE, 0xFFBF5AF2, 0xFFFF2D55, 0xFFA2845E, 0xFF8E8E93, 0xFFFFFFFF, 0xFF000000,
+];
+
+// منتقي الألوان: ألوان جاهزة + 3 منزلقات. كيرجع '' للون الافتراضي، وnull إلى تسدات النافذة
+Future<String?> pickColor(BuildContext context, String current) {
+  final start = parseRgb(current) ?? [255, 122, 0];
+  var r = start[0], g = start[1], b = start[2];
+  return showDialog<String>(
+    context: context,
+    builder: (c) => StatefulBuilder(
+      builder: (c, set) => AlertDialog(
+        title: Text(tr('pick_color')),
+        content: SingleChildScrollView(
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            Container(
+              height: 54,
+              decoration: BoxDecoration(color: Color.fromARGB(255, r, g, b), borderRadius: BorderRadius.circular(14)),
+            ),
+            const SizedBox(height: 14),
+            Wrap(spacing: 8, runSpacing: 8, children: [
+              for (final p in palette)
+                GestureDetector(
+                  onTap: () => set(() {
+                    r = (p >> 16) & 255;
+                    g = (p >> 8) & 255;
+                    b = p & 255;
+                  }),
+                  child: Container(
+                    width: 34,
+                    height: 34,
+                    decoration: BoxDecoration(color: Color(p), shape: BoxShape.circle, border: Border.all(color: Colors.white24)),
+                  ),
+                ),
+            ]),
+            const SizedBox(height: 8),
+            Slider(value: r.toDouble(), min: 0, max: 255, activeColor: Colors.red, onChanged: (v) => set(() => r = v.round())),
+            Slider(value: g.toDouble(), min: 0, max: 255, activeColor: Colors.green, onChanged: (v) => set(() => g = v.round())),
+            Slider(value: b.toDouble(), min: 0, max: 255, activeColor: Colors.blue, onChanged: (v) => set(() => b = v.round())),
+          ]),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(c, ''), child: Text(tr('color_default'))),
+          FilledButton(onPressed: () => Navigator.pop(c, toHex(r, g, b)), child: Text(tr('ok'))),
+        ],
+      ),
+    ),
+  );
+}
+
+// ===== القطع الجاهزة =====
+double numOf(Map b, String k, double d) => double.tryParse('${b[k] ?? ''}') ?? d;
+
+bool isLatin(String s) {
+  final m = RegExp(r'[A-Za-z\u0600-\u06FF]').firstMatch(s);
+  return m != null && RegExp(r'[A-Za-z]').hasMatch(m.group(0)!);
+}
+
+TextAlign alignOf(Map b, [String d = 's']) => switch ('${b['al'] ?? d}') {
+      'c' => TextAlign.center,
+      'e' => TextAlign.end,
+      _ => TextAlign.start,
+    };
+
+Widget txt(String s, TextStyle style, {TextAlign align = TextAlign.start}) =>
+    Text(s, textDirection: isLatin(s) ? TextDirection.ltr : null, textAlign: align, style: style);
+
+// كل سطر كيتحدد اتجاهو بوحدو، باش النقطة والأرقام يجيو فبلاصتهم
+Widget lines(String s, TextStyle style, {TextAlign align = TextAlign.start}) => Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (final l in s.split('\n'))
+          l.trim().isEmpty ? SizedBox(height: (style.fontSize ?? 14) * 0.6) : txt(l, style, align: align),
+      ],
+    );
+
+Widget blockWidget(Map b, Color accent) {
+  final t = '${b['t']}';
+  final v = '${b['v'] ?? ''}', d = '${b['d'] ?? ''}', u = '${b['u'] ?? ''}', x = '${b['x'] ?? ''}';
+  final c = parseHex('${b['c'] ?? ''}');
+  void go() {
+    final uri = Uri.tryParse(u.trim());
+    if (uri != null && uri.hasScheme) openLink(uri);
+  }
+
+  if (t == 'heading') {
+    return Padding(
+      padding: const EdgeInsets.only(top: 8, bottom: 10),
+      child: lines(v, TextStyle(fontSize: numOf(b, 'fs', 20), fontWeight: FontWeight.w900, color: c ?? gold), align: alignOf(b)),
+    );
+  }
+  if (t == 'link') {
+    final base = c ?? accent;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: FilledButton.icon(
+        style: FilledButton.styleFrom(
+            backgroundColor: base, foregroundColor: onColor(base), minimumSize: const Size.fromHeight(48)),
+        icon: const Icon(Icons.open_in_new),
+        label: Text(v, textDirection: isLatin(v) ? TextDirection.ltr : null),
+        onPressed: go,
+      ),
+    );
+  }
+  if (t == 'card') {
+    final base = c ?? gold;
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: u.trim().isEmpty ? null : go,
+      child: Container(
+        width: double.infinity,
+        margin: const EdgeInsets.only(bottom: 12),
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: card,
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(color: base.withValues(alpha: 0.8), width: 1.5),
+        ),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          lines(v, TextStyle(fontSize: 17, fontWeight: FontWeight.bold, color: base)),
+          if (d.trim().isNotEmpty) ...[
+            const SizedBox(height: 6),
+            lines(d, const TextStyle(fontSize: 14, height: 1.5, color: Colors.white70)),
+          ],
+        ]),
+      ),
+    );
+  }
+  if (t == 'banner') {
+    final base = c ?? orange;
+    return Container(
+      width: double.infinity,
+      margin: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        gradient: LinearGradient(colors: [base, base.withValues(alpha: 0.75)]),
+        borderRadius: BorderRadius.circular(18),
+      ),
+      child: lines(v, TextStyle(fontSize: numOf(b, 'fs', 16), fontWeight: FontWeight.bold, color: onColor(base)),
+          align: alignOf(b, 'c')),
+    );
+  }
+  if (t == 'plan') {
+    final base = c ?? accent;
+    return Container(
+      margin: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: card,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: base.withValues(alpha: 0.8), width: 1.6),
+      ),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        if (x.isNotEmpty)
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: Container(
+              margin: const EdgeInsets.only(bottom: 8),
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+              decoration: BoxDecoration(color: base, borderRadius: BorderRadius.circular(10)),
+              child: Text(x, style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: onColor(base))),
+            ),
+          ),
+        Row(children: [
+          Expanded(child: txt(v, const TextStyle(fontSize: 18, fontWeight: FontWeight.bold))),
+          Text(d, textDirection: TextDirection.ltr, style: TextStyle(fontSize: 26, fontWeight: FontWeight.w900, color: base)),
+        ]),
+        if (u.trim().isNotEmpty) ...[
+          const SizedBox(height: 12),
+          FilledButton(
+            style: FilledButton.styleFrom(
+                backgroundColor: base, foregroundColor: onColor(base), minimumSize: const Size.fromHeight(46)),
+            onPressed: go,
+            child: Text(tr('sub_pay')),
+          ),
+        ],
+      ]),
+    );
+  }
+  if (t == 'offer') {
+    return CountdownBox(title: v, text: d, endMs: int.tryParse(u) ?? 0, color: c ?? red);
+  }
+  if (t == 'image') {
+    if (u.trim().isEmpty) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(16),
+        child: Image.network(
+          u.trim(),
+          height: numOf(b, 'fs', 160),
+          width: double.infinity,
+          fit: BoxFit.cover,
+          errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+        ),
+      ),
+    );
+  }
+  if (t == 'space') return SizedBox(height: numOf(b, 'fs', 16));
+  return Padding(
+    padding: const EdgeInsets.only(bottom: 12),
+    child: lines(v, TextStyle(fontSize: numOf(b, 'fs', 15), height: 1.6, color: c), align: alignOf(b)),
+  );
+}
+
+class CountdownBox extends StatefulWidget {
+  final String title, text;
+  final int endMs;
+  final Color color;
+  const CountdownBox({super.key, required this.title, required this.text, required this.endMs, required this.color});
+  @override
+  State<CountdownBox> createState() => _CountdownBoxState();
+}
+
+class _CountdownBoxState extends State<CountdownBox> {
+  Timer? timer;
+
+  @override
+  void initState() {
+    super.initState();
+    timer = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (mounted) setState(() {});
+    });
+  }
+
+  @override
+  void dispose() {
+    timer?.cancel();
+    super.dispose();
+  }
+
+  String two(int n) => n.toString().padLeft(2, '0');
+
+  @override
+  Widget build(BuildContext context) {
+    final left = widget.endMs - DateTime.now().millisecondsSinceEpoch;
+    if (left <= 0) return const SizedBox.shrink();
+    final d = Duration(milliseconds: left);
+    final clock = '${d.inDays > 0 ? '${d.inDays}d ' : ''}${two(d.inHours % 24)}:${two(d.inMinutes % 60)}:${two(d.inSeconds % 60)}';
+    final base = widget.color;
+    return Container(
+      width: double.infinity,
+      margin: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: card,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: base, width: 1.6),
+        boxShadow: [BoxShadow(color: base.withValues(alpha: 0.25), blurRadius: 16)],
+      ),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        if (widget.title.trim().isNotEmpty)
+          lines(widget.title, TextStyle(fontSize: 18, fontWeight: FontWeight.w900, color: base), align: TextAlign.center),
+        if (widget.text.trim().isNotEmpty) ...[
+          const SizedBox(height: 6),
+          lines(widget.text, const TextStyle(fontSize: 14, color: Colors.white70), align: TextAlign.center),
+        ],
+        const SizedBox(height: 10),
+        Text(clock,
+            textAlign: TextAlign.center,
+            textDirection: TextDirection.ltr,
+            style: TextStyle(fontSize: 32, fontWeight: FontWeight.w900, letterSpacing: 2, color: base)),
+      ]),
+    );
+  }
+}
+
+// ===== نافذة تعديل قطعة (فيها معاينة حية) =====
+class BlockForm extends StatefulWidget {
+  final Map<String, String> initial;
+  final Color accent;
+  const BlockForm({super.key, required this.initial, required this.accent});
+  @override
+  State<BlockForm> createState() => _BlockFormState();
+}
+
+class _BlockFormState extends State<BlockForm> {
+  late final Map<String, String> m = Map<String, String>.from(widget.initial);
+  final ctl = <String, TextEditingController>{};
+
+  String get t => m['t'] ?? 'text';
+
+  @override
+  void dispose() {
+    for (final c in ctl.values) {
+      c.dispose();
+    }
+    super.dispose();
+  }
+
+  Widget field(String key, String label, {int lines = 1, bool ltr = false}) {
+    final controller = ctl.putIfAbsent(key, () => TextEditingController(text: m[key] ?? ''));
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: TextField(
+        controller: controller,
+        minLines: lines,
+        maxLines: lines == 1 ? 1 : 6,
+        textDirection: ltr ? TextDirection.ltr : null,
+        onChanged: (v) => setState(() => m[key] = v),
+        decoration: InputDecoration(
+          labelText: label,
+          filled: true,
+          fillColor: card,
+          border: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide.none),
+        ),
+      ),
+    );
+  }
+
+  Widget colorRow(String label) {
+    final col = parseHex(m['c'] ?? '');
+    return Container(
+      margin: const EdgeInsets.only(bottom: 10),
+      decoration: BoxDecoration(color: card, borderRadius: BorderRadius.circular(14)),
+      child: ListTile(
+        title: Text(label),
+        trailing: Container(
+          width: 36,
+          height: 36,
+          decoration: BoxDecoration(
+            color: col ?? widget.accent,
+            shape: BoxShape.circle,
+            border: Border.all(color: Colors.white38),
+          ),
+          child: col == null ? const Icon(Icons.auto_awesome, size: 18, color: Colors.white70) : null,
+        ),
+        onTap: () async {
+          final r = await pickColor(context, m['c'] ?? '');
+          if (r == null) return;
+          setState(() {
+            if (r.isEmpty) {
+              m.remove('c');
+            } else {
+              m['c'] = r;
+            }
+          });
+        },
+      ),
+    );
+  }
+
+  Widget sizeRow(String label, double min, double max, double def) {
+    final v = (double.tryParse(m['fs'] ?? '') ?? def).clamp(min, max).toDouble();
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Text('$label: ${v.round()}'),
+      Slider(value: v, min: min, max: max, activeColor: orange, onChanged: (x) => setState(() => m['fs'] = '${x.round()}')),
+    ]);
+  }
+
+  Widget alignRow(String def) {
+    final cur = m['al'] ?? def;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: Wrap(spacing: 8, children: [
+        for (final (k, key) in [('s', 'al_s'), ('c', 'al_c'), ('e', 'al_e')])
+          ChoiceChip(label: Text(tr(key)), selected: cur == k, onSelected: (_) => setState(() => m['al'] = k)),
+      ]),
+    );
+  }
+
+  Future<void> pickEnd() async {
+    final now = DateTime.now();
+    final day = await showDatePicker(
+        context: context, initialDate: now.add(const Duration(days: 1)), firstDate: now, lastDate: now.add(const Duration(days: 365)));
+    if (day == null || !mounted) return;
+    final time = await showTimePicker(context: context, initialTime: const TimeOfDay(hour: 23, minute: 59));
+    if (time == null) return;
+    setState(() => m['u'] = DateTime(day.year, day.month, day.day, time.hour, time.minute).millisecondsSinceEpoch.toString());
+  }
+
+  Widget endRow() {
+    final ms = int.tryParse(m['u'] ?? '') ?? 0;
+    final label = ms == 0 ? tr('f_pick_end') : DateTime.fromMillisecondsSinceEpoch(ms).toString().substring(0, 16);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: OutlinedButton.icon(
+        icon: const Icon(Icons.event),
+        label: Text('${tr('f_end')}: $label', textDirection: TextDirection.ltr),
+        onPressed: pickEnd,
+      ),
+    );
+  }
+
+  List<Widget> fields() {
+    switch (t) {
+      case 'heading':
+        return [field('v', tr('f_title'), lines: 2), colorRow(tr('f_color')), sizeRow(tr('f_size'), 12, 40, 20), alignRow('s')];
+      case 'link':
+        return [field('v', tr('adm_sub_label')), field('u', 'https://...', ltr: true), colorRow(tr('f_color'))];
+      case 'card':
+        return [
+          field('v', tr('f_title'), lines: 2),
+          field('d', tr('f_text'), lines: 3),
+          field('u', 'https://...', ltr: true),
+          colorRow(tr('f_color')),
+        ];
+      case 'banner':
+        return [field('v', tr('f_text'), lines: 3), colorRow(tr('f_color')), sizeRow(tr('f_size'), 12, 32, 16), alignRow('c')];
+      case 'plan':
+        return [
+          field('v', tr('f_plan_name')),
+          field('d', tr('sub_price'), ltr: true),
+          field('x', tr('f_badge')),
+          field('u', 'https://...', ltr: true),
+          colorRow(tr('f_color')),
+        ];
+      case 'offer':
+        return [field('v', tr('f_title')), field('d', tr('f_text'), lines: 2), endRow(), colorRow(tr('f_color'))];
+      case 'image':
+        return [field('u', tr('f_img'), ltr: true), sizeRow(tr('f_height'), 80, 400, 160)];
+      case 'space':
+        return [sizeRow(tr('f_height'), 4, 120, 16)];
+      default:
+        return [field('v', tr('f_text'), lines: 4), colorRow(tr('f_color')), sizeRow(tr('f_size'), 10, 30, 15), alignRow('s')];
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+        appBar: AppBar(title: Text(tr('blk_$t')), backgroundColor: bg, actions: [
+          IconButton(
+            icon: const Icon(Icons.check_circle, color: orange),
+            onPressed: () => Navigator.pop(
+                context, Map<String, String>.fromEntries(m.entries.where((e) => e.value.isNotEmpty || e.key == 't'))),
+          ),
+        ]),
+        body: ListView(padding: const EdgeInsets.all(16), children: [
+          Container(
+            padding: const EdgeInsets.all(14),
+            decoration: panel(),
+            child: blockWidget(m, widget.accent),
+          ),
+          const SizedBox(height: 16),
+          ...fields(),
+        ]),
+      );
+}
+
+// ===== محرر الاشتراك (للمدير فقط): كيكتب config.json ف GitHub =====
+const pieceTypes = <(String, IconData)>[
+  ('plan', Icons.workspace_premium),
+  ('offer', Icons.timer),
+  ('banner', Icons.campaign),
+  ('card', Icons.crop_square),
+  ('heading', Icons.title),
+  ('text', Icons.notes),
+  ('link', Icons.link),
+  ('image', Icons.image),
+  ('space', Icons.space_bar),
+];
+
+Map<String, String> pieceDefaults(String type) => switch (type) {
+      'banner' => {'t': type, 'c': 'FF7A00'},
+      'plan' => {'t': type, 'c': 'FF7A00'},
+      'card' => {'t': type, 'c': 'FFC400'},
+      'offer' => {'t': type, 'c': 'FF3B30'},
+      _ => {'t': type},
+    };
+
 class SubEditor extends StatefulWidget {
   final String token;
   const SubEditor({super.key, required this.token});
@@ -4160,9 +4707,9 @@ class _SubEditorState extends State<SubEditor> {
   final color = TextEditingController();
   final prices = TextEditingController();
   List<Map<String, String>> visitorList = [], activeList = [], blocks = [];
-  bool editActive = false;
   Map<String, dynamic> full = {};
-  bool busy = true, loaded = false;
+  bool busy = true, loaded = false, editActive = false;
+  String publishedJson = '';
 
   GitHub get gh => GitHub(widget.token);
 
@@ -4174,6 +4721,7 @@ class _SubEditorState extends State<SubEditor> {
 
   @override
   void dispose() {
+    stash();
     for (final c in [title, days, prefix, color, prices]) {
       c.dispose();
     }
@@ -4184,30 +4732,71 @@ class _SubEditorState extends State<SubEditor> {
     if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
   }
 
+  // كيحفظ المسودة ف التيليفون (وكيتعاود ملي كتخرج من الصفحة)
+  void stash() {
+    if (!loaded) return;
+    final now = jsonEncode(draft());
+    SharedPreferences.getInstance().then((p) {
+      if (now == publishedJson) {
+        p.remove('cfg_draft');
+      } else {
+        p.setString('cfg_draft', now);
+      }
+    });
+  }
+
+  void apply(Map<String, dynamic> sub) {
+    title.text = '${sub['title'] ?? ''}';
+    days.text = '${sub['days'] ?? 30}';
+    prefix.text = '${sub['prefix'] ?? 'SX'}';
+    color.text = '${sub['color'] ?? ''}';
+    prices.text = '${sub['prices'] ?? ''}';
+    List<Map<String, String>> read(String key) {
+      final out = <Map<String, String>>[];
+      for (final b in (sub[key] as List? ?? [])) {
+        if (b is Map) out.add({for (final e in b.entries) '${e.key}': '${e.value}'});
+      }
+      return out;
+    }
+
+    visitorList = read('blocks');
+    activeList = read('active_blocks');
+    blocks = editActive ? activeList : visitorList;
+  }
+
   Future<void> load() async {
     if (mounted) setState(() => busy = true);
     try {
       final (text, _) = await gh.read('config.json');
+      full = {};
       if (text.trim().isNotEmpty) {
         final d = jsonDecode(text);
         if (d is Map<String, dynamic>) full = d;
       }
       final sub = full['sub'] is Map ? Map<String, dynamic>.from(full['sub'] as Map) : <String, dynamic>{};
-      title.text = '${sub['title'] ?? ''}';
-      days.text = '${sub['days'] ?? 30}';
-      prefix.text = '${sub['prefix'] ?? 'SX'}';
-      color.text = '${sub['color'] ?? ''}';
-      prices.text = '${sub['prices'] ?? ''}';
-      visitorList = [];
-      activeList = [];
-      for (final b in (sub['blocks'] as List? ?? [])) {
-        if (b is Map) visitorList.add({for (final e in b.entries) '${e.key}': '${e.value}'});
-      }
-      for (final b in (sub['active_blocks'] as List? ?? [])) {
-        if (b is Map) activeList.add({for (final e in b.entries) '${e.key}': '${e.value}'});
-      }
-      blocks = editActive ? activeList : visitorList;
+      apply(sub);
+      publishedJson = jsonEncode(draft());
       loaded = true;
+      final p = await SharedPreferences.getInstance();
+      final saved = p.getString('cfg_draft');
+      if (saved != null && saved != publishedJson && mounted) {
+        final ok = await showDialog<bool>(
+          context: context,
+          builder: (c) => AlertDialog(
+            content: Text(tr('adm_draft_ask')),
+            actions: [
+              TextButton(onPressed: () => Navigator.pop(c, false), child: Text(tr('adm_no'))),
+              FilledButton(onPressed: () => Navigator.pop(c, true), child: Text(tr('adm_yes'))),
+            ],
+          ),
+        );
+        if (ok == true) {
+          final d = jsonDecode(saved);
+          if (d is Map<String, dynamic>) apply(d);
+        } else {
+          await p.remove('cfg_draft');
+        }
+      }
     } catch (e) {
       say('$e');
     }
@@ -4224,21 +4813,103 @@ class _SubEditorState extends State<SubEditor> {
         'active_blocks': activeList,
       };
 
-  Future<void> save() async {
+  // كيحفظ النسخة القديمة (آخر 10) قبل ما ينشر الجديدة
+  Future<void> pushHistory(String oldText) async {
+    final (text, sha) = await gh.read('config_history.json');
+    var list = <dynamic>[];
+    if (text.trim().isNotEmpty) {
+      final d = jsonDecode(text);
+      if (d is List) list = d;
+    }
+    list.insert(0, {'t': DateTime.now().millisecondsSinceEpoch, 'd': oldText});
+    if (list.length > 10) list = list.sublist(0, 10);
+    await gh.write('config_history.json', jsonEncode(list), sha);
+  }
+
+  Future<void> publish() async {
     if (!loaded || busy) return;
     final n = int.tryParse(days.text.trim());
     if (n == null || n < 1) return say(tr('adm_sub_days'));
     setState(() => busy = true);
     try {
-      final (_, sha) = await gh.read('config.json');
+      final (oldText, sha) = await gh.read('config.json');
+      if (oldText.trim().isNotEmpty) await pushHistory(oldText);
       final next = Map<String, dynamic>.from(full)..['sub'] = draft();
       await gh.write('config.json', const JsonEncoder.withIndent('  ').convert(next), sha);
       full = next;
       cfg = next;
+      publishedJson = jsonEncode(draft());
       final p = await SharedPreferences.getInstance();
       await p.setString('cfg', jsonEncode(next));
+      await p.remove('cfg_draft');
       configTick.value++;
       say(tr('adm_saved'));
+    } catch (e) {
+      say('$e');
+    }
+    if (mounted) setState(() => busy = false);
+  }
+
+  Future<void> showHistory() async {
+    if (busy) return;
+    setState(() => busy = true);
+    var list = <dynamic>[];
+    try {
+      final (text, _) = await gh.read('config_history.json');
+      if (text.trim().isNotEmpty) {
+        final d = jsonDecode(text);
+        if (d is List) list = d;
+      }
+    } catch (e) {
+      say('$e');
+    }
+    if (mounted) setState(() => busy = false);
+    if (!mounted) return;
+    if (list.isEmpty) return say(tr('adm_no_history'));
+    final pick = await showModalBottomSheet<int>(
+      context: context,
+      backgroundColor: card,
+      builder: (c) => SafeArea(
+        child: ListView(shrinkWrap: true, children: [
+          for (var i = 0; i < list.length; i++)
+            ListTile(
+              leading: const Icon(Icons.history, color: orange),
+              title: Text(
+                DateTime.fromMillisecondsSinceEpoch(int.tryParse('${(list[i] as Map)['t']}') ?? 0).toString().substring(0, 16),
+                textDirection: TextDirection.ltr,
+              ),
+              onTap: () => Navigator.pop(c, i),
+            ),
+        ]),
+      ),
+    );
+    if (pick == null || !mounted) return;
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (c) => AlertDialog(
+        content: Text(tr('adm_restore_q')),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(c, false), child: Text(tr('adm_no'))),
+          FilledButton(onPressed: () => Navigator.pop(c, true), child: Text(tr('adm_yes'))),
+        ],
+      ),
+    );
+    if (ok != true || !mounted) return;
+    setState(() => busy = true);
+    try {
+      final text = '${(list[pick] as Map)['d']}';
+      final d = jsonDecode(text);
+      if (d is! Map<String, dynamic>) throw 'Bad version';
+      final (cur, sha) = await gh.read('config.json');
+      if (cur.trim().isNotEmpty) await pushHistory(cur);
+      await gh.write('config.json', text, sha);
+      final p = await SharedPreferences.getInstance();
+      await p.setString('cfg', text);
+      await p.remove('cfg_draft');
+      cfg = d;
+      configTick.value++;
+      await load();
+      say(tr('adm_restored'));
     } catch (e) {
       say('$e');
     }
@@ -4254,46 +4925,33 @@ class _SubEditorState extends State<SubEditor> {
     configTick.value++;
   }
 
-  Future<void> editBlock(int? index, String type) async {
-    final old = index == null ? <String, String>{'t': type} : blocks[index];
-    final t = old['t'] ?? type;
-    final v = TextEditingController(text: old['v'] ?? '');
-    final u = TextEditingController(text: old['u'] ?? '');
-    final ok = await showDialog<bool>(
+  Future<void> addBlock() async {
+    final type = await showModalBottomSheet<String>(
       context: context,
-      builder: (c) => AlertDialog(
-        title: Text(tr(t == 'link' ? 'adm_sub_l' : (t == 'heading' ? 'adm_sub_h' : 'adm_sub_t'))),
-        content: SingleChildScrollView(
-          child: Column(mainAxisSize: MainAxisSize.min, children: [
-            TextField(
-              controller: v,
-              minLines: 1,
-              maxLines: 8,
-              decoration: InputDecoration(labelText: t == 'link' ? tr('adm_sub_label') : null),
+      backgroundColor: card,
+      isScrollControlled: true,
+      builder: (c) => SafeArea(
+        child: ListView(shrinkWrap: true, padding: const EdgeInsets.all(12), children: [
+          for (final (kind, icon) in pieceTypes)
+            ListTile(
+              leading: Icon(icon, color: orange, size: 30),
+              title: Text(tr("blk_$kind"), style: const TextStyle(fontWeight: FontWeight.bold)),
+              subtitle: Text(tr("blk_d_$kind")),
+              onTap: () => Navigator.pop(c, kind),
             ),
-            if (t == 'link')
-              TextField(
-                controller: u,
-                textDirection: TextDirection.ltr,
-                decoration: const InputDecoration(labelText: 'https://...'),
-              ),
-          ]),
-        ),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(c, false), child: Text(tr('later'))),
-          FilledButton(onPressed: () => Navigator.pop(c, true), child: Text(tr('adm_save'))),
-        ],
+        ]),
       ),
     );
-    if (ok != true || !mounted) return;
-    final block = <String, String>{'t': t, 'v': v.text.trim(), if (t == 'link') 'u': u.text.trim()};
-    setState(() {
-      if (index == null) {
-        blocks.add(block);
-      } else {
-        blocks[index] = block;
-      }
-    });
+    if (type == null || !mounted) return;
+    final made = await Navigator.push<Map<String, String>>(
+        context, MaterialPageRoute(builder: (_) => BlockForm(initial: pieceDefaults(type), accent: subColor())));
+    if (made != null && mounted) setState(() => blocks.add(made));
+  }
+
+  Future<void> editBlock(int i) async {
+    final made = await Navigator.push<Map<String, String>>(
+        context, MaterialPageRoute(builder: (_) => BlockForm(initial: blocks[i], accent: subColor())));
+    if (made != null && mounted) setState(() => blocks[i] = made);
   }
 
   Widget fld(TextEditingController c, String label, {int lines = 1, bool ltr = false}) => Padding(
@@ -4312,24 +4970,53 @@ class _SubEditorState extends State<SubEditor> {
         ),
       );
 
+  Widget colorTile() => Container(
+        margin: const EdgeInsets.only(bottom: 10),
+        decoration: BoxDecoration(color: card, borderRadius: BorderRadius.circular(14)),
+        child: ListTile(
+          title: Text(tr('adm_sub_color')),
+          trailing: Container(
+            width: 36,
+            height: 36,
+            decoration: BoxDecoration(
+                color: parseHex(color.text) ?? orange, shape: BoxShape.circle, border: Border.all(color: Colors.white38)),
+          ),
+          onTap: () async {
+            final r = await pickColor(context, color.text);
+            if (r != null) setState(() => color.text = r);
+          },
+        ),
+      );
+
   Widget ib(IconData icon, VoidCallback? onTap) =>
       IconButton(icon: Icon(icon, size: 20), onPressed: onTap, visualDensity: VisualDensity.compact);
 
   Widget blockRow(int i) {
     final b = blocks[i];
     final t = b['t'] ?? 'text';
+    final preview = (b['v'] ?? '').isNotEmpty ? b['v']! : (b['u'] ?? '');
     return Container(
+      key: ObjectKey(b),
       margin: const EdgeInsets.only(bottom: 8),
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-      decoration: panel(null),
+      decoration: panel(parseHex(b['c'] ?? '')?.withValues(alpha: 0.7)),
       child: Row(children: [
-        Icon(t == 'link' ? Icons.link : (t == 'heading' ? Icons.title : Icons.notes), color: orange),
-        const SizedBox(width: 8),
-        Expanded(child: Text(b['v'] ?? '', maxLines: 2, overflow: TextOverflow.ellipsis)),
-        ib(Icons.arrow_upward, i == 0 ? null : () => setState(() => blocks.insert(i - 1, blocks.removeAt(i)))),
-        ib(Icons.arrow_downward,
-            i == blocks.length - 1 ? null : () => setState(() => blocks.insert(i + 1, blocks.removeAt(i)))),
-        ib(Icons.edit, () => editBlock(i, t)),
+        ReorderableDragStartListener(
+          index: i,
+          child: const Padding(padding: EdgeInsets.all(12), child: Icon(Icons.drag_handle, color: Colors.white54)),
+        ),
+        Expanded(
+          child: InkWell(
+            onTap: () => editBlock(i),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 10),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(tr('blk_$t'), style: const TextStyle(fontWeight: FontWeight.bold, color: orange, fontSize: 12)),
+                Text(preview, maxLines: 1, overflow: TextOverflow.ellipsis),
+              ]),
+            ),
+          ),
+        ),
+        ib(Icons.copy, () => setState(() => blocks.insert(i + 1, Map<String, String>.from(b)))),
         ib(Icons.delete_outline, () => setState(() => blocks.removeAt(i))),
       ]),
     );
@@ -4338,8 +5025,21 @@ class _SubEditorState extends State<SubEditor> {
   @override
   Widget build(BuildContext context) => Scaffold(
         appBar: AppBar(title: Text(tr('adm_sub')), backgroundColor: bg, actions: [
-          IconButton(icon: const Icon(Icons.visibility, color: orange), tooltip: tr('sub_preview'), onPressed: loaded ? preview : null),
-          IconButton(icon: const Icon(Icons.save, color: orange), onPressed: save),
+          IconButton(
+              icon: const Icon(Icons.visibility, color: orange), tooltip: tr('sub_preview'), onPressed: loaded ? preview : null),
+          IconButton(icon: const Icon(Icons.history, color: orange), tooltip: tr('adm_history'), onPressed: showHistory),
+          IconButton(
+            icon: const Icon(Icons.bookmark_add, color: orange),
+            tooltip: tr('adm_draft_btn'),
+            onPressed: loaded
+                ? () {
+                    stash();
+                    say(tr('adm_draft_saved'));
+                  }
+                : null,
+          ),
+          IconButton(
+              icon: const Icon(Icons.cloud_upload, color: orange), tooltip: tr('adm_publish'), onPressed: loaded ? publish : null),
         ]),
         body: !loaded
             ? Center(
@@ -4351,8 +5051,8 @@ class _SubEditorState extends State<SubEditor> {
                 fld(title, tr('adm_sub_title')),
                 fld(days, tr('adm_sub_days'), ltr: true),
                 fld(prefix, tr('adm_sub_prefix'), ltr: true),
-                fld(color, tr('adm_sub_color'), ltr: true),
-                fld(prices, tr('adm_sub_prices'), lines: 4, ltr: true),
+                colorTile(),
+                fld(prices, tr('adm_sub_prices'), lines: 3, ltr: true),
                 const SizedBox(height: 6),
                 Wrap(spacing: 8, runSpacing: 8, children: [
                   ChoiceChip(
@@ -4378,22 +5078,30 @@ class _SubEditorState extends State<SubEditor> {
                     child: Text(tr('adm_page_hint'), style: const TextStyle(color: Colors.white60, fontSize: 12)),
                   ),
                 const SizedBox(height: 10),
-                for (var i = 0; i < blocks.length; i++) blockRow(i),
-                Text(tr('adm_sub_add'), style: const TextStyle(color: Colors.white70)),
+                ReorderableListView.builder(
+                  shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
+                  buildDefaultDragHandles: false,
+                  itemCount: blocks.length,
+                  onReorder: (from, to) => setState(() {
+                    if (to > from) to -= 1;
+                    blocks.insert(to, blocks.removeAt(from));
+                  }),
+                  itemBuilder: (_, i) => blockRow(i),
+                ),
                 const SizedBox(height: 6),
-                Wrap(spacing: 8, runSpacing: 8, children: [
-                  OutlinedButton.icon(
-                      icon: const Icon(Icons.title), label: Text(tr('adm_sub_h')), onPressed: () => editBlock(null, 'heading')),
-                  OutlinedButton.icon(
-                      icon: const Icon(Icons.notes), label: Text(tr('adm_sub_t')), onPressed: () => editBlock(null, 'text')),
-                  OutlinedButton.icon(
-                      icon: const Icon(Icons.link), label: Text(tr('adm_sub_l')), onPressed: () => editBlock(null, 'link')),
-                ]),
+                OutlinedButton.icon(
+                  style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(50)),
+                  icon: const Icon(Icons.add),
+                  label: Text(tr('adm_add_piece')),
+                  onPressed: addBlock,
+                ),
                 const SizedBox(height: 20),
-                FilledButton(
-                  style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(50)),
-                  onPressed: save,
-                  child: Text(tr('adm_save')),
+                FilledButton.icon(
+                  style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52)),
+                  icon: const Icon(Icons.cloud_upload),
+                  label: Text(tr('adm_publish')),
+                  onPressed: publish,
                 ),
               ]),
       );
@@ -6035,7 +6743,11 @@ class Rewards {
     );
   }
 
-  static void show(VoidCallback onReward) {
+  static Future<void> show(VoidCallback onReward) async {
+    if (!await hasInternet()) {
+      toast(tr('need_net'));
+      return;
+    }
     final a = ad;
     ad = null;
     if (a == null) {
