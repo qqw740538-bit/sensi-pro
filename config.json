@@ -12,15 +12,15 @@
       },
       {
         "t": "text",
-        "v": "⭐ 7 days\nPrice: $2"
+        "v": "Plan: 7 days\nPrice: $2"
       },
       {
         "t": "text",
-        "v": "⭐ 14 days\nPrice: $3.5"
+        "v": "Plan: 14 days\nPrice: $3.5"
       },
       {
         "t": "text",
-        "v": "⭐ 30 days (Best value)\nPrice: $6"
+        "v": "Plan: 30 days - Best value\nPrice: $6"
       },
       {
         "t": "heading",
@@ -28,7 +28,7 @@
       },
       {
         "t": "text",
-        "v": "Tap the button of your plan, pay on PayPal, then come back and tap \"Subscribe / I paid\". Send the payment screenshot with the plan name. You will receive your code in the chat."
+        "v": "Tap the button of your plan, pay on PayPal, then come back and tap \"Subscribe / I paid\". Send the payment screenshot with the plan name. You will receive your code in the chat"
       },
       {
         "t": "link",
