@@ -258,6 +258,9 @@ const texts = <String, List<String>>{
   'copy': ['نسخ الإعدادات', 'Copy settings', 'Copier les réglages'],
   'copied': ['تم النسخ ✅', 'Copied ✅', 'Copié ✅'],
   'note': ['قيم مقترحة كبداية، عدّلها حسب أسلوب لعبك.', 'Suggested starting values. Adjust them to your play style.', 'Valeurs de départ suggérées. Ajustez-les à votre jeu.'],
+  'adm_page_visitor': ['صفحة الزوار (قبل الاشتراك)', 'Visitors page (before subscribing)', 'Page visiteurs (avant abonnement)'],
+  'adm_page_active': ['صفحة المشتركين', 'Subscribers page', 'Page abonnés'],
+  'adm_page_hint': ['إن تُركت فارغة يرى المشترك الصفحة العادية.', 'If left empty, subscribers see the normal page.', 'Si vide, les abonnés voient la page normale.'],
   'sub_noname': ['(بلا اسم، يراه المدير فقط)', '(no name, only you can see it)', '(sans nom, visible par vous seul)'],
   'sub_active': ['اشتراكك مفعّل ✅', 'Your subscription is active ✅', 'Abonnement actif ✅'],
   'sub_until': ['ينتهي في', 'Ends on', 'Se termine le'],
@@ -3168,8 +3171,8 @@ class LogoPainter extends CustomPainter {
 }
 
 // ===== الأدوات =====
-const appVersion = 9;
-const versionName = '4.0.3';
+const appVersion = 10;
+const versionName = '4.0.4';
 // رابط Google Form، كيجي من version.json
 String requestForm = '';
 // رابط تحميل التطبيق، كيجي من version.json
@@ -3999,7 +4002,8 @@ Future<String> activateCode(String raw) async {
 }
 
 class SubPage extends StatefulWidget {
-  const SubPage({super.key});
+  final bool? preview;
+  const SubPage({super.key, this.preview});
   @override
   State<SubPage> createState() => _SubPageState();
 }
@@ -4025,10 +4029,15 @@ class _SubPageState extends State<SubPage> {
 
   Widget block(Map b, Color color) {
     final t = '${b['t']}', v = '${b['v'] ?? ''}';
+    final latin = RegExp(r'[A-Za-z]').hasMatch(v) && !RegExp(r'[\u0600-\u06FF]').hasMatch(v);
+    final dir = latin ? TextDirection.ltr : null;
     if (t == 'heading') {
       return Padding(
         padding: const EdgeInsets.only(top: 8, bottom: 10),
-        child: Text(v, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w900, color: gold)),
+        child: Text(v,
+            textDirection: dir,
+            textAlign: latin ? TextAlign.left : null,
+            style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w900, color: gold)),
       );
     }
     if (t == 'link') {
@@ -4037,7 +4046,7 @@ class _SubPageState extends State<SubPage> {
         child: FilledButton.icon(
           style: FilledButton.styleFrom(backgroundColor: color, minimumSize: const Size.fromHeight(48)),
           icon: const Icon(Icons.open_in_new),
-          label: Text(v),
+          label: Text(v, textDirection: dir),
           onPressed: () {
             final u = Uri.tryParse('${b['u'] ?? ''}'.trim());
             if (u != null && u.hasScheme) openLink(u);
@@ -4045,7 +4054,13 @@ class _SubPageState extends State<SubPage> {
         ),
       );
     }
-    return Padding(padding: const EdgeInsets.only(bottom: 12), child: Text(v, style: const TextStyle(fontSize: 15, height: 1.6)));
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: Text(v,
+          textDirection: dir,
+          textAlign: latin ? TextAlign.left : null,
+          style: const TextStyle(fontSize: 15, height: 1.6)),
+    );
   }
 
   String dateText(int ms) {
@@ -4060,22 +4075,27 @@ class _SubPageState extends State<SubPage> {
           final title = subTitle();
           final color = subColor();
           final price = subPrice();
-          final list = (subCfg()['blocks'] as List?) ?? const [];
+          final isActive = widget.preview ?? subActive();
+          final activeList = (subCfg()['active_blocks'] as List?) ?? const [];
+          final showActive = isActive && activeList.isNotEmpty;
+          final list = showActive ? activeList : ((subCfg()['blocks'] as List?) ?? const []);
           return Scaffold(
             appBar: AppBar(title: Text(title.isEmpty ? tr('sub_noname') : title), backgroundColor: bg),
             body: ListView(padding: const EdgeInsets.all(20), children: [
-              if (subActive())
+              if (isActive)
                 Container(
                   margin: const EdgeInsets.only(bottom: 16),
                   padding: const EdgeInsets.all(16),
                   decoration: panel(Colors.greenAccent.withValues(alpha: 0.6)),
                   child: Column(children: [
                     Text(tr('sub_active'), style: const TextStyle(fontSize: 17, fontWeight: FontWeight.bold)),
-                    const SizedBox(height: 4),
-                    Text('${tr('sub_until')} ${dateText(subUntil)}', style: const TextStyle(color: Colors.white70)),
+                    if (subUntil > 0) ...[
+                      const SizedBox(height: 4),
+                      Text('${tr('sub_until')} ${dateText(subUntil)}', style: const TextStyle(color: Colors.white70)),
+                    ],
                   ]),
                 ),
-              if (price.isNotEmpty)
+              if (price.isNotEmpty && !showActive)
                 Container(
                   margin: const EdgeInsets.only(bottom: 16),
                   padding: const EdgeInsets.all(16),
@@ -4088,6 +4108,7 @@ class _SubPageState extends State<SubPage> {
                 ),
               for (final b in list)
                 if (b is Map) block(b, color),
+              if (!showActive) ...[
               const SizedBox(height: 10),
               FireButton(
                 label: tr('sub_want'),
@@ -4117,6 +4138,7 @@ class _SubPageState extends State<SubPage> {
                     ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
                     : Text(tr('sub_activate')),
               ),
+              ],
             ]),
           );
         },
@@ -4137,7 +4159,8 @@ class _SubEditorState extends State<SubEditor> {
   final prefix = TextEditingController(text: 'SX');
   final color = TextEditingController();
   final prices = TextEditingController();
-  List<Map<String, String>> blocks = [];
+  List<Map<String, String>> visitorList = [], activeList = [], blocks = [];
+  bool editActive = false;
   Map<String, dynamic> full = {};
   bool busy = true, loaded = false;
 
@@ -4175,10 +4198,15 @@ class _SubEditorState extends State<SubEditor> {
       prefix.text = '${sub['prefix'] ?? 'SX'}';
       color.text = '${sub['color'] ?? ''}';
       prices.text = '${sub['prices'] ?? ''}';
-      blocks = [];
+      visitorList = [];
+      activeList = [];
       for (final b in (sub['blocks'] as List? ?? [])) {
-        if (b is Map) blocks.add({for (final e in b.entries) '${e.key}': '${e.value}'});
+        if (b is Map) visitorList.add({for (final e in b.entries) '${e.key}': '${e.value}'});
       }
+      for (final b in (sub['active_blocks'] as List? ?? [])) {
+        if (b is Map) activeList.add({for (final e in b.entries) '${e.key}': '${e.value}'});
+      }
+      blocks = editActive ? activeList : visitorList;
       loaded = true;
     } catch (e) {
       say('$e');
@@ -4192,7 +4220,8 @@ class _SubEditorState extends State<SubEditor> {
         'prefix': prefix.text.trim().toUpperCase().replaceAll(RegExp(r'[^A-Z0-9]'), ''),
         'color': color.text.trim(),
         'prices': prices.text.trim(),
-        'blocks': blocks,
+        'blocks': visitorList,
+        'active_blocks': activeList,
       };
 
   Future<void> save() async {
@@ -4220,7 +4249,7 @@ class _SubEditorState extends State<SubEditor> {
     final backup = cfg;
     cfg = {...full, 'sub': draft()};
     configTick.value++;
-    await Navigator.push(context, MaterialPageRoute(builder: (_) => const SubPage()));
+    await Navigator.push(context, MaterialPageRoute(builder: (_) => SubPage(preview: editActive)));
     cfg = backup;
     configTick.value++;
   }
@@ -4325,6 +4354,30 @@ class _SubEditorState extends State<SubEditor> {
                 fld(color, tr('adm_sub_color'), ltr: true),
                 fld(prices, tr('adm_sub_prices'), lines: 4, ltr: true),
                 const SizedBox(height: 6),
+                Wrap(spacing: 8, runSpacing: 8, children: [
+                  ChoiceChip(
+                    label: Text(tr('adm_page_visitor')),
+                    selected: !editActive,
+                    onSelected: (_) => setState(() {
+                      editActive = false;
+                      blocks = visitorList;
+                    }),
+                  ),
+                  ChoiceChip(
+                    label: Text(tr('adm_page_active')),
+                    selected: editActive,
+                    onSelected: (_) => setState(() {
+                      editActive = true;
+                      blocks = activeList;
+                    }),
+                  ),
+                ]),
+                if (editActive)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 6),
+                    child: Text(tr('adm_page_hint'), style: const TextStyle(color: Colors.white60, fontSize: 12)),
+                  ),
+                const SizedBox(height: 10),
                 for (var i = 0; i < blocks.length; i++) blockRow(i),
                 Text(tr('adm_sub_add'), style: const TextStyle(color: Colors.white70)),
                 const SizedBox(height: 6),
