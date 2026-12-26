@@ -1,0 +1,50 @@
+{
+  "sub": {
+    "title": "Premium",
+    "days": 30,
+    "prefix": "SX",
+    "color": "",
+    "prices": "",
+    "blocks": [
+      {
+        "t": "heading",
+        "v": "Choose your plan"
+      },
+      {
+        "t": "text",
+        "v": "⭐ 7 days\nPrice: $2"
+      },
+      {
+        "t": "text",
+        "v": "⭐ 14 days\nPrice: $3.5"
+      },
+      {
+        "t": "text",
+        "v": "⭐ 30 days (Best value)\nPrice: $6"
+      },
+      {
+        "t": "heading",
+        "v": "How to pay"
+      },
+      {
+        "t": "text",
+        "v": "Tap the button of your plan, pay on PayPal, then come back and tap \"Subscribe / I paid\". Send the payment screenshot with the plan name. You will receive your code in the chat."
+      },
+      {
+        "t": "link",
+        "v": "Pay $2 - 7 days",
+        "u": "https://paypal.me/MohamedElouaddar/2USD"
+      },
+      {
+        "t": "link",
+        "v": "Pay $3.5 - 14 days",
+        "u": "https://paypal.me/MohamedElouaddar/3.5USD"
+      },
+      {
+        "t": "link",
+        "v": "Pay $6 - 30 days",
+        "u": "https://paypal.me/MohamedElouaddar/6USD"
+      }
+    ]
+  }
+}
