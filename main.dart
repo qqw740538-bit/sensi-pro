@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -258,6 +259,12 @@ const texts = <String, List<String>>{
   'copy': ['نسخ الإعدادات', 'Copy settings', 'Copier les réglages'],
   'copied': ['تم النسخ ✅', 'Copied ✅', 'Copié ✅'],
   'note': ['قيم مقترحة كبداية، عدّلها حسب أسلوب لعبك.', 'Suggested starting values. Adjust them to your play style.', 'Valeurs de départ suggérées. Ajustez-les à votre jeu.'],
+  'sec_basics': ['الأساسيات', 'Basics', 'Essentiels'],
+  'sec_tools': ['أدوات', 'Tools', 'Outils'],
+  'sec_account': ['حسابي', 'My account', 'Mon compte'],
+  'f_pick_img': ['اختر صورة من المعرض', 'Pick image from gallery', 'Choisir une image'],
+  'adm_uploading': ['جارٍ رفع الصورة...', 'Uploading image...', 'Téléversement...'],
+  'adm_translating': ['جارٍ الحفظ والترجمة...', 'Saving and translating...', 'Enregistrement et traduction...'],
   'need_net': ['هذه الميزة تحتاج اتصالاً بالإنترنت. شغّل الإنترنت وحاول مرة أخرى.', 'This feature needs an internet connection. Turn it on and try again.', 'Cette fonction nécessite une connexion Internet. Activez-la et réessayez.'],
   'pick_color': ['اختر اللون', 'Pick a color', 'Choisir une couleur'],
   'color_default': ['الافتراضي', 'Default', 'Par défaut'],
@@ -2167,11 +2174,29 @@ class _HomeState extends State<Home> with SingleTickerProviderStateMixin {
         ]),
       );
 
-  Widget topBar() => Row(
+  Widget topBar() => ValueListenableBuilder<int>(
+        valueListenable: configTick,
+        builder: (_, __, ___) => Row(
         textDirection: TextDirection.ltr,
         children: [
           const Text('Sensi X', style: TextStyle(fontSize: 24, fontWeight: FontWeight.w900, color: orange)),
           const Spacer(),
+          if (subTitle().isNotEmpty || isAdminDevice)
+            Padding(
+              padding: const EdgeInsets.only(right: 8),
+              child: Press(
+                onTap: () => open(const SubPage()),
+                child: Container(
+                  padding: const EdgeInsets.all(10),
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: subColor().withValues(alpha: 0.18),
+                    border: Border.all(color: subColor().withValues(alpha: 0.6)),
+                  ),
+                  child: Icon(subActive() ? Icons.verified : Icons.workspace_premium, color: subColor(), size: 20),
+                ),
+              ),
+            ),
           Press(
             onTap: () => setState(() => langOpen = !langOpen),
             child: AnimatedContainer(
@@ -2195,7 +2220,7 @@ class _HomeState extends State<Home> with SingleTickerProviderStateMixin {
             ),
           ),
         ],
-      );
+      ));
 
   // لائحة اللغات: كتهبط بنعومة بحواف مدورة
   Widget langPanel() => AnimatedSize(
@@ -2423,43 +2448,64 @@ class _HomeState extends State<Home> with SingleTickerProviderStateMixin {
         },
       );
 
-  List<Widget> toolList() {
-    Widget tool(int i, IconData icon, String key, VoidCallback onTap) => Entrance(
-          key: ValueKey('tool$i'),
-          index: i,
-          child: Padding(
-            padding: const EdgeInsets.only(bottom: 14),
-            child: Press(
-              onTap: onTap,
-              child: Container(
-                padding: const EdgeInsets.all(20),
-                decoration: panel(orange.withValues(alpha: 0.3)),
-                child: Row(children: [
-                  Icon(icon, color: orange, size: 30),
-                  const SizedBox(width: 16),
-                  Expanded(child: Text(tr(key), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold))),
-                  const Icon(Icons.chevron_right),
-                ]),
-              ),
-            ),
+  Widget sectionLabel(String key) => Padding(
+        padding: const EdgeInsets.only(bottom: 10, top: 2),
+        child: Text(tr(key), style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: Colors.white54)),
+      );
+
+  Widget tileBtn(int i, IconData icon, String key, VoidCallback onTap, Color color) => Entrance(
+        key: ValueKey('tool$i'),
+        index: i,
+        child: Press(
+          onTap: onTap,
+          child: Container(
+            padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 8),
+            decoration: panel(color.withValues(alpha: 0.35)),
+            child: Column(mainAxisSize: MainAxisSize.min, children: [
+              Icon(icon, color: color, size: 27),
+              const SizedBox(height: 9),
+              Text(tr(key), textAlign: TextAlign.center, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
+            ]),
           ),
-        );
-    return [
-      subTile(),
-      tool(0, Icons.phonelink_setup, 'detect', detect),
-      tool(1, Icons.menu_book, 'guide', () => Interstitials.then(() => open(const Guide()))),
-      tool(2, Icons.text_fields, 'names', () => Interstitials.then(() => open(const NameMaker()))),
-      tool(3, Icons.support_agent, 'contact', requestPhone),
-      tool(4, Icons.share, 'share_app', shareApp),
-      tool(5, Icons.wifi_tethering, 'ping', () => open(const PingPage())),
-      tool(6, Icons.health_and_safety, 'check', () => open(const CheckPage())),
-      tool(9, Icons.compare_arrows, 'compare', openCompare),
-      tool(7, Icons.backup, 'backup', () => open(const BackupPage())),
-      tool(8, Icons.settings, 'settings', () => open(const SettingsPage())),
-      const SizedBox(height: 8),
-      custom(),
-    ];
-  }
+        ),
+      );
+
+  Widget tileGrid(List<Widget> tiles) => GridView.count(
+        crossAxisCount: 2,
+        shrinkWrap: true,
+        physics: const NeverScrollableScrollPhysics(),
+        mainAxisSpacing: 12,
+        crossAxisSpacing: 12,
+        childAspectRatio: 1.3,
+        children: tiles,
+      );
+
+  List<Widget> toolList() => [
+        subTile(),
+        sectionLabel('sec_basics'),
+        tileGrid([
+          tileBtn(0, Icons.phonelink_setup, 'detect', detect, orange),
+          tileBtn(9, Icons.compare_arrows, 'compare', openCompare, orange),
+          tileBtn(2, Icons.text_fields, 'names', () => Interstitials.then(() => open(const NameMaker())), orange),
+          tileBtn(1, Icons.menu_book, 'guide', () => Interstitials.then(() => open(const Guide())), orange),
+        ]),
+        const SizedBox(height: 18),
+        sectionLabel('sec_tools'),
+        tileGrid([
+          tileBtn(6, Icons.health_and_safety, 'check', () => open(const CheckPage()), gold),
+          tileBtn(5, Icons.wifi_tethering, 'ping', () => open(const PingPage()), gold),
+          tileBtn(7, Icons.backup, 'backup', () => open(const BackupPage()), gold),
+        ]),
+        const SizedBox(height: 18),
+        sectionLabel('sec_account'),
+        tileGrid([
+          tileBtn(3, Icons.support_agent, 'contact', requestPhone, Colors.white70),
+          tileBtn(4, Icons.share, 'share_app', shareApp, Colors.white70),
+          tileBtn(8, Icons.settings, 'settings', () => open(const SettingsPage()), Colors.white70),
+        ]),
+        const SizedBox(height: 18),
+        custom(),
+      ];
 
   Widget custom() {
     const rams = ['2-3 GB', '4 GB', '6 GB', '8+ GB'];
@@ -3260,8 +3306,8 @@ class LogoPainter extends CustomPainter {
 }
 
 // ===== الأدوات =====
-const appVersion = 11;
-const versionName = '4.0.5';
+const appVersion = 12;
+const versionName = '4.0.6';
 // رابط Google Form، كيجي من version.json
 String requestForm = '';
 // رابط تحميل التطبيق، كيجي من version.json
@@ -4232,6 +4278,79 @@ String toHex(int r, int g, int b) => [r, g, b].map((v) => v.toRadixString(16).pa
 
 Color onColor(Color c) => c.computeLuminance() > 0.6 ? Colors.black : Colors.white;
 
+// ===== الترجمة التلقائية: كيكتب المدير بالعربية وكل واحد كيقرا بلغتو =====
+Future<String> translateLine(String line, String target) async {
+  if (line.trim().isEmpty) return line;
+  final url =
+      'https://translate.googleapis.com/translate_a/single?client=gtx&sl=ar&tl=$target&dt=t&q=${Uri.encodeComponent(line)}';
+  final raw = await fetchText(url);
+  if (raw == null) return line;
+  try {
+    final data = jsonDecode(raw);
+    final sb = StringBuffer();
+    for (final seg in (data[0] as List)) {
+      sb.write(seg[0]);
+    }
+    final out = sb.toString();
+    return out.trim().isEmpty ? line : out;
+  } catch (_) {
+    return line;
+  }
+}
+
+Future<String> translateText(String text, String target) async {
+  if (target == 'ar' || text.trim().isEmpty) return text;
+  final parts = await Future.wait(text.split('\n').map((l) => translateLine(l, target)));
+  return parts.join('\n');
+}
+
+// كيترجم نص واحد لكل اللغات ف نفس الوقت، وكيرجع غير اللي تبدلات فعلا
+Future<Map<String, String>> translateAll(String text) async {
+  if (text.trim().isEmpty) return {};
+  final codes = languages.keys.where((c) => c != 'ar').toList();
+  final results = await Future.wait(codes.map((c) => translateText(text, c)));
+  final map = <String, String>{};
+  for (var i = 0; i < codes.length; i++) {
+    if (results[i].trim().isNotEmpty && results[i] != text) map[codes[i]] = results[i];
+  }
+  return map;
+}
+
+// كيزيد الترجمات لقطعة وحدة (v / d / x) قبل النشر
+Future<Map<String, String>> withTranslations(Map<String, String> b) async {
+  final out = Map<String, String>.from(b);
+  const fields = ['v', 'd', 'x'];
+  final maps = await Future.wait(fields.map((k) {
+    final val = (b[k] ?? '').trim();
+    return val.isEmpty ? Future.value(<String, String>{}) : translateAll(val);
+  }));
+  for (var i = 0; i < fields.length; i++) {
+    final k = fields[i];
+    if (maps[i].isEmpty) {
+      out.remove('${k}L');
+    } else {
+      out['${k}L'] = jsonEncode(maps[i]);
+    }
+  }
+  return out;
+}
+
+// كيرجع النص بلغة القارئ إلا كانت ترجمة محفوظة، وإلا كيرجع الأصل
+String loc(Map b, String key) {
+  final v = '${b[key] ?? ''}';
+  if (v.isEmpty || lang.value == 'ar') return v;
+  final raw = b['${key}L'];
+  if (raw == null) return v;
+  try {
+    final m = jsonDecode('$raw');
+    if (m is Map) {
+      final t = m[lang.value];
+      if (t is String && t.trim().isNotEmpty) return t;
+    }
+  } catch (_) {}
+  return v;
+}
+
 const palette = <int>[
   0xFFFF3B30, 0xFFFF7A00, 0xFFFF9F0A, 0xFFFFC400, 0xFFFFD60A, 0xFF34C759, 0xFF30D158, 0xFF00C7BE, 0xFF64D2FF, 0xFF32ADE6,
   0xFF007AFF, 0xFF0A84FF, 0xFF5856D6, 0xFFAF52DE, 0xFFBF5AF2, 0xFFFF2D55, 0xFFA2845E, 0xFF8E8E93, 0xFFFFFFFF, 0xFF000000,
@@ -4311,7 +4430,7 @@ Widget lines(String s, TextStyle style, {TextAlign align = TextAlign.start}) => 
 
 Widget blockWidget(Map b, Color accent) {
   final t = '${b['t']}';
-  final v = '${b['v'] ?? ''}', d = '${b['d'] ?? ''}', u = '${b['u'] ?? ''}', x = '${b['x'] ?? ''}';
+  final v = loc(b, 'v'), d = loc(b, 'd'), u = '${b['u'] ?? ''}', x = loc(b, 'x');
   final c = parseHex('${b['c'] ?? ''}');
   void go() {
     final uri = Uri.tryParse(u.trim());
@@ -4512,6 +4631,29 @@ class BlockForm extends StatefulWidget {
 class _BlockFormState extends State<BlockForm> {
   late final Map<String, String> m = Map<String, String>.from(widget.initial);
   final ctl = <String, TextEditingController>{};
+  bool uploading = false;
+
+  Future<void> pickImage() async {
+    if (!await hasInternet()) return toast(tr('need_net'));
+    final p = await SharedPreferences.getInstance();
+    final token = p.getString('admin_token') ?? '';
+    if (token.isEmpty) return toast(tr('adm_need_token'));
+    final picked = await ImagePicker().pickImage(source: ImageSource.gallery, maxWidth: 1280, imageQuality: 72);
+    if (picked == null) return;
+    setState(() => uploading = true);
+    try {
+      final bytes = await picked.readAsBytes();
+      final name = 'images/img_${DateTime.now().millisecondsSinceEpoch}.jpg';
+      final url = await GitHub(token).writeBytes(name, bytes);
+      setState(() {
+        m['u'] = url;
+        ctl['u']?.text = url;
+      });
+    } catch (e) {
+      toast('$e');
+    }
+    if (mounted) setState(() => uploading = false);
+  }
 
   String get t => m['t'] ?? 'text';
 
@@ -4643,7 +4785,19 @@ class _BlockFormState extends State<BlockForm> {
       case 'offer':
         return [field('v', tr('f_title')), field('d', tr('f_text'), lines: 2), endRow(), colorRow(tr('f_color'))];
       case 'image':
-        return [field('u', tr('f_img'), ltr: true), sizeRow(tr('f_height'), 80, 400, 160)];
+        return [
+          if (uploading) const Padding(padding: EdgeInsets.only(bottom: 10), child: LinearProgressIndicator(color: orange)),
+          Padding(
+            padding: const EdgeInsets.only(bottom: 10),
+            child: OutlinedButton.icon(
+              icon: const Icon(Icons.photo_library),
+              label: Text(tr('f_pick_img')),
+              onPressed: uploading ? null : pickImage,
+            ),
+          ),
+          field('u', tr('f_img'), ltr: true),
+          sizeRow(tr('f_height'), 80, 400, 160),
+        ];
       case 'space':
         return [sizeRow(tr('f_height'), 4, 120, 16)];
       default:
@@ -4832,6 +4986,9 @@ class _SubEditorState extends State<SubEditor> {
     if (n == null || n < 1) return say(tr('adm_sub_days'));
     setState(() => busy = true);
     try {
+      visitorList = await Future.wait(visitorList.map(withTranslations));
+      activeList = await Future.wait(activeList.map(withTranslations));
+      blocks = editActive ? activeList : visitorList;
       final (oldText, sha) = await gh.read('config.json');
       if (oldText.trim().isNotEmpty) await pushHistory(oldText);
       final next = Map<String, dynamic>.from(full)..['sub'] = draft();
@@ -5110,6 +5267,7 @@ class _SubEditorState extends State<SubEditor> {
 // ===== شاشة التحكم (داخل التطبيق فقط) =====
 // بلا مفتاح GitHub حتى واحد ما يقدر يبدل والو
 const repoApi = 'https://api.github.com/repos/qqw740538-bit/sensi-pro/contents/';
+const imagesBase = 'https://raw.githubusercontent.com/qqw740538-bit/sensi-pro/main';
 
 class GitHub {
   final String token;
@@ -5157,6 +5315,15 @@ class GitHub {
       if (sha != null) 'sha': sha,
     });
     if (status != 200 && status != 201) throw problem(status);
+  }
+
+  Future<String> writeBytes(String file, List<int> bytes) async {
+    final (status, data) = await call('PUT', file, {
+      'message': 'Upload $file from app',
+      'content': base64Encode(bytes),
+    });
+    if (status != 200 && status != 201) throw problem(status);
+    return '$imagesBase/$file';
   }
 
   Future<String> addLine(String file, String line) async {
@@ -5446,6 +5613,18 @@ class _AdminState extends State<Admin> {
   Widget build(BuildContext context) => Scaffold(
         appBar: AppBar(title: Text(tr('adm_title')), backgroundColor: bg),
         body: ListView(padding: const EdgeInsets.all(16), children: [
+          Container(
+            margin: const EdgeInsets.only(bottom: 18),
+            padding: const EdgeInsets.all(18),
+            decoration: BoxDecoration(gradient: fire, borderRadius: BorderRadius.circular(20)),
+            child: Row(children: [
+              const Icon(Icons.admin_panel_settings, color: Colors.white, size: 30),
+              const SizedBox(width: 12),
+              Expanded(
+                  child: Text(tr('adm_title'),
+                      style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w900))),
+            ]),
+          ),
           if (busy) const Padding(padding: EdgeInsets.only(bottom: 12), child: LinearProgressIndicator(color: orange)),
           Row(children: [
             bigButton(Icons.forum, tr('adm_inbox'), const AdminInbox()),
