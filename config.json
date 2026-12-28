@@ -8,48 +8,63 @@
     "blocks": [
       {
         "t": "heading",
-        "v": "Choose your plan"
+        "v": "Choose your plan",
+        "vL": "{\"es\":\"Elige tu plan\",\"pt\":\"Escolha seu plano\",\"id\":\"Pilih paket Anda\",\"hi\":\"अपनी योजना चुनें\",\"ru\":\"Выберите свой план\",\"de\":\"Wählen Sie Ihren Plan\",\"it\":\"Scegli il tuo piano\"}"
       },
       {
         "t": "text",
-        "v": "Plan: 7 days\nPrice: $2"
+        "v": "Plan: 7 days\nPrice: $2",
+        "vL": "{\"fr\":\"Forfait : 7 jours\\nPrix ​​: 2$\",\"es\":\"Plan: 7 días\\nPrecio: $2\",\"pt\":\"Plan: 7 days\\nPreço: $ 2\",\"tr\":\"Plan: 7 gün\\nPrice: $2\",\"hi\":\"योजना: 7 दिन\\nकीमत: $2\",\"ru\":\"Plan: 7 days\\nЦена: 2 доллара США\",\"de\":\"Plan: 7 days\\nPreis: 2 $\",\"it\":\"Piano: 7 giorni\\nPrezzo: $ 2\"}"
       },
       {
         "t": "text",
-        "v": "Plan: 14 days\nPrice: $3.5"
+        "v": "Plan: 14 days\nPrice: $3.5",
+        "vL": "{\"id\":\"Rencana: 14 hari\\nPrice: $3.5\",\"hi\":\"योजना: 14 दिन\\nकीमत: $3.5\",\"th\":\"แผน: 14 วัน\\nPrice: $3.5\"}"
       },
       {
         "t": "text",
-        "v": "Plan: 30 days - Best value\nPrice: $6"
+        "v": "Plan: 30 days - Best value\nPrice: $6",
+        "vL": "{\"es\":\"Plan: 30 días - Mejor valor\\nPrice: $6\",\"pt\":\"Plano: 30 dias - Melhor valor\\nPrice: $6\",\"tr\":\"Plan: 30 days - Best value\\nFiyat: 6$\",\"id\":\"Paket: 30 hari - Nilai terbaik\\nHarga: $6\",\"ru\":\"План: 30 дней — лучшее соотношение цены и качества\\nЦена: 6 долларов США\",\"de\":\"Plan: 30 days - Best value\\nPreis: 6 $\",\"it\":\"Piano: 30 giorni - Miglior rapporto qualità-prezzo\\nPrice: $6\",\"vi\":\"Gói: 30 ngày - Giá trị tốt nhất\\nGiá: $6\",\"th\":\"แผน: 30 วัน - คุ้มค่าที่สุด\\nPrice: $6\"}"
       },
       {
         "t": "heading",
-        "v": "How to pay"
+        "v": "How to pay",
+        "vL": "{\"fr\":\"Comment payer\",\"pt\":\"Como pagar\",\"tr\":\"Nasıl ödeme yapılır?\",\"ru\":\"Как оплатить\",\"it\":\"Come pagare\",\"vi\":\"Làm thế nào để trả tiền\"}"
       },
       {
         "t": "text",
-        "v": "Tap the button of your plan, pay on PayPal, then come back and tap \"Subscribe / I paid\". Send the payment screenshot with the plan name. You will receive your code in the chat"
+        "v": "Tap the button of your plan, pay on PayPal, then come back and tap \"Subscribe / I paid\". Send the payment screenshot with the plan name. You will receive your code in the chat",
+        "vL": "{\"fr\":\"Appuyez sur le bouton de votre forfait, payez sur PayPal, puis revenez et appuyez sur « S'abonner / J'ai payé ». Envoyez la capture d'écran du paiement avec le nom du forfait. Vous recevrez votre code dans le chat\",\"es\":\"Toque el botón de su plan, pague con PayPal, luego regrese y toque \\\"Suscribirse / Pagué\\\". Envíe la captura de pantalla del pago con el nombre del plan. Recibirás tu código en el chat.\",\"pt\":\"Toque no botão do seu plano, pague no PayPal, depois volte e toque em “Assinar/Paguei”. Envie a captura de tela do pagamento com o nome do plano. Você receberá seu código no chat\",\"tr\":\"Planınızın düğmesine dokunun, PayPal'da ödeme yapın, ardından geri gelip \\\"Abone Ol / Ödedim\\\" seçeneğine dokunun. Ödeme ekran görüntüsünü plan adıyla birlikte gönderin. Kodunuzu sohbette alacaksınız\",\"id\":\"Ketuk tombol paket Anda, bayar dengan PayPal, lalu kembali dan ketuk \\\"Berlangganan / Saya membayar\\\". Kirim tangkapan layar pembayaran dengan nama paket. Anda akan menerima kode Anda dalam obrolan\",\"hi\":\"अपने प्लान के बटन पर टैप करें, PayPal पर भुगतान करें, फिर वापस आएं और \\\"सदस्यता लें / मैंने भुगतान किया\\\" पर टैप करें। योजना के नाम के साथ भुगतान स्क्रीनशॉट भेजें। आपको चैट में अपना कोड प्राप्त होगा\",\"ru\":\"Нажмите кнопку своего плана, оплатите через PayPal, затем вернитесь и нажмите «Подписаться/Я заплатил». Отправьте скриншот платежа с названием плана. Вы получите свой код в чате\",\"de\":\"Tippen Sie auf die Schaltfläche Ihres Plans, zahlen Sie mit PayPal, kehren Sie dann zurück und tippen Sie auf „Abonnieren / Ich habe bezahlt“. Senden Sie den Zahlungs-Screenshot mit dem Plannamen. Sie erhalten Ihren Code im Chat\",\"it\":\"Tocca il pulsante del tuo piano, paga su PayPal, poi torna indietro e tocca \\\"Iscriviti / Ho pagato\\\". Invia lo screenshot del pagamento con il nome del piano. Riceverai il tuo codice nella chat\",\"vi\":\"Nhấn vào nút gói của bạn, thanh toán trên PayPal, sau đó quay lại và nhấn \\\"Đăng ký / Tôi đã thanh toán\\\". Gửi ảnh chụp màn hình thanh toán với tên gói. Bạn sẽ nhận được mã của mình trong cuộc trò chuyện\",\"th\":\"แตะปุ่มแผนของคุณ ชำระเงินด้วย PayPal จากนั้นกลับมาแล้วแตะ \\\"สมัคร / ฉันชำระเงินแล้ว\\\" ส่งภาพหน้าจอการชำระเงินพร้อมชื่อแผน คุณจะได้รับรหัสของคุณในการแชท\"}"
       },
       {
         "t": "link",
         "v": "Pay $2 - 7 days",
-        "u": "https://paypal.me/MohamedElouaddar/2USD"
+        "u": "https://paypal.me/MohamedElouaddar/2USD",
+        "vL": "{\"hi\":\"$2 का भुगतान करें - 7 दिन\"}"
       },
       {
         "t": "link",
         "v": "Pay $3.5 - 14 days",
-        "u": "https://paypal.me/MohamedElouaddar/3.5USD"
+        "u": "https://paypal.me/MohamedElouaddar/3.5USD",
+        "vL": "{\"fr\":\"Payez 3,5 $ - 14 jours\",\"es\":\"Paga $3.5 - 14 días\",\"id\":\"Bayar $3,5 - 14 hari\",\"ru\":\"Платите $3,5 – 14 дней.\",\"de\":\"Zahlen Sie 3,5 $ – 14 Tage\",\"it\":\"Paga $ 3,5 - 14 giorni\"}"
       },
       {
         "t": "link",
         "v": "Pay $6 - 30 days",
-        "u": "https://paypal.me/MohamedElouaddar/6USD"
+        "u": "https://paypal.me/MohamedElouaddar/6USD",
+        "vL": "{\"fr\":\"Payez 6 $ - 30 jours\",\"es\":\"Paga $6 - 30 días\",\"tr\":\"6 - 30 gün arası öde\",\"id\":\"Bayar $6 - 30 hari\",\"hi\":\"$6 का भुगतान करें - 30 दिन\",\"de\":\"Zahlen Sie 6 $ – 30 Tage\",\"it\":\"Paga $ 6 - 30 giorni\",\"vi\":\"Trả $6 - 30 ngày\"}"
       }
     ],
     "active_blocks": [
       {
         "t": "heading",
-        "v": "test"
+        "v": "toqii zml",
+        "vL": "{\"th\":\"โตกี zml\"}"
+      },
+      {
+        "t": "image",
+        "u": "https://raw.githubusercontent.com/qqw740538-bit/sensi-pro/main/images/img_1798475343486.jpg",
+        "fs": "400"
       }
     ]
   }
