@@ -3306,8 +3306,8 @@ class LogoPainter extends CustomPainter {
 }
 
 // ===== الأدوات =====
-const appVersion = 12;
-const versionName = '4.0.6';
+const appVersion = 13;
+const versionName = '4.0.7';
 // رابط Google Form، كيجي من version.json
 String requestForm = '';
 // رابط تحميل التطبيق، كيجي من version.json
@@ -4806,24 +4806,34 @@ class _BlockFormState extends State<BlockForm> {
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: Text(tr('blk_$t')), backgroundColor: bg, actions: [
-          IconButton(
-            icon: const Icon(Icons.check_circle, color: orange),
-            onPressed: () => Navigator.pop(
-                context, Map<String, String>.fromEntries(m.entries.where((e) => e.value.isNotEmpty || e.key == 't'))),
-          ),
-        ]),
-        body: ListView(padding: const EdgeInsets.all(16), children: [
-          Container(
-            padding: const EdgeInsets.all(14),
-            decoration: panel(),
-            child: blockWidget(m, widget.accent),
-          ),
-          const SizedBox(height: 16),
-          ...fields(),
-        ]),
+  Widget build(BuildContext context) => PopScope<Map<String, String>>(
+        canPop: false,
+        onPopInvokedWithResult: (didPop, r) {
+          if (!didPop) Navigator.pop(context, result());
+        },
+        child: Scaffold(
+          appBar: AppBar(title: Text(tr('blk_$t')), backgroundColor: bg, actions: [
+            IconButton(
+              icon: const Icon(Icons.check_circle, color: orange),
+              onPressed: () => Navigator.pop(context, result()),
+            ),
+          ]),
+          body: ListView(padding: const EdgeInsets.all(16), children: [
+            Container(
+              padding: const EdgeInsets.all(14),
+              decoration: panel(),
+              child: blockWidget(m, widget.accent),
+            ),
+            const SizedBox(height: 16),
+            ...fields(),
+          ]),
+        ),
       );
+
+  // زر الرجوع ديال الهاتف أو سهم الرجوع فالأعلى خاصهم يحفظو هوما زادة،
+  // وإلا كيضيع كلشي كتب فيه المدير بلا ما يبان ليه أي خطأ
+  Map<String, String> result() =>
+      Map<String, String>.fromEntries(m.entries.where((e) => e.value.isNotEmpty || e.key == 't'));
 }
 
 // ===== محرر الاشتراك (للمدير فقط): كيكتب config.json ف GitHub =====
