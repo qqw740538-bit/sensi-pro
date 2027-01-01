@@ -8,39 +8,45 @@
     "blocks": [
       {
         "t": "heading",
-        "v": "Choose your plan"
+        "v": "Choose your plan",
+        "vL": "{\"fr\":\"Choisissez votre forfait\",\"es\":\"Elige tu plan\",\"pt\":\"Escolha seu plano\",\"tr\":\"Planınızı seçin\",\"id\":\"Pilih paket Anda\",\"hi\":\"अपनी योजना चुनें\",\"ru\":\"Выберите свой план\",\"de\":\"Wählen Sie Ihren Plan\",\"it\":\"Scegli il tuo piano\",\"vi\":\"Chọn kế hoạch của bạn\",\"th\":\"เลือกแผนของคุณ\"}"
       },
       {
         "t": "text",
         "v": "Plan: 7 days\nPrice: $2",
-        "vL": "{\"fr\":\"Plan: 7 days\\nPrix ​​: 2$\",\"pt\":\"Plano: 7 dias\\nPrice: $2\",\"id\":\"Plan: 7 days\\nHarga: $2\",\"it\":\"Piano: 7 giorni\\nPrice: $2\",\"vi\":\"Kế hoạch: 7 ngày\\nGiá: 2$\",\"th\":\"แผน: 7 วัน\\nราคา: 2 ดอลลาร์\"}"
+        "vL": "{\"fr\":\"Forfait : 7 jours\\nPrice: $2\",\"es\":\"Plan: 7 días\\nPrecio: $2\",\"pt\":\"Plano: 7 dias\\nPreço: $ 2\",\"tr\":\"Plan: 7 days\\nFiyat: 2$\",\"id\":\"Rencana: 7 hari\\nHarga: $2\",\"hi\":\"योजना: 7 दिन\\nPrice: $2\",\"ru\":\"План: 7 дней\\nЦена: 2 доллара США\",\"de\":\"Plan: 7 days\\nPreis: 2 $\",\"it\":\"Piano: 7 giorni\\nPrezzo: $ 2\",\"vi\":\"Kế hoạch: 7 ngày\\nGiá: 2$\",\"th\":\"แผน: 7 วัน\\nราคา: 2 ดอลลาร์\"}"
       },
       {
         "t": "text",
         "v": "Plan: 14 days\nPrice: $3.5",
-        "vL": "{\"fr\":\"Plan : 14 jours\\nPrix ​​: 3,5$\",\"es\":\"Plan: 14 días\\nPrecio: $3.5\",\"pt\":\"Plano: 14 dias\\nPreço: $ 3,5\"}"
+        "vL": "{\"fr\":\"Plan : 14 jours\\nPrix ​​: 3,5$\",\"es\":\"Plan: 14 days\\nPrecio: $3.5\",\"pt\":\"Plano: 14 dias\\nPreço: $ 3,5\",\"tr\":\"Plan: 14 gün\\nFiyat: 3,5$\",\"id\":\"Rencana: 14 hari\\nHarga: $3,5\",\"hi\":\"योजना: 14 दिन\\nकीमत: $3.5\",\"ru\":\"Plan: 14 days\\nЦена: 3,5 доллара США.\",\"de\":\"Plan: 14 days\\nPreis: 3,5 $\",\"th\":\"แผน: 14 วัน\\nราคา: 3.5 ดอลลาร์\"}"
       },
       {
         "t": "text",
-        "v": "Plan: 30 days - Best value\nPrice: $6"
+        "v": "Plan: 30 days - Best value\nPrice: $6",
+        "vL": "{\"fr\":\"Forfait : 30 jours - Meilleur rapport qualité-prix\\nPrix ​​: 6$\",\"es\":\"Plan: 30 days - Best value\\nPrecio: $6\",\"pt\":\"Plano: 30 dias - Melhor valor\\nPrice: $6\",\"tr\":\"Plan: 30 gün - En iyi değer\\nPrice: $6\",\"id\":\"Paket: 30 hari - Nilai terbaik\\nPrice: $6\",\"hi\":\"Plan: 30 days - Best value\\nकीमत: $6\",\"ru\":\"Plan: 30 days - Best value\\nЦена: 6 долларов США\",\"de\":\"Plan: 30 days - Best value\\nPreis: 6 $\",\"vi\":\"Plan: 30 days - Best value\\nGiá: $6\",\"th\":\"แผน: 30 วัน - คุ้มค่าที่สุด\\nราคา: $6\"}"
       },
       {
         "t": "heading",
-        "v": "How to pay"
+        "v": "How to pay",
+        "vL": "{\"fr\":\"Comment payer\",\"pt\":\"Como pagar\",\"id\":\"Bagaimana cara membayar\",\"hi\":\"भुगतान कैसे करे\",\"ru\":\"Как оплатить\",\"de\":\"So bezahlen Sie\",\"it\":\"Come pagare\",\"vi\":\"Làm thế nào để trả tiền\",\"th\":\"วิธีการชำระเงิน\"}"
       },
       {
         "t": "text",
-        "v": "Tap the button of your plan, pay on PayPal, then come back and tap \"Subscribe / I paid\". Send the payment screenshot with the plan name. You will receive your code in the chat"
+        "v": "Tap the button of your plan, pay on PayPal, then come back and tap \"Subscribe / I paid\". Send the payment screenshot with the plan name. You will receive your code in the chat",
+        "vL": "{\"fr\":\"Appuyez sur le bouton de votre forfait, payez sur PayPal, puis revenez et appuyez sur « S'abonner / J'ai payé ». Envoyez la capture d'écran du paiement avec le nom du forfait. Vous recevrez votre code dans le chat\",\"es\":\"Toque el botón de su plan, pague con PayPal, luego regrese y toque \\\"Suscribirse / Pagué\\\". Envíe la captura de pantalla del pago con el nombre del plan. Recibirás tu código en el chat.\",\"pt\":\"Toque no botão do seu plano, pague no PayPal, depois volte e toque em “Assinar/Paguei”. Envie a captura de tela do pagamento com o nome do plano. Você receberá seu código no chat\",\"id\":\"Ketuk tombol paket Anda, bayar dengan PayPal, lalu kembali dan ketuk “Berlangganan / Saya membayar”. Kirim tangkapan layar pembayaran dengan nama paket. Anda akan menerima kode Anda dalam obrolan\",\"hi\":\"अपने प्लान के बटन पर टैप करें, PayPal पर भुगतान करें, फिर वापस आएं और \\\"सदस्यता लें / मैंने भुगतान किया\\\" पर टैप करें। योजना के नाम के साथ भुगतान स्क्रीनशॉट भेजें। आपको चैट में अपना कोड प्राप्त होगा\",\"ru\":\"Нажмите кнопку своего плана, оплатите через PayPal, затем вернитесь и нажмите «Подписаться/Я заплатил». Send the payment screenshot with the plan name. Вы получите свой код в чате\",\"de\":\"Tippen Sie auf die Schaltfläche Ihres Plans, zahlen Sie mit PayPal, kehren Sie dann zurück und tippen Sie auf „Abonnieren / Ich habe bezahlt“. Senden Sie den Zahlungs-Screenshot mit dem Plannamen. Sie erhalten Ihren Code im Chat\",\"it\":\"Tocca il pulsante del tuo piano, paga su PayPal, poi torna indietro e tocca \\\"Iscriviti / Ho pagato\\\". Invia lo screenshot del pagamento con il nome del piano. Riceverai il tuo codice nella chat\",\"vi\":\"Nhấn vào nút gói của bạn, thanh toán trên PayPal, sau đó quay lại và nhấn “Đăng ký / Tôi đã thanh toán”. Gửi ảnh chụp màn hình thanh toán với tên gói. Bạn sẽ nhận được mã của mình trong cuộc trò chuyện\",\"th\":\"แตะปุ่มแผนของคุณ ชำระเงินด้วย PayPal จากนั้นกลับมาแล้วแตะ \\\"สมัคร / ฉันชำระเงินแล้ว\\\" ส่งภาพหน้าจอการชำระเงินพร้อมชื่อแผน คุณจะได้รับรหัสของคุณในการแชท\"}"
       },
       {
         "t": "link",
         "v": "Pay $2 - 7 days",
-        "u": "https://paypal.me/MohamedElouaddar/2USD"
+        "u": "https://paypal.me/MohamedElouaddar/2USD",
+        "vL": "{\"tr\":\"2 - 7 gün arası ödeyin\",\"de\":\"Zahlen Sie 2 $ – 7 Tage\",\"vi\":\"Trả $2 - 7 ngày\"}"
       },
       {
         "t": "link",
         "v": "Pay $3.5 - 14 days",
-        "u": "https://paypal.me/MohamedElouaddar/3.5USD"
+        "u": "https://paypal.me/MohamedElouaddar/3.5USD",
+        "vL": "{\"pt\":\"Pague $ 3,5 - 14 dias\",\"hi\":\"$3.5 का भुगतान करें - 14 दिन\",\"ru\":\"Платите $3,5 – 14 дней.\",\"de\":\"Zahlen Sie 3,5 $ – 14 Tage\",\"it\":\"Paga $ 3,5 - 14 giorni\",\"vi\":\"Trả 3,5 USD - 14 ngày\"}"
       },
       {
         "t": "link",
@@ -104,7 +110,7 @@
         "v": "رابط مشاهدة فيديو طريقة تحميل ، للناس التي لا تعرف 👇",
         "c": "B3FFFF",
         "al": "c",
-        "vL": "{\"en\":\"Link to watch the video of how to download, for people who do not know 👇\",\"fr\":\"Lien pour regarder la vidéo expliquant comment télécharger, pour les personnes qui ne connaissent pas 👇\",\"es\":\"Link para ver el vídeo de como descargar, para gente que no lo sepa 👇\",\"pt\":\"Link para assistir ao vídeo de como baixar, para quem não conhece 👇\",\"tr\":\"Bilmeyenler için nasıl indirilir videosunu izleme linki 👇\",\"id\":\"Link nonton video cara downloadnya, bagi yang belum tahu 👇\",\"hi\":\"जो लोग नहीं जानते उनके लिए डाउनलोड कैसे करें वीडियो देखने के लिए लिंक 👇\",\"ru\":\"Ссылка для просмотра видео как скачать, для незнающих 👇\",\"de\":\"Link zum Ansehen des Videos zum Herunterladen für Leute, die es nicht wissen 👇\",\"it\":\"Link per guardare il video su come scaricare, per chi non lo sa 👇\",\"vi\":\"Link xem video cách tải, dành cho bạn nào chưa biết 👇\",\"th\":\"ลิงค์ดูวิดีโอวิธีดาวน์โหลด สำหรับคนไม่รู้👇\"}"
+        "vL": "{\"en\":\"Link to watch the video of how to download, for people who do not know 👇\",\"fr\":\"Lien pour regarder la vidéo expliquant comment télécharger, pour les personnes qui ne connaissent pas 👇\",\"es\":\"Link para ver el vídeo de como descargar, para gente que no lo sepa 👇\",\"pt\":\"Link para assistir ao vídeo de como baixar, para quem não conhece 👇\",\"tr\":\"Bilmeyenler için nasıl indirilir videosunu izleme linki 👇\",\"id\":\"Link nonton video cara downloadnya, bagi yang belum tahu 👇\",\"hi\":\"जो लोग नहीं जानते उनके लिए डाउनलोड कैसे करें वीडियो देखने के लिए लिंक 👇\",\"ru\":\"Ссылка для просмотра видео как скачать, для незнающих 👇\",\"de\":\"Link zum Ansehen des Videos zum Herunterladen für Leute, die es nicht wissen 👇\",\"vi\":\"Link xem video cách tải, dành cho bạn nào chưa biết 👇\",\"th\":\"ลิงค์ดูวิดีโอวิธีดาวน์โหลด สำหรับคนไม่รู้👇\"}"
       },
       {
         "t": "link",
@@ -122,7 +128,7 @@
         "c": "FFFFFF",
         "fs": "15",
         "al": "c",
-        "vL": "{\"en\":\"ــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــ\",\"fr\":\"ـــــــــــــــــــــــــــــــــــــــــ ـــــــــــــــــــــــــــــــــــــــــ\",\"es\":\"ــــــــــــــــــــــــــــــــــــــــــ ــــــــــــــــــــــــــــــــــــــــــ\",\"pt\":\"ـــــــــــــــــــــــــــــــــــــــــــ ـــــــــــــــــــــــــــــــــــــــــــ\",\"tr\":\"ــــــــــــــــــــــــــــــــــــــــــــ ــــــــــــــــــــــــــــــــــــــــــــ\",\"id\":\"ـــــــــــــــــــــــــــــــــــــــــــ ـــــــــــــــــــــــــــــــــــــــــــ\",\"hi\":\"ــــــــــــــــــــــــــــــــــــــ ــــــــــــــــــــــــــــــــــــــ\",\"de\":\"ـــــــــــــــــــــــــــــــــــــــــ ـــــــــــــــــــــــــــــــــــــــــ\",\"it\":\"ــــــــــــــــــــــــــــــــــــــــــــــ ــــــــــــــــــــــــــــــــــــــــــــــ\",\"vi\":\"ــــــــــــــــــــــــــــــــــــــــــ ــــــــــــــــــــــــــــــــــــــــــ\",\"th\":\"ـــــــــــــــــــــــــــــــــــــــــــ ـــــــــــــــــــــــــــــــــــــــــــ\"}"
+        "vL": "{\"en\":\"ــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــ\",\"fr\":\"ـــــــــــــــــــــــــــــــــــــــــ ـــــــــــــــــــــــــــــــــــــــــ\",\"es\":\"ــــــــــــــــــــــــــــــــــــــــــ ــــــــــــــــــــــــــــــــــــــــــ\",\"tr\":\"ــــــــــــــــــــــــــــــــــــــــــــ ــــــــــــــــــــــــــــــــــــــــــــ\",\"id\":\"ـــــــــــــــــــــــــــــــــــــــــــ ـــــــــــــــــــــــــــــــــــــــــــ\",\"ru\":\"ــــــــــــــــــــــــــــــــــ ــــــــــــــــــــــــــــــــــ\",\"it\":\"ــــــــــــــــــــــــــــــــــــــــــــــ ــــــــــــــــــــــــــــــــــــــــــــــ\",\"vi\":\"ــــــــــــــــــــــــــــــــــــــــــ ــــــــــــــــــــــــــــــــــــــــــ\",\"th\":\"ـــــــــــــــــــــــــــــــــــــــــــ ـــــــــــــــــــــــــــــــــــــــــــ\"}"
       },
       {
         "t": "space",
@@ -132,13 +138,13 @@
         "t": "heading",
         "v": "رابط طريقة تفعيل الهكر بعد تحميله 👇",
         "c": "ABFFFF",
-        "vL": "{\"fr\":\"Lien vers comment activer le hack après l'avoir téléchargé 👇\",\"es\":\"Enlace a cómo activar el truco después de descargarlo 👇\",\"pt\":\"Link para como ativar o hack após baixá-lo 👇\",\"tr\":\"İndirdikten sonra hack'i nasıl etkinleştireceğinizin bağlantısı 👇\",\"id\":\"Link cara mengaktifkan hack setelah mendownloadnya 👇\",\"hi\":\"डाउनलोड करने के बाद हैक को कैसे सक्रिय करें इसका लिंक 👇\",\"de\":\"Link zur Aktivierung des Hacks nach dem Herunterladen 👇\",\"it\":\"Link a come attivare l'hack dopo averlo scaricato 👇\",\"vi\":\"Link hướng dẫn kích hoạt hack sau khi tải về 👇\",\"th\":\"ลิงค์วิธีเปิดใช้งานแฮ็คหลังจากดาวน์โหลด👇\"}"
+        "vL": "{\"en\":\"Link to how to activate the hack after downloading it 👇\",\"es\":\"Enlace a cómo activar el truco después de descargarlo 👇\",\"id\":\"Link cara mengaktifkan hack setelah mendownloadnya 👇\",\"ru\":\"Ссылка на то, как активировать взлом после скачивания 👇\",\"de\":\"Link zur Aktivierung des Hacks nach dem Herunterladen 👇\",\"it\":\"Link a come attivare l'hack dopo averlo scaricato 👇\",\"vi\":\"Link hướng dẫn kích hoạt hack sau khi tải về 👇\"}"
       },
       {
         "t": "link",
         "v": "اضغط لدخول الفيديو",
         "c": "007AFF",
-        "vL": "{\"en\":\"Click to enter the video\",\"fr\":\"Cliquez pour entrer dans la vidéo\",\"es\":\"Haz clic para entrar al vídeo\",\"pt\":\"Clique para entrar no vídeo\",\"tr\":\"Videoya girmek için tıklayın\",\"ru\":\"Нажмите, чтобы войти в видео\",\"de\":\"Klicken Sie hier, um das Video aufzurufen\",\"it\":\"Fare clic per accedere al video\",\"vi\":\"Bấm để vào video\",\"th\":\"คลิกเพื่อเข้าสู่วิดีโอ\"}"
+        "vL": "{\"en\":\"Click to enter the video\",\"fr\":\"Cliquez pour entrer dans la vidéo\",\"es\":\"Haz clic para entrar al vídeo\",\"id\":\"Klik untuk masuk ke video\",\"hi\":\"वीडियो दर्ज करने के लिए क्लिक करें\",\"ru\":\"Нажмите, чтобы войти в видео\",\"de\":\"Klicken Sie hier, um das Video aufzurufen\",\"it\":\"Fare clic per accedere al video\",\"vi\":\"Bấm để vào video\",\"th\":\"คลิกเพื่อเข้าสู่วิดีโอ\"}"
       },
       {
         "t": "space",
@@ -149,8 +155,8 @@
         "c": "FFC400",
         "v": "                                      تحذير ⛔",
         "d": "      يرجى مشاهدة و تطبيق كل المذكور في الفيديوهات،\n\n\n\n                          إذا واجهت مشكلة تواصل معنا.",
-        "vL": "{\"en\":\"Warning ⛔\",\"fr\":\"Attention ⛔\",\"es\":\"Advertencia ⛔\",\"tr\":\"Uyarı ⛔\",\"id\":\"Peringatan ⛔\",\"de\":\"Achtung ⛔\",\"vi\":\"Cảnh báo ⛔\"}",
-        "dL": "{\"en\":\"Please watch and apply everything mentioned in the videos.\\n\\n\\n\\n                          إذا واجهت مشكلة تواصل معنا.\",\"pt\":\"يرجى مشاهدة و تطبيق كل المذكور في الفيديوهات،\\n\\n\\n\\nSe você encontrar algum problema, entre em contato conosco.\",\"tr\":\"Lütfen videolarda bahsedilen her şeyi izleyin ve uygulayın.\\n\\n\\n\\n                          إذا واجهت مشكلة تواصل معنا.\"}"
+        "vL": "{\"en\":\"Warning ⛔\",\"fr\":\"Attention ⛔\",\"es\":\"Advertencia ⛔\",\"pt\":\"Aviso ⛔\",\"tr\":\"Uyarı ⛔\",\"id\":\"Peringatan ⛔\",\"hi\":\"चेतावनी ⛔\",\"ru\":\"Внимание ⛔\",\"de\":\"Achtung ⛔\",\"it\":\"Attenzione ⛔\",\"vi\":\"Cảnh báo ⛔\",\"th\":\"คำเตือน ❌\"}",
+        "dL": "{\"en\":\"Please watch and apply everything mentioned in the videos.\\n\\n\\n\\nIf you encounter a problem, contact us.\",\"fr\":\"Veuillez regarder et appliquer tout ce qui est mentionné dans les vidéos.\\n\\n\\n\\nSi vous rencontrez un problème, contactez-nous.\",\"es\":\"Mire y aplique todo lo mencionado en los videos.\\n\\n\\n\\nSi encuentra algún problema, contáctenos.\",\"pt\":\"Por favor, assista e aplique tudo o que é mencionado nos vídeos.\\n\\n\\n\\nSe você encontrar algum problema, entre em contato conosco.\",\"tr\":\"Lütfen videolarda bahsedilen her şeyi izleyin ve uygulayın.\\n\\n\\n\\nBir sorunla karşılaşırsanız bizimle iletişime geçin.\",\"id\":\"Silakan tonton dan terapkan semua yang disebutkan dalam video.\\n\\n\\n\\nJika Anda mengalami masalah, hubungi kami.\",\"hi\":\"कृपया वीडियो में बताई गई सभी बातों को देखें और लागू करें।\\n\\n\\n\\nयदि आपको कोई समस्या आती है, तो हमसे संपर्क करें।\",\"ru\":\"Пожалуйста, посмотрите и примените все, что упомянуто в видео.\\n\\n\\n\\nЕсли у вас возникнут проблемы, свяжитесь с нами.\",\"de\":\"Bitte schauen Sie sich alles an, was in den Videos erwähnt wird, und wenden Sie es an.\\n\\n\\n\\nWenn Sie auf ein Problem stoßen, kontaktieren Sie uns.\",\"it\":\"Si prega di guardare e applicare tutto ciò che è menzionato nei video.\\n\\n\\n\\nSe riscontri un problema, contattaci.\",\"vi\":\"Hãy xem và áp dụng mọi thứ được đề cập trong video.\\n\\n\\n\\nNếu bạn gặp vấn đề, hãy liên hệ với chúng tôi.\",\"th\":\"โปรดดูและใช้ทุกสิ่งที่กล่าวถึงในวิดีโอ\\n\\n\\n\\nหากคุณพบปัญหาโปรดติดต่อเรา\"}"
       },
       {
         "t": "image",
